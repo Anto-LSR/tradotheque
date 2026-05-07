@@ -75,7 +75,7 @@ Le site doit fonctionner parfaitement sur mobile (priorité), tablette et deskto
 | Base de données | Cloud Firestore |
 | Stockage fichiers audio | Firebase Storage |
 | Hosting | Serveur Nginx (géré séparément, hors scope du projet Angular) |
-| Langue de l'interface | Français uniquement |
+| Langue de l'interface | Français et Anglais |
 
 Pas de backend custom. Tout passe par les SDK Firebase côté client, avec des Security Rules Firestore/Storage pour sécuriser les accès.
 
@@ -301,7 +301,6 @@ Liste des instruments disponibles (enum fixe dans le code) :
 - Partage de morceaux (liens sociaux)
 - Métadonnées avancées des tunes (type, origine géographique, compositeur)
 - Pagination avancée (infinite scroll v2)
-- Multilingue
 - Application mobile native
 - Suppression de compte
 
@@ -310,3 +309,4 @@ Liste des instruments disponibles (enum fixe dans le code) :
 ## 12. Bonnes pratiques de développement
 
 - **Vérification systématique** : après chaque modification de code, il est impératif de vérifier les erreurs de build (ex: `npx tsc --noEmit` pour Angular/TypeScript) afin de garantir la stabilité du projet.
+- **Internationalisation** : toujours vérifier la cohérence anglais/français lors de la création ou de la modification de composants, de textes ou de fonctionnalités.

@@ -15,7 +15,7 @@ export class App implements OnInit {
   authService = inject(AuthService);
   private router = inject(Router);
   private translate = inject(TranslateService);
-  title = 'Tradothèque';
+  title = "Sally's garden";
 
   constructor() {
     this.translate.addLangs(['fr', 'en']);
