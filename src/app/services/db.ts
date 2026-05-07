@@ -260,5 +260,16 @@ export class DbService {
     // Note: On pourrait ajouter un orderBy('totalLikes', 'desc') mais cela nécessiterait un index composite
     return collectionData(q, { idField: 'id' }) as Observable<Tune[]>;
   }
+
+  // Get all tunes alphabetically
+  getAllTunes(maxResults = 50): Observable<Tune[]> {
+    const tunesRef = collection(this.firestore, 'tunes');
+    const q = query(
+      tunesRef,
+      orderBy('nameLower', 'asc'),
+      limit(maxResults)
+    );
+    return collectionData(q, { idField: 'id' }) as Observable<Tune[]>;
+  }
 }
 

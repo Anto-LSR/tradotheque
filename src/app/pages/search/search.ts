@@ -66,9 +66,13 @@ export class SearchComponent implements OnInit, OnDestroy {
               })
             );
           } else {
-            this.loading = false;
-            this.hasSearched = !!(this.searchTerm || this.selectedInstrument);
-            return of([]);
+            // Par défaut, afficher tous les morceaux par ordre alphabétique
+            return this.dbService.getAllTunes(100).pipe(
+              catchError(err => {
+                console.error("Erreur récupération tous les morceaux:", err);
+                return of([]);
+              })
+            );
           }
         })
       ).subscribe({

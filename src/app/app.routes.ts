@@ -6,11 +6,13 @@ import { SubmitVersionComponent } from './pages/submit-version/submit-version';
 import { ProfileComponent } from './pages/profile/profile';
 import { SettingsComponent } from './pages/settings/settings';
 import { AuthComponent } from './pages/auth/auth';
+import { HowItWorksComponent } from './pages/how-it-works/how-it-works';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'search', component: SearchComponent },
+  { path: 'how-it-works', component: HowItWorksComponent },
   { path: 'tune/:id', component: TuneDetailComponent },
   { path: 'submit', component: SubmitVersionComponent, canActivate: [authGuard] },
   { path: 'edit/:versionId', component: SubmitVersionComponent, canActivate: [authGuard] },

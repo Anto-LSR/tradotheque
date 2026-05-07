@@ -4,6 +4,7 @@
     "SEARCH": "Rechercher",
     "SUBMIT": "Ajouter une version",
     "MOBILE_SUBMIT": "Ajouter",
+    "HOW_IT_WORKS": "Comment ça marche ?",
     "PROFILE": "Mon Profil",
     "LOGOUT": "Déconnexion",
     "LOGIN": "Connexion"
@@ -33,6 +34,7 @@
   },
   "SEARCH": {
     "TITLE": "Rechercher un morceau",
+    "ALL_TUNES": "Tous les morceaux",
     "RESULTS_FOR": "Résultats pour \"{{ term }}\"",
     "TUNES_FOR_INSTRUMENT": "Morceaux pour {{ instrument }}",
     "TUNES_FOUND_ONE": "{{ count }} morceau trouvé",
@@ -174,5 +176,18 @@
   "AUDIO_PLAYER": {
     "PLAY": "Lire",
     "PAUSE": "Pause"
+  },
+  "HOW_IT_WORKS": {
+    "TITLE": "Comment ça marche ?",
+    "SUBTITLE": "Découvrez comment utiliser Sally's Garden pour explorer et enrichir la base de données de musique Old Time.",
+    "SEARCH_TITLE": "Rechercher des morceaux",
+    "SEARCH_TEXT": "Utilisez la barre de recherche sur la page d'accueil ou la page de recherche pour trouver vos morceaux préférés par leur titre.",
+    "LISTEN_TITLE": "Écouter les versions",
+    "LISTEN_TEXT": "Chaque morceau peut avoir plusieurs versions (Violon, Banjo, Guitare, etc.). Vous pouvez les écouter directement sur le site ou via des liens YouTube.",
+    "CONTRIBUTE_TITLE": "Contribuer",
+    "CONTRIBUTE_TEXT": "Connectez-vous pour ajouter vos propres versions. Vous pouvez uploader un fichier audio (MP3, WAV, etc.) ou partager un lien YouTube.",
+    "LIKE_TITLE": "Liker et Classer",
+    "LIKE_TEXT": "Les versions sont classées par nombre de likes. Likez vos versions préférées pour aider les autres musiciens à les découvrir !",
+    "GO_HOME": "Retour à l'accueil"
   }
 }

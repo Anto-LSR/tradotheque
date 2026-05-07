@@ -4,6 +4,7 @@
     "SEARCH": "Search",
     "SUBMIT": "Add a version",
     "MOBILE_SUBMIT": "Add",
+    "HOW_IT_WORKS": "How it works",
     "PROFILE": "My Profile",
     "LOGOUT": "Logout",
     "LOGIN": "Login"
@@ -33,6 +34,7 @@
   },
   "SEARCH": {
     "TITLE": "Search for a tune",
+    "ALL_TUNES": "All Tunes",
     "RESULTS_FOR": "Results for \"{{ term }}\"",
     "TUNES_FOR_INSTRUMENT": "Tunes for {{ instrument }}",
     "TUNES_FOUND_ONE": "{{ count }} tune found",
@@ -174,5 +176,18 @@
   "AUDIO_PLAYER": {
     "PLAY": "Play",
     "PAUSE": "Pause"
+  },
+  "HOW_IT_WORKS": {
+    "TITLE": "How it works",
+    "SUBTITLE": "Learn how to use Sally's Garden to explore and enrich the Old Time music database.",
+    "SEARCH_TITLE": "Search for tunes",
+    "SEARCH_TEXT": "Use the search bar on the home page or the search page to find your favorite tunes by name or aliases.",
+    "LISTEN_TITLE": "Listen to versions",
+    "LISTEN_TEXT": "Each tune can have multiple versions (Fiddle, Banjo, Guitar, etc.). You can listen to them directly on the site or via YouTube links.",
+    "CONTRIBUTE_TITLE": "Contribute",
+    "CONTRIBUTE_TEXT": "Log in to add your own versions. You can upload an audio file (MP3, WAV, etc.) or share a YouTube link.",
+    "LIKE_TITLE": "Like and Rank",
+    "LIKE_TEXT": "Versions are ranked by number of likes. Like your favorite versions to help other musicians discover them!",
+    "GO_HOME": "Back to Home"
   }
 }

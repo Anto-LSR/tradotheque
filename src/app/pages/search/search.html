@@ -11,12 +11,12 @@
         {{ 'SEARCH.RESULTS_FOR' | translate:{ term: searchTerm } }}
       </h1>
       <h1 class="text-2xl font-bold text-gray-900" *ngIf="!searchTerm && !selectedInstrument">
-        {{ 'SEARCH.TITLE' | translate }}
+        {{ 'SEARCH.ALL_TUNES' | translate }}
       </h1>
       <h1 class="text-2xl font-bold text-gray-900" *ngIf="!searchTerm && selectedInstrument">
         {{ 'SEARCH.TUNES_FOR_INSTRUMENT' | translate:{ instrument: ('INSTRUMENTS.' + selectedInstrument | translate) } }}
       </h1>
-      <p class="text-gray-600" *ngIf="!loading && (searchTerm || selectedInstrument)">
+      <p class="text-gray-600" *ngIf="!loading">
         {{ (filteredResults.length <= 1 ? 'SEARCH.TUNES_FOUND_ONE' : 'SEARCH.TUNES_FOUND_MANY') | translate:{ count: filteredResults.length } }}
       </p>
     </div>
@@ -91,7 +91,6 @@
     <!-- État vide ou initial -->
     <div *ngIf="!loading && filteredResults.length === 0" class="py-12">
       <app-empty-state
-        *ngIf="hasSearched"
         icon="search"
         [title]="'SEARCH.NO_RESULTS_TITLE' | translate"
         [message]="'SEARCH.NO_RESULTS_MESSAGE' | translate"
@@ -103,18 +102,6 @@
           {{ 'SEARCH.RESET_FILTERS' | translate }}
         </button>
       </app-empty-state>
-
-      <div *ngIf="!hasSearched" class="text-center space-y-4">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-50 text-primary-500 mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
-        <h2 class="text-xl font-semibold text-gray-900">{{ 'SEARCH.START_SEARCH_TITLE' | translate }}</h2>
-        <p class="text-gray-500 max-w-sm mx-auto">
-          {{ 'SEARCH.START_SEARCH_MESSAGE' | translate }}
-        </p>
-      </div>
     </div>
   </div>
 </div>
