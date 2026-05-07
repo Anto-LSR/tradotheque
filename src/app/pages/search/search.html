@@ -8,22 +8,22 @@
     <!-- Titre et résumé -->
     <div>
       <h1 class="text-2xl font-bold text-gray-900" *ngIf="searchTerm">
-        Résultats pour "{{ searchTerm }}"
+        {{ 'SEARCH.RESULTS_FOR' | translate:{ term: searchTerm } }}
       </h1>
       <h1 class="text-2xl font-bold text-gray-900" *ngIf="!searchTerm && !selectedInstrument">
-        Rechercher un morceau
+        {{ 'SEARCH.TITLE' | translate }}
       </h1>
       <h1 class="text-2xl font-bold text-gray-900" *ngIf="!searchTerm && selectedInstrument">
-        Morceaux pour {{ selectedInstrument }}
+        {{ 'SEARCH.TUNES_FOR_INSTRUMENT' | translate:{ instrument: ('INSTRUMENTS.' + selectedInstrument | translate) } }}
       </h1>
       <p class="text-gray-600" *ngIf="!loading && (searchTerm || selectedInstrument)">
-        {{ filteredResults.length }} morceau{{ filteredResults.length > 1 ? 's' : '' }} trouvé{{ filteredResults.length > 1 ? 's' : '' }}
+        {{ (filteredResults.length <= 1 ? 'SEARCH.TUNES_FOUND_ONE' : 'SEARCH.TUNES_FOUND_MANY') | translate:{ count: filteredResults.length } }}
       </p>
     </div>
 
     <!-- Filtres Instruments -->
     <div class="space-y-3">
-      <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Filtrer par instrument</h2>
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">{{ 'SEARCH.FILTER_BY_INSTRUMENT' | translate }}</h2>
       <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 gap-2">
         <button
           *ngFor="let instrument of instruments"
@@ -31,20 +31,20 @@
           [class]="selectedInstrument === instrument ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-200 hover:border-primary-300'"
           class="whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-95 flex-shrink-0"
         >
-          {{ instrument }}
+          {{ 'INSTRUMENTS.' + instrument | translate }}
         </button>
       </div>
     </div>
 
     <!-- Filtre Auteur -->
     <div class="space-y-3 animate-fade-in">
-      <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Filtrer par auteur</h2>
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">{{ 'SEARCH.FILTER_BY_AUTHOR' | translate }}</h2>
       <div class="relative max-w-sm">
         <input
           type="text"
           [value]="selectedAuthor"
           (input)="setAuthor($any($event.target).value)"
-          placeholder="Nom de l'auteur..."
+          [placeholder]="'SEARCH.AUTHOR_PLACEHOLDER' | translate"
           class="w-full px-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all text-sm"
         >
         <button
@@ -61,7 +61,7 @@
 
     <!-- Filtres Accordage (conditionnel) -->
     <div class="space-y-3 animate-fade-in" *ngIf="selectedInstrument && tuningsForSelectedInstrument.length > 0">
-      <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Accordage pour {{ selectedInstrument }}</h2>
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">{{ 'SEARCH.TUNING_FOR' | translate:{ instrument: ('INSTRUMENTS.' + selectedInstrument | translate) } }}</h2>
       <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 gap-2">
         <button
           *ngFor="let tuning of tuningsForSelectedInstrument"
@@ -69,7 +69,7 @@
           [class]="selectedTuning === tuning ? 'bg-primary-500 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-200 hover:border-primary-300'"
           class="whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-95 flex-shrink-0"
         >
-          {{ tuning }}
+          {{ tuning === 'autre' ? ('TUNINGS.autre' | translate) : tuning }}
         </button>
       </div>
     </div>
@@ -93,14 +93,14 @@
       <app-empty-state
         *ngIf="hasSearched"
         icon="search"
-        title="Aucun résultat trouvé"
-        message="Nous n'avons trouvé aucun morceau correspondant à votre recherche. Essayez avec d'autres mots-clés ou filtres."
+        [title]="'SEARCH.NO_RESULTS_TITLE' | translate"
+        [message]="'SEARCH.NO_RESULTS_MESSAGE' | translate"
       >
         <button
           (click)="resetFilters()"
           class="mt-4 text-primary-600 font-medium hover:underline"
         >
-          Réinitialiser les filtres
+          {{ 'SEARCH.RESET_FILTERS' | translate }}
         </button>
       </app-empty-state>
 
@@ -110,9 +110,9 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
-        <h2 class="text-xl font-semibold text-gray-900">Commencez votre recherche</h2>
+        <h2 class="text-xl font-semibold text-gray-900">{{ 'SEARCH.START_SEARCH_TITLE' | translate }}</h2>
         <p class="text-gray-500 max-w-sm mx-auto">
-          Entrez le nom d'un morceau ci-dessus ou sélectionnez un instrument pour explorer la base de données.
+          {{ 'SEARCH.START_SEARCH_MESSAGE' | translate }}
         </p>
       </div>
     </div>

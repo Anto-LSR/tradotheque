@@ -7,14 +7,14 @@
           {{ version.tuneName }}
         </a>
         <span class="px-2 py-0.5 bg-primary-50 text-primary-700 text-[10px] md:text-xs font-bold uppercase tracking-wider rounded-md">
-          {{ version.instrument }}
+          {{ 'INSTRUMENTS.' + version.instrument | translate }}
         </span>
         <span *ngIf="version.key" class="px-2 py-0.5 bg-gray-100 text-gray-600 text-[10px] md:text-xs font-bold rounded-md">
-          Tonalité : {{ version.key }}
+          {{ 'VERSION_CARD.KEY' | translate:{ key: version.key } }}
         </span>
       </div>
       <div class="text-sm text-gray-500 font-medium">
-        Accordage : {{ version.tuning }}
+        {{ 'VERSION_CARD.TUNING' | translate:{ tuning: (version.tuning === 'autre' ? ('TUNINGS.autre' | translate) : version.tuning) } }}
       </div>
     </div>
 
@@ -47,7 +47,7 @@
           </ng-template>
         </a>
         <span class="text-xs text-gray-400">
-          {{ version.createdAt?.toDate() | date:'longDate':'':'fr' }}
+          {{ version.createdAt?.toDate() | date:'longDate':'':(translate.currentLang === 'fr' ? 'fr' : 'en') }}
         </span>
       </div>
     </div>
@@ -57,7 +57,7 @@
         *ngIf="isAuthor$ | async"
         [routerLink]="['/edit', version.id]"
         class="p-2 text-gray-400 hover:text-primary-600 transition-colors"
-        title="Modifier"
+        [title]="'VERSION_CARD.EDIT' | translate"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -68,7 +68,7 @@
         *ngIf="isAuthor$ | async"
         (click)="deleteVersion()"
         class="p-2 text-gray-400 hover:text-red-600 transition-colors"
-        title="Supprimer"
+        [title]="'VERSION_CARD.DELETE' | translate"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -78,7 +78,7 @@
       <button
         (click)="reportVersion()"
         class="p-2 text-gray-400 hover:text-orange-500 transition-colors"
-        title="Signaler"
+        [title]="'VERSION_CARD.REPORT' | translate"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 01-2 2zm9-13.5V9" />

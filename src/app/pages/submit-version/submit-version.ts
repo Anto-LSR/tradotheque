@@ -9,10 +9,12 @@ import { Instrument, TUNINGS, MediaType, Version } from '../../models/models';
 import { Observable, of, Subject, firstValueFrom } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, take } from 'rxjs/operators';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-submit-version',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule],
   templateUrl: './submit-version.html',
   styleUrl: './submit-version.css',
 })

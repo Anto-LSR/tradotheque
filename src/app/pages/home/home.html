@@ -7,10 +7,10 @@
 
     <div class="max-w-4xl mx-auto text-center relative z-10">
       <h1 class="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight">
-        Tradothèque
+        {{ 'HOME.TITLE' | translate }}
       </h1>
       <p class="text-xl text-primary-100 mb-10 max-w-2xl mx-auto font-medium">
-        La base de données communautaire des morceaux de musique traditionnelle des Appalaches.
+        {{ 'HOME.SUBTITLE' | translate }}
       </p>
 
       <app-search-bar></app-search-bar>
@@ -27,7 +27,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
           </div>
-          <h2 class="text-2xl font-black text-gray-900">Morceaux populaires</h2>
+          <h2 class="text-2xl font-black text-gray-900">{{ 'HOME.POPULAR_TUNES' | translate }}</h2>
         </div>
       </div>
 
@@ -36,7 +36,7 @@
 
         <!-- Empty State -->
         <div *ngIf="tunes.length === 0" class="col-span-full py-12 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200">
-          <p class="text-gray-500 font-medium">Aucun morceau populaire pour le moment.</p>
+          <p class="text-gray-500 font-medium">{{ 'HOME.NO_POPULAR_TUNES' | translate }}</p>
         </div>
       </div>
     </section>
@@ -50,7 +50,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <h2 class="text-2xl font-black text-gray-900">Ajouts récents</h2>
+          <h2 class="text-2xl font-black text-gray-900">{{ 'HOME.RECENT_VERSIONS' | translate }}</h2>
         </div>
       </div>
 
@@ -59,7 +59,7 @@
 
         <!-- Empty State -->
         <div *ngIf="versions.length === 0" class="col-span-full py-12 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200">
-          <p class="text-gray-500 font-medium">Aucune version ajoutée récemment.</p>
+          <p class="text-gray-500 font-medium">{{ 'HOME.NO_RECENT_VERSIONS' | translate }}</p>
         </div>
       </div>
     </section>

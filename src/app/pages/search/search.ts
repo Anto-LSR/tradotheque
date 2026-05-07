@@ -9,10 +9,12 @@ import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 import { Subscription, of, catchError } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [CommonModule, SearchBar, TuneCard, EmptyStateComponent],
+  imports: [CommonModule, SearchBar, TuneCard, EmptyStateComponent, TranslateModule],
   templateUrl: './search.html',
   styleUrl: './search.css',
 })

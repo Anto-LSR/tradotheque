@@ -3,10 +3,12 @@ import { Tune } from '../../models/models';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-tune-card',
   standalone: true,
-  imports: [RouterLink, CommonModule],
+  imports: [CommonModule, RouterLink, TranslateModule],
   templateUrl: './tune-card.html',
   styleUrl: './tune-card.css',
 })

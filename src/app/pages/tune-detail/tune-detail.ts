@@ -7,10 +7,12 @@ import { Observable, switchMap, map, of, combineLatest, BehaviorSubject } from '
 import { VersionCard } from '../../components/version-card/version-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-tune-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent],
+  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule],
   templateUrl: './tune-detail.html',
   styleUrl: './tune-detail.css',
 })

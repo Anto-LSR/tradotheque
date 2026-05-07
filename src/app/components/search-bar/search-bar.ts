@@ -7,10 +7,12 @@ import { Tune } from '../../models/models';
 import { Observable, of, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/operators';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-search-bar',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './search-bar.html',
   styleUrl: './search-bar.css',
 })

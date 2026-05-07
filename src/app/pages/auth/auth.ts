@@ -4,10 +4,12 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angu
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule],
   templateUrl: './auth.html',
   styleUrl: './auth.css',
 })

@@ -3,15 +3,15 @@
     <!-- Header Morceau -->
     <header class="mb-8">
       <div class="flex items-center space-x-2 text-sm text-gray-500 mb-2">
-        <a routerLink="/" class="hover:text-primary-600 transition-colors">Accueil</a>
+        <a routerLink="/" class="hover:text-primary-600 transition-colors">{{ 'NAV.HOME' | translate }}</a>
         <span>/</span>
-        <span class="font-medium text-gray-900">Morceau</span>
+        <span class="font-medium text-gray-900">{{ 'TUNE_DETAIL.TUNE' | translate }}</span>
       </div>
 
       <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">{{ tune.name }}</h1>
 
       <div *ngIf="tune.aliases && tune.aliases.length > 0" class="flex flex-wrap items-center gap-2">
-        <span class="text-sm font-medium text-gray-500">Aussi connu sous :</span>
+        <span class="text-sm font-medium text-gray-500">{{ 'TUNE_DETAIL.ALSO_KNOWN_AS' | translate }}</span>
         <span *ngFor="let alias of tune.aliases" class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
           {{ alias }}
         </span>
@@ -23,7 +23,7 @@
       <div class="flex flex-col space-y-4">
         <!-- Filtre Instrument -->
         <div>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Filtrer par instrument</h2>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">{{ 'SEARCH.FILTER_BY_INSTRUMENT' | translate }}</h2>
           <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 space-x-2">
             <button
               *ngFor="let instrument of instruments"
@@ -35,7 +35,7 @@
               [class.border-primary-600]="(selectedInstrument$ | async) === instrument"
               class="whitespace-nowrap px-4 py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
             >
-              {{ instrument }}
+              {{ 'INSTRUMENTS.' + instrument | translate }}
             </button>
           </div>
         </div>
@@ -43,7 +43,7 @@
         <!-- Filtre Accordage -->
         <div *ngIf="availableTunings$ | async as tunings">
           <div *ngIf="tunings.length > 0">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Accordage</h2>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">{{ 'COMMON.TUNING' | translate }}</h2>
             <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 space-x-2">
               <button
                 *ngFor="let tuning of tunings"
@@ -55,7 +55,7 @@
                 [class.border-secondary-600]="(selectedTuning$ | async) === tuning"
                 class="whitespace-nowrap px-4 py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
               >
-                {{ tuning }}
+                {{ tuning === 'autre' ? ('TUNINGS.autre' | translate) : tuning }}
               </button>
             </div>
           </div>
@@ -67,7 +67,7 @@
     <section *ngIf="filteredVersions$ | async as versions">
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-xl font-bold text-gray-900">
-          {{ versions.length }} {{ versions.length > 1 ? 'versions' : 'version' }}
+          {{ (versions.length <= 1 ? 'TUNE_DETAIL.VERSIONS_COUNT_ONE' : 'TUNE_DETAIL.VERSIONS_COUNT_MANY') | translate:{ count: versions.length } }}
         </h2>
 
         <a routerLink="/submit" [queryParams]="{ tuneId: tune.id, tuneName: tune.name }"
@@ -75,7 +75,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
           </svg>
-          Ajouter ma version
+          {{ 'TUNE_DETAIL.ADD_MY_VERSION' | translate }}
         </a>
       </div>
 
@@ -89,8 +89,8 @@
 
       <ng-template #noVersions>
         <app-empty-state
-          title="Aucune version trouvée"
-          message="Essayez de modifier vos filtres ou soyez le premier à ajouter une version pour cet instrument !"
+          [title]="'TUNE_DETAIL.NO_VERSIONS_TITLE' | translate"
+          [message]="'TUNE_DETAIL.NO_VERSIONS_MESSAGE' | translate"
           icon="music"
         ></app-empty-state>
       </ng-template>
@@ -100,7 +100,7 @@
   <ng-template #loading>
     <div class="flex flex-col items-center justify-center py-20">
       <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600 mb-4"></div>
-      <p class="text-gray-500 font-medium">Chargement du morceau...</p>
+      <p class="text-gray-500 font-medium">{{ 'TUNE_DETAIL.LOADING' | translate }}</p>
     </div>
   </ng-template>
 </div>

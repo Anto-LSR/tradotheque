@@ -1,0 +1,178 @@
+{
+  "NAV": {
+    "HOME": "Home",
+    "SEARCH": "Search",
+    "SUBMIT": "Add a version",
+    "MOBILE_SUBMIT": "Add",
+    "PROFILE": "My Profile",
+    "LOGOUT": "Logout",
+    "LOGIN": "Login"
+  },
+  "HOME": {
+    "TITLE": "Tradothèque",
+    "SUBTITLE": "The community database of Appalachian traditional music tunes.",
+    "POPULAR_TUNES": "Popular Tunes",
+    "RECENT_VERSIONS": "Recent Additions",
+    "NO_POPULAR_TUNES": "No popular tunes at the moment.",
+    "NO_RECENT_VERSIONS": "No recently added versions."
+  },
+  "COMMON": {
+    "CANCEL": "Cancel",
+    "SUBMIT": "Submit",
+    "SAVE": "Save",
+    "DELETE": "Delete",
+    "EDIT": "Edit",
+    "LOADING": "Loading...",
+    "ERROR": "An error occurred",
+    "SUCCESS": "Success",
+    "NO_RESULTS": "No results found",
+    "INSTRUMENT": "Instrument",
+    "TUNING": "Tuning",
+    "KEY": "Key",
+    "DESCRIPTION": "Description"
+  },
+  "SEARCH": {
+    "TITLE": "Search for a tune",
+    "RESULTS_FOR": "Results for \"{{ term }}\"",
+    "TUNES_FOR_INSTRUMENT": "Tunes for {{ instrument }}",
+    "TUNES_FOUND_ONE": "{{ count }} tune found",
+    "TUNES_FOUND_MANY": "{{ count }} tunes found",
+    "FILTER_BY_INSTRUMENT": "Filter by instrument",
+    "FILTER_BY_AUTHOR": "Filter by author",
+    "AUTHOR_PLACEHOLDER": "Author name...",
+    "TUNING_FOR": "Tuning for {{ instrument }}",
+    "NO_RESULTS_TITLE": "No results found",
+    "NO_RESULTS_MESSAGE": "We couldn't find any tunes matching your search. Try other keywords or filters.",
+    "RESET_FILTERS": "Reset filters",
+    "START_SEARCH_TITLE": "Start your search",
+    "START_SEARCH_MESSAGE": "Enter a tune name above or select an instrument to explore the database."
+  },
+  "INSTRUMENTS": {
+    "Fiddle": "Fiddle",
+    "Banjo": "Banjo",
+    "Guitare": "Guitar",
+    "Dobro / Résonateur": "Dobro / Resonator",
+    "Mandoline": "Mandolin",
+    "Autre": "Other"
+  },
+  "TUNINGS": {
+    "autre": "other"
+  },
+  "TUNE_DETAIL": {
+    "TUNE": "Tune",
+    "ALSO_KNOWN_AS": "Also known as:",
+    "VERSIONS_COUNT_ONE": "{{ count }} version",
+    "VERSIONS_COUNT_MANY": "{{ count }} versions",
+    "ADD_MY_VERSION": "Add my version",
+    "NO_VERSIONS_TITLE": "No versions found",
+    "NO_VERSIONS_MESSAGE": "Try changing your filters or be the first to add a version for this instrument!",
+    "LOADING": "Loading tune..."
+  },
+  "SUBMIT_PAGE": {
+    "STEP_OF": "Step {{ current }} of {{ total }}",
+    "EDIT_TITLE": "Edit your version",
+    "SUBMIT_TITLE": "Which tune do you want to share?",
+    "EDIT_SUBTITLE": "Update your version's information.",
+    "SUBMIT_SUBTITLE": "Search for an existing tune or create a new one.",
+    "TUNE_NAME": "Tune name",
+    "TUNE_PLACEHOLDER": "Ex: Arkansas Traveler",
+    "VERSIONS": "versions",
+    "TUNE_LOCKED": "The tune cannot be changed during editing.",
+    "DETAILS_TITLE": "Details of your version",
+    "CHOOSE_INSTRUMENT": "Choose an instrument",
+    "CHOOSE_TUNING": "Choose tuning",
+    "KEY_PLACEHOLDER": "Ex: G, D, Am...",
+    "AUTHOR_LABEL": "Author (optional)",
+    "AUTHOR_PLACEHOLDER": "Ex: Tommy Jarrell, Bruce Molsky...",
+    "MEDIA_TITLE": "Add your recording",
+    "AUDIO_FILE": "Audio File",
+    "YOUTUBE_LINK": "YouTube Link",
+    "ALREADY_PRESENT": "Already present",
+    "COMING_SOON": "Coming soon!",
+    "CHOOSE_AUDIO_FILE": "Click to choose an audio file",
+    "REPLACE_AUDIO_FILE": "Click to replace the audio file",
+    "AUDIO_SPECS": "MP3, WAV, OGG up to 25 MB",
+    "LEAVE_EMPTY_TO_KEEP": "Leave empty to keep the old file.",
+    "YOUTUBE_URL_PLACEHOLDER": "https://www.youtube.com/watch?v=...",
+    "YOUTUBE_HELP": "Copy and paste the full YouTube video address.",
+    "LAST_STEP": "Last step!",
+    "DESCRIPTION_LABEL": "Short description (optional)",
+    "DESCRIPTION_PLACEHOLDER": "Share the story of this version, or specific details about your playing...",
+    "DISCLAIMER": "By publishing this version, it will become public and other musicians will be able to listen to and like it. Thank you for your contribution to the community!",
+    "PREVIOUS": "Back",
+    "NEXT": "Next",
+    "PUBLISH": "Publish my version",
+    "SAVE_CHANGES": "Save changes",
+    "PUBLISHING": "Publishing...",
+    "SAVING": "Saving...",
+    "DONE": "Done!",
+    "SUCCESS_SUBMIT": "Your version has been successfully published! Redirecting...",
+    "SUCCESS_EDIT": "Your changes have been saved! Redirecting..."
+  },
+  "AUTH": {
+    "LOGIN": "Login",
+    "SIGNUP": "Create an account",
+    "LOGIN_SUBTITLE": "Join the Old Time community",
+    "SIGNUP_SUBTITLE": "Start sharing your versions",
+    "GOOGLE_CONTINUE": "Continue with Google",
+    "OR_EMAIL": "Or with your email",
+    "DISPLAY_NAME": "Display Name",
+    "DISPLAY_NAME_PLACEHOLDER": "Your name or handle",
+    "EMAIL": "Email address",
+    "EMAIL_PLACEHOLDER": "you@example.com",
+    "PASSWORD": "Password",
+    "PASSWORD_PLACEHOLDER": "••••••••",
+    "GO_SIGNUP": "No account yet? Sign up",
+    "GO_LOGIN": "Already have an account? Login"
+  },
+  "SETTINGS": {
+    "TITLE": "Account Settings",
+    "DISPLAY_NAME_LABEL": "Display Name (Real name)",
+    "DISPLAY_NAME_PLACEHOLDER": "Your full name",
+    "DISPLAY_NAME_HELP": "Used if no pseudonym is provided.",
+    "PSEUDONYM_LABEL": "Pseudonym",
+    "PSEUDONYM_PLACEHOLDER": "Your musician handle",
+    "PSEUDONYM_HELP": "If provided, your real name will be hidden on the site.",
+    "BIO_LABEL": "Bio",
+    "BIO_PLACEHOLDER": "Tell us about your music...",
+    "PHOTO_URL_LABEL": "Photo URL",
+    "SAVE_CHANGES": "Save changes",
+    "SAVING": "Saving...",
+    "PROFILE_UPDATED": "Profile updated!",
+    "ERROR_FETCHING_PROFILE": "We couldn't retrieve your profile details.",
+    "RETRY_LOGIN": "Try logging in again"
+  },
+  "PROFILE": {
+    "EDIT_PROFILE": "Edit my profile",
+    "CONTRIBUTIONS": "Contributions",
+    "LIKES_RECEIVED": "Likes received",
+    "HIS_CONTRIBUTIONS": "Contributions",
+    "NO_CONTRIBUTIONS_TITLE": "No contributions",
+    "NO_CONTRIBUTIONS_MESSAGE": "This user hasn't shared any versions yet."
+  },
+  "SEARCH_BAR": {
+    "PLACEHOLDER": "Search for a tune (ex: Arkansas Traveler...)",
+    "VERSION": "version",
+    "VERSIONS": "versions"
+  },
+  "TUNE_CARD": {
+    "TOTAL_LIKES": "{{ count }} total likes"
+  },
+  "VERSION_CARD": {
+    "KEY": "Key: {{ key }}",
+    "TUNING": "Tuning: {{ tuning }}",
+    "EDIT": "Edit",
+    "DELETE": "Delete",
+    "REPORT": "Report",
+    "DELETE_CONFIRM": "Are you sure you want to delete this version?"
+  },
+  "REPORT": {
+    "REASON_PROMPT": "Reason for report:",
+    "LOGIN_REQUIRED": "You must be logged in to report a version.",
+    "SUCCESS": "Thank you, your report has been taken into account."
+  },
+  "AUDIO_PLAYER": {
+    "PLAY": "Play",
+    "PAUSE": "Pause"
+  }
+}

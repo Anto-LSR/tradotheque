@@ -6,7 +6,7 @@
     <button
       (click)="togglePlay()"
       class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-      [attr.aria-label]="isPlaying ? 'Pause' : 'Lire'"
+      [attr.aria-label]="isPlaying ? ('AUDIO_PLAYER.PAUSE' | translate) : ('AUDIO_PLAYER.PLAY' | translate)"
     >
       <svg *ngIf="!isPlaying" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-1" viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />

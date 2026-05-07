@@ -6,10 +6,12 @@ import { UserProfile } from '../../models/models';
 import { firstValueFrom, filter, take } from 'rxjs';
 import { Router } from '@angular/router';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })

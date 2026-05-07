@@ -1,0 +1,178 @@
+{
+  "NAV": {
+    "HOME": "Accueil",
+    "SEARCH": "Rechercher",
+    "SUBMIT": "Ajouter une version",
+    "MOBILE_SUBMIT": "Ajouter",
+    "PROFILE": "Mon Profil",
+    "LOGOUT": "Déconnexion",
+    "LOGIN": "Connexion"
+  },
+  "HOME": {
+    "TITLE": "Tradothèque",
+    "SUBTITLE": "La base de données communautaire des morceaux de musique traditionnelle des Appalaches.",
+    "POPULAR_TUNES": "Morceaux populaires",
+    "RECENT_VERSIONS": "Ajouts récents",
+    "NO_POPULAR_TUNES": "Aucun morceau populaire pour le moment.",
+    "NO_RECENT_VERSIONS": "Aucune version ajoutée récemment."
+  },
+  "COMMON": {
+    "CANCEL": "Annuler",
+    "SUBMIT": "Envoyer",
+    "SAVE": "Enregistrer",
+    "DELETE": "Supprimer",
+    "EDIT": "Modifier",
+    "LOADING": "Chargement...",
+    "ERROR": "Une erreur est survenue",
+    "SUCCESS": "Succès",
+    "NO_RESULTS": "Aucun résultat trouvé",
+    "INSTRUMENT": "Instrument",
+    "TUNING": "Accordage",
+    "KEY": "Tonalité",
+    "DESCRIPTION": "Description"
+  },
+  "SEARCH": {
+    "TITLE": "Rechercher un morceau",
+    "RESULTS_FOR": "Résultats pour \"{{ term }}\"",
+    "TUNES_FOR_INSTRUMENT": "Morceaux pour {{ instrument }}",
+    "TUNES_FOUND_ONE": "{{ count }} morceau trouvé",
+    "TUNES_FOUND_MANY": "{{ count }} morceaux trouvés",
+    "FILTER_BY_INSTRUMENT": "Filtrer par instrument",
+    "FILTER_BY_AUTHOR": "Filtrer par auteur",
+    "AUTHOR_PLACEHOLDER": "Nom de l'auteur...",
+    "TUNING_FOR": "Accordage pour {{ instrument }}",
+    "NO_RESULTS_TITLE": "Aucun résultat trouvé",
+    "NO_RESULTS_MESSAGE": "Nous n'avons trouvé aucun morceau correspondant à votre recherche. Essayez avec d'autres mots-clés ou filtres.",
+    "RESET_FILTERS": "Réinitialiser les filtres",
+    "START_SEARCH_TITLE": "Commencez votre recherche",
+    "START_SEARCH_MESSAGE": "Entrez le nom d'un morceau ci-dessus ou sélectionnez un instrument pour explorer la base de données."
+  },
+  "INSTRUMENTS": {
+    "Fiddle": "Violon (Fiddle)",
+    "Banjo": "Banjo",
+    "Guitare": "Guitare",
+    "Dobro / Résonateur": "Dobro / Résonateur",
+    "Mandoline": "Mandoline",
+    "Autre": "Autre"
+  },
+  "TUNINGS": {
+    "autre": "autre"
+  },
+  "TUNE_DETAIL": {
+    "TUNE": "Morceau",
+    "ALSO_KNOWN_AS": "Aussi connu sous :",
+    "VERSIONS_COUNT_ONE": "{{ count }} version",
+    "VERSIONS_COUNT_MANY": "{{ count }} versions",
+    "ADD_MY_VERSION": "Ajouter ma version",
+    "NO_VERSIONS_TITLE": "Aucune version trouvée",
+    "NO_VERSIONS_MESSAGE": "Essayez de modifier vos filtres ou soyez le premier à ajouter une version pour cet instrument !",
+    "LOADING": "Chargement du morceau..."
+  },
+  "SUBMIT_PAGE": {
+    "STEP_OF": "Étape {{ current }} sur {{ total }}",
+    "EDIT_TITLE": "Modifier votre version",
+    "SUBMIT_TITLE": "Quel morceau voulez-vous partager ?",
+    "EDIT_SUBTITLE": "Mettez à jour les informations de votre version.",
+    "SUBMIT_SUBTITLE": "Recherchez un morceau existant ou créez-en un nouveau.",
+    "TUNE_NAME": "Nom du morceau",
+    "TUNE_PLACEHOLDER": "Ex: Arkansas Traveler",
+    "VERSIONS": "versions",
+    "TUNE_LOCKED": "Le morceau ne peut pas être changé lors de l'édition.",
+    "DETAILS_TITLE": "Détails de votre version",
+    "CHOOSE_INSTRUMENT": "Choisir un instrument",
+    "CHOOSE_TUNING": "Choisir l'accordage",
+    "KEY_PLACEHOLDER": "Ex: G, D, Am...",
+    "AUTHOR_LABEL": "Auteur (optionnel)",
+    "AUTHOR_PLACEHOLDER": "Ex: Tommy Jarrell, Bruce Molsky...",
+    "MEDIA_TITLE": "Ajoutez votre enregistrement",
+    "AUDIO_FILE": "Fichier Audio",
+    "YOUTUBE_LINK": "Lien YouTube",
+    "ALREADY_PRESENT": "Déjà présent",
+    "COMING_SOON": "Arrive bientôt !",
+    "CHOOSE_AUDIO_FILE": "Cliquez pour choisir un fichier audio",
+    "REPLACE_AUDIO_FILE": "Cliquez pour remplacer le fichier audio",
+    "AUDIO_SPECS": "MP3, WAV, OGG jusqu'à 25 Mo",
+    "LEAVE_EMPTY_TO_KEEP": "Laissez vide pour conserver l'ancien fichier.",
+    "YOUTUBE_URL_PLACEHOLDER": "https://www.youtube.com/watch?v=...",
+    "YOUTUBE_HELP": "Copiez-collez l'adresse complète de la vidéo YouTube.",
+    "LAST_STEP": "Dernière étape !",
+    "DESCRIPTION_LABEL": "Petite description (optionnel)",
+    "DESCRIPTION_PLACEHOLDER": "Partagez l'histoire de cette version, ou des détails particuliers sur votre jeu...",
+    "DISCLAIMER": "En publiant cette version, elle deviendra publique et les autres musiciens pourront l'écouter et la liker. Merci pour votre contribution à la communauté !",
+    "PREVIOUS": "Retour",
+    "NEXT": "Suivant",
+    "PUBLISH": "Publier ma version",
+    "SAVE_CHANGES": "Enregistrer les modifications",
+    "PUBLISHING": "Publication...",
+    "SAVING": "Enregistrement...",
+    "DONE": "C'est fait !",
+    "SUCCESS_SUBMIT": "Votre version a été publiée avec succès ! Redirection en cours...",
+    "SUCCESS_EDIT": "Vos modifications ont été enregistrées ! Redirection en cours..."
+  },
+  "AUTH": {
+    "LOGIN": "Connexion",
+    "SIGNUP": "Créer un compte",
+    "LOGIN_SUBTITLE": "Rejoignez la communauté Old Time",
+    "SIGNUP_SUBTITLE": "Commencez à partager vos versions",
+    "GOOGLE_CONTINUE": "Continuer avec Google",
+    "OR_EMAIL": "Ou avec votre email",
+    "DISPLAY_NAME": "Nom d'affichage",
+    "DISPLAY_NAME_PLACEHOLDER": "Votre nom ou pseudo",
+    "EMAIL": "Adresse email",
+    "EMAIL_PLACEHOLDER": "vous@exemple.com",
+    "PASSWORD": "Mot de passe",
+    "PASSWORD_PLACEHOLDER": "••••••••",
+    "GO_SIGNUP": "Pas encore de compte ? S'inscrire",
+    "GO_LOGIN": "Déjà un compte ? Se connecter"
+  },
+  "SETTINGS": {
+    "TITLE": "Paramètres du compte",
+    "DISPLAY_NAME_LABEL": "Nom d'affichage (Vrai nom)",
+    "DISPLAY_NAME_PLACEHOLDER": "Votre nom complet",
+    "DISPLAY_NAME_HELP": "Utilisé si aucun pseudonyme n'est renseigné.",
+    "PSEUDONYM_LABEL": "Pseudonyme",
+    "PSEUDONYM_PLACEHOLDER": "Votre pseudo de musicien",
+    "PSEUDONYM_HELP": "Si renseigné, votre vrai nom sera masqué sur le site.",
+    "BIO_LABEL": "Bio",
+    "BIO_PLACEHOLDER": "Parlez-nous de votre musique...",
+    "PHOTO_URL_LABEL": "URL de votre photo",
+    "SAVE_CHANGES": "Enregistrer les modifications",
+    "SAVING": "Enregistrement...",
+    "PROFILE_UPDATED": "Profil mis à jour !",
+    "ERROR_FETCHING_PROFILE": "Nous n'avons pas pu récupérer les détails de votre profil.",
+    "RETRY_LOGIN": "Essayer de se reconnecter"
+  },
+  "PROFILE": {
+    "EDIT_PROFILE": "Modifier mon profil",
+    "CONTRIBUTIONS": "Contributions",
+    "LIKES_RECEIVED": "Likes reçus",
+    "HIS_CONTRIBUTIONS": "Ses contributions",
+    "NO_CONTRIBUTIONS_TITLE": "Aucune contribution",
+    "NO_CONTRIBUTIONS_MESSAGE": "Cet utilisateur n'a pas encore partagé de version."
+  },
+  "SEARCH_BAR": {
+    "PLACEHOLDER": "Rechercher un morceau (ex: Arkansas Traveler...)",
+    "VERSION": "version",
+    "VERSIONS": "versions"
+  },
+  "TUNE_CARD": {
+    "TOTAL_LIKES": "{{ count }} likes au total"
+  },
+  "VERSION_CARD": {
+    "KEY": "Tonalité : {{ key }}",
+    "TUNING": "Accordage : {{ tuning }}",
+    "EDIT": "Modifier",
+    "DELETE": "Supprimer",
+    "REPORT": "Signaler",
+    "DELETE_CONFIRM": "Êtes-vous sûr de vouloir supprimer cette version ?"
+  },
+  "REPORT": {
+    "REASON_PROMPT": "Raison du signalement :",
+    "LOGIN_REQUIRED": "Vous devez être connecté pour signaler une version.",
+    "SUCCESS": "Merci, votre signalement a été pris en compte."
+  },
+  "AUDIO_PLAYER": {
+    "PLAY": "Lire",
+    "PAUSE": "Pause"
+  }
+}

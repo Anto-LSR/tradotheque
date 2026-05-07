@@ -27,7 +27,7 @@
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
               </svg>
-              Modifier mon profil
+              {{ 'PROFILE.EDIT_PROFILE' | translate }}
             </a>
           </div>
 
@@ -38,11 +38,11 @@
           <!-- Stats -->
           <div class="flex flex-wrap justify-center md:justify-start gap-4">
             <div class="bg-primary-50 px-4 py-2 rounded-2xl">
-              <span class="block text-xs font-bold text-primary-600 uppercase tracking-wider">Contributions</span>
+              <span class="block text-xs font-bold text-primary-600 uppercase tracking-wider">{{ 'PROFILE.CONTRIBUTIONS' | translate }}</span>
               <span class="text-xl font-black text-primary-700">{{ (versions$ | async)?.length || 0 }}</span>
             </div>
             <div class="bg-pink-50 px-4 py-2 rounded-2xl">
-              <span class="block text-xs font-bold text-pink-600 uppercase tracking-wider">Likes reçus</span>
+              <span class="block text-xs font-bold text-pink-600 uppercase tracking-wider">{{ 'PROFILE.LIKES_RECEIVED' | translate }}</span>
               <span class="text-xl font-black text-pink-700">{{ totalLikes$ | async }}</span>
             </div>
           </div>
@@ -56,7 +56,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
         </svg>
-        Ses contributions
+        {{ 'PROFILE.HIS_CONTRIBUTIONS' | translate }}
       </h2>
 
       <div *ngIf="(versions$ | async) as versions; else loading">
@@ -70,8 +70,8 @@
         <ng-template #noVersions>
           <app-empty-state
             icon="music_note"
-            title="Aucune contribution"
-            message="Cet utilisateur n'a pas encore partagé de version."
+            [title]="'PROFILE.NO_CONTRIBUTIONS_TITLE' | translate"
+            [message]="'PROFILE.NO_CONTRIBUTIONS_MESSAGE' | translate"
           ></app-empty-state>
         </ng-template>
       </div>

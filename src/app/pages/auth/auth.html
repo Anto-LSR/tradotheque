@@ -1,10 +1,10 @@
 <div class="min-h-[calc(100vh-64px)] flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-gray-50">
   <div class="sm:mx-auto sm:w-full sm:max-w-md">
     <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-      {{ isLogin ? 'Connexion' : 'Créer un compte' }}
+      {{ isLogin ? ('AUTH.LOGIN' | translate) : ('AUTH.SIGNUP' | translate) }}
     </h2>
     <p class="mt-2 text-center text-sm text-gray-600">
-      {{ isLogin ? 'Rejoignez la communauté Old Time' : 'Commencez à partager vos versions' }}
+      {{ isLogin ? ('AUTH.LOGIN_SUBTITLE' | translate) : ('AUTH.SIGNUP_SUBTITLE' | translate) }}
     </p>
   </div>
 
@@ -19,7 +19,7 @@
           class="w-full flex justify-center items-center py-3 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
         >
           <img class="h-5 w-5 mr-2" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google Logo">
-          <span>Continuer avec Google</span>
+          <span>{{ 'AUTH.GOOGLE_CONTINUE' | translate }}</span>
         </button>
       </div>
 
@@ -29,7 +29,7 @@
             <div class="w-full border-t border-gray-300"></div>
           </div>
           <div class="relative flex justify-center text-sm">
-            <span class="px-2 bg-white text-gray-500">Ou avec votre email</span>
+            <span class="px-2 bg-white text-gray-500">{{ 'AUTH.OR_EMAIL' | translate }}</span>
           </div>
         </div>
       </div>
@@ -38,7 +38,7 @@
       <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="mt-6 space-y-6">
 
         <div *ngIf="!isLogin">
-          <label for="displayName" class="block text-sm font-medium text-gray-700">Nom d'affichage</label>
+          <label for="displayName" class="block text-sm font-medium text-gray-700">{{ 'AUTH.DISPLAY_NAME' | translate }}</label>
           <div class="mt-1">
             <input
               id="displayName"
@@ -46,13 +46,13 @@
               formControlName="displayName"
               required
               class="appearance-none block w-full px-3 py-3 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 text-base"
-              placeholder="Votre nom ou pseudo"
+              [placeholder]="'AUTH.DISPLAY_NAME_PLACEHOLDER' | translate"
             >
           </div>
         </div>
 
         <div>
-          <label for="email" class="block text-sm font-medium text-gray-700">Adresse email</label>
+          <label for="email" class="block text-sm font-medium text-gray-700">{{ 'AUTH.EMAIL' | translate }}</label>
           <div class="mt-1">
             <input
               id="email"
@@ -60,13 +60,13 @@
               formControlName="email"
               required
               class="appearance-none block w-full px-3 py-3 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 text-base"
-              placeholder="vous@exemple.com"
+              [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate"
             >
           </div>
         </div>
 
         <div>
-          <label for="password" class="block text-sm font-medium text-gray-700">Mot de passe</label>
+          <label for="password" class="block text-sm font-medium text-gray-700">{{ 'AUTH.PASSWORD' | translate }}</label>
           <div class="mt-1">
             <input
               id="password"
@@ -74,7 +74,7 @@
               formControlName="password"
               required
               class="appearance-none block w-full px-3 py-3 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 text-base"
-              placeholder="••••••••"
+              [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | translate"
             >
           </div>
         </div>
@@ -93,7 +93,7 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            {{ loading ? 'Chargement...' : (isLogin ? 'Se connecter' : 'Créer un compte') }}
+            {{ loading ? ('COMMON.LOADING' | translate) : (isLogin ? ('AUTH.LOGIN' | translate) : ('AUTH.SIGNUP' | translate)) }}
           </button>
         </div>
       </form>
@@ -103,7 +103,7 @@
           (click)="toggleMode()"
           class="text-sm font-medium text-indigo-600 hover:text-indigo-500 transition cursor-pointer"
         >
-          {{ isLogin ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter" }}
+          {{ isLogin ? ("AUTH.GO_SIGNUP" | translate) : ("AUTH.GO_LOGIN" | translate) }}
         </button>
       </div>
 

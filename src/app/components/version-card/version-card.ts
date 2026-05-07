@@ -7,12 +7,14 @@ import { YoutubeEmbed } from '../youtube-embed/youtube-embed';
 import { LikeButton } from '../like-button/like-button';
 import { AuthService } from '../../services/auth';
 import { DbService } from '../../services/db';
-import { Observable, map, of, switchMap } from 'rxjs';
+import { Observable, map, of, switchMap, firstValueFrom } from 'rxjs';
+
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-version-card',
   standalone: true,
-  imports: [RouterLink, CommonModule, AudioPlayer, YoutubeEmbed, LikeButton],
+  imports: [RouterLink, CommonModule, AudioPlayer, YoutubeEmbed, LikeButton, TranslateModule],
   templateUrl: './version-card.html',
   styleUrl: './version-card.css',
 })
@@ -22,6 +24,7 @@ export class VersionCard implements OnInit {
 
   private auth = inject(AuthService);
   private db = inject(DbService);
+  public translate = inject(TranslateService);
 
   isAuthor$!: Observable<boolean>;
   authorProfile$!: Observable<UserProfile | undefined>;
@@ -35,27 +38,30 @@ export class VersionCard implements OnInit {
   }
 
   async deleteVersion() {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette version ?')) {
+    const confirmMsg = await firstValueFrom(this.translate.get('VERSION_CARD.DELETE_CONFIRM'));
+    if (confirm(confirmMsg)) {
       await this.db.deleteVersion(this.version.id, this.version.tuneId);
     }
   }
 
-  reportVersion() {
-    const reason = prompt('Raison du signalement :');
+  async reportVersion() {
+    const reasonMsg = await firstValueFrom(this.translate.get('REPORT.REASON_PROMPT'));
+    const reason = prompt(reasonMsg);
     if (reason) {
-      this.auth.user$.pipe(map(u => u?.uid)).subscribe(uid => {
-        if (!uid) {
-          alert('Vous devez être connecté pour signaler une version.');
-          return;
-        }
-        this.db.reportVersion({
-          targetId: this.version.id,
-          targetType: 'version',
-          reportedBy: uid,
-          reason: reason
-        });
-        alert('Merci, votre signalement a été pris en compte.');
+      const uid = await firstValueFrom(this.auth.user$.pipe(map(u => u?.uid)));
+      if (!uid) {
+        const loginReqMsg = await firstValueFrom(this.translate.get('REPORT.LOGIN_REQUIRED'));
+        alert(loginReqMsg);
+        return;
+      }
+      this.db.reportVersion({
+        targetId: this.version.id,
+        targetType: 'version',
+        reportedBy: uid,
+        reason: reason
       });
+      const successMsg = await firstValueFrom(this.translate.get('REPORT.SUCCESS'));
+      alert(successMsg);
     }
   }
 }
