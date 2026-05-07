@@ -1,0 +1,39 @@
+<div class="relative w-full max-w-2xl mx-auto">
+  <form (submit)="onSearchSubmit()" class="relative group">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      name="search"
+      (input)="onSearchInput()"
+      (blur)="hideSuggestions()"
+      (focus)="showSuggestions = true"
+      placeholder="Rechercher un morceau (ex: Arkansas Traveler...)"
+      class="w-full px-5 py-4 pl-12 bg-white border-2 border-transparent rounded-2xl shadow-lg focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-50 transition-all duration-300 text-lg"
+    >
+    <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+      <svg class="w-6 h-6 text-gray-400 group-focus-within:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+  </form>
+
+  <!-- Suggestions Autocomplete -->
+  <div *ngIf="showSuggestions && (suggestions$ | async) as suggestions"
+       class="absolute z-50 w-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden">
+    <ul *ngIf="suggestions.length > 0">
+      <li *ngFor="let tune of suggestions"
+          (mousedown)="selectSuggestion(tune)"
+          class="px-5 py-3 hover:bg-gray-50 cursor-pointer flex justify-between items-center border-b border-gray-50 last:border-b-0 transition-colors">
+        <div>
+          <span class="font-semibold text-gray-900">{{ tune.name }}</span>
+          <p *ngIf="tune.aliases.length" class="text-xs text-gray-500 italic">
+            {{ tune.aliases.join(', ') }}
+          </p>
+        </div>
+        <span class="text-xs font-medium text-primary-600 bg-primary-50 px-2 py-1 rounded-full">
+          {{ tune.versionsCount }} {{ tune.versionsCount > 1 ? 'versions' : 'version' }}
+        </span>
+      </li>
+    </ul>
+  </div>
+</div>

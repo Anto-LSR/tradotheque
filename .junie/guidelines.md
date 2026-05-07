@@ -1,0 +1,312 @@
+# Specs — Old Time Tunes DB
+> Guidelines pour Junie (JetBrains AI) — Angular + Firebase
+
+---
+
+## 1. Vision du projet
+
+Un site communautaire servant de base de données de morceaux de musique *old time* (fiddle tunes, musique des Appalaches). Les utilisateurs peuvent consulter des morceaux, découvrir plusieurs versions par instrument, et contribuer leurs propres enregistrements. Le classement des versions est déterminé par les likes de la communauté.
+
+---
+
+## 2. Exigences UX & Responsive — Priorité absolue
+
+Le site doit être **extrêmement simple et agréable à utiliser**, y compris pour des musiciens peu à l'aise avec la technologie. Chaque décision de design doit favoriser la clarté et la rapidité d'action.
+
+### 2.1 Principes UX généraux
+
+- **Zéro friction** : un utilisateur qui arrive sur le site doit pouvoir écouter une version en moins de 3 clics, sans compte, sans tutoriel.
+- **Feedback immédiat** : toute action (like, upload, soumission) doit produire un retour visuel instantané (spinner, animation, toast de confirmation). Ne jamais laisser l'utilisateur dans le doute.
+- **États vides soignés** : si une recherche ne retourne rien, si un profil n'a pas encore de contributions — afficher un message clair et bienveillant, pas une page blanche.
+- **Erreurs explicites** : les messages d'erreur doivent être en français courant, jamais des codes techniques. Ex : *"Ce fichier est trop lourd (max 25 Mo)"* plutôt que *"Error 413"*.
+- **Pas de surcharge cognitive** : limiter le nombre d'actions visibles à l'écran. Les actions secondaires (signaler, éditer, supprimer) sont discrètes et ne polluent pas la lecture.
+- **Formulaire de soumission guidé** : progression step-by-step ou mise en avant visuelle de l'étape en cours. L'utilisateur ne doit jamais se sentir perdu dans le formulaire.
+- **Confirmation avant destruction** : toute suppression demande une confirmation explicite (modal ou dialog).
+- **Authentification non intrusive** : ne pas bloquer la navigation pour les visiteurs. Les incitations à se connecter apparaissent uniquement au moment où l'action le requiert (like, soumission), avec un message contextuel clair.
+
+### 2.2 Responsive — Mobile & Tablette
+
+Le site doit fonctionner parfaitement sur mobile (priorité), tablette et desktop. Approche **mobile-first** dans le CSS Angular.
+
+#### Breakpoints à respecter
+| Nom | Largeur |
+|---|---|
+| Mobile | < 600px |
+| Tablette | 600px – 1024px |
+| Desktop | > 1024px |
+
+#### Règles par contexte
+
+**Navigation**
+- Sur mobile : menu hamburger ou barre de navigation fixe en bas (style app native)
+- Le bouton "Ajouter une version" doit être accessible en un tap depuis n'importe quelle page (ex: bouton flottant FAB sur mobile)
+
+**Page d'accueil**
+- Barre de recherche pleine largeur, bien visible, avec placeholder explicite
+- Grilles : 1 colonne sur mobile, 2 sur tablette, 3 sur desktop
+
+**Fiche morceau**
+- Les filtres (instrument, accordage) sont en chips scrollables horizontalement sur mobile, pas en dropdowns qui prennent de la place
+- Les `VersionCard` s'empilent en colonne sur mobile
+- Le lecteur audio et l'embed YouTube sont full-width sur mobile
+
+**Formulaire de soumission**
+- Chaque étape occupe toute la hauteur de l'écran sur mobile (pas de scroll infini)
+- La zone d'upload audio doit être tapable facilement (grande zone de touch, pas un petit bouton)
+- Les dropdowns instrument/accordage utilisent le sélecteur natif du téléphone (`<select>` natif ou bottom sheet)
+
+**Lecteur audio**
+- Contrôles suffisamment grands pour être utilisables au doigt (min 44x44px par cible tactile)
+- Pas d'hover-only : tous les états interactifs ont un équivalent touch
+
+**Général**
+- Taille de texte minimum : 16px sur mobile (évite le zoom automatique iOS)
+- Pas de contenu qui dépasse horizontalement (`overflow-x: hidden` sur le body)
+- Les modales/dialogs prennent toute la largeur sur mobile avec padding confortable
+
+---
+
+## 3. Stack technique
+
+| Couche | Techno |
+|---|---|
+| Frontend | Angular (dernière version stable) |
+| Auth | Firebase Authentication (email/password + Google OAuth) |
+| Base de données | Cloud Firestore |
+| Stockage fichiers audio | Firebase Storage |
+| Hosting | Serveur Nginx (géré séparément, hors scope du projet Angular) |
+| Langue de l'interface | Français uniquement |
+
+Pas de backend custom. Tout passe par les SDK Firebase côté client, avec des Security Rules Firestore/Storage pour sécuriser les accès.
+
+> **Déploiement** : le projet Angular est buildé en mode production (`ng build --configuration production`). Les fichiers générés dans `dist/` sont servis par Nginx. La configuration Nginx doit rediriger toutes les routes vers `index.html` pour le routing Angular (`try_files $uri $uri/ /index.html`). Le déploiement Nginx est géré indépendamment du projet.
+
+---
+
+## 4. Modèle de données Firestore
+
+### Collection `tunes`
+```
+tunes/{tuneId}
+  - name: string                  // nom canonique
+  - aliases: string[]             // noms alternatifs ("aussi connu sous")
+  - createdAt: timestamp
+  - createdBy: userId
+  - versionsCount: number         // dénormalisé pour affichage rapide
+  - totalLikes: number            // somme des likes de toutes ses versions
+```
+
+### Collection `versions`
+```
+versions/{versionId}
+  - tuneId: string                // référence vers tunes/{tuneId}
+  - tuneName: string              // dénormalisé pour les requêtes
+  - instrument: enum              // voir liste instruments
+  - key: string                   // tonalité (ex: G, D, Am...)
+  - tuning: string                // accordage (ex: Standard, DADGAD, Cross-G...)
+  - description: string           // optionnel, texte libre
+  - mediaType: 'audio' | 'youtube'
+  - audioUrl: string              // Firebase Storage URL (si mediaType = 'audio')
+  - youtubeUrl: string            // URL YouTube à embedder (si mediaType = 'youtube')
+  - likesCount: number
+  - createdAt: timestamp
+  - createdBy: userId
+  - authorDisplayName: string     // dénormalisé
+```
+
+### Collection `likes`
+```
+likes/{userId}_{versionId}
+  - userId: string
+  - versionId: string
+  - createdAt: timestamp
+```
+> Pattern de clé composée pour garantir l'unicité (1 like par user par version) et permettre les requêtes rapides.
+
+### Collection `reports` (signalements)
+```
+reports/{reportId}
+  - targetId: string              // versionId signalée
+  - targetType: 'version'
+  - reportedBy: userId
+  - reason: string
+  - createdAt: timestamp
+  - resolved: boolean
+```
+
+### Collection `users`
+```
+users/{userId}
+  - displayName: string
+  - photoURL: string
+  - bio: string                   // optionnel
+  - createdAt: timestamp
+```
+
+---
+
+## 5. Instruments & accordages
+
+Liste des instruments disponibles (enum fixe dans le code) :
+
+- **Fiddle** — accordages : Standard (GDAE), Cross-G (GDAD), Open-A (AEAE), autre
+- **Banjo** — accordages : Open-G (gDGBD), Double-C (gCGBD), Open-D (f#DF#AD), autre
+- **Guitare** — accordages : Standard (EADGBe), DADGAD, Drop-D, Open-G, Open-D, autre
+- **Dobro / Résonateur** — accordages : Open-G, Open-D, autre
+- **Mandoline** — accordages : Standard (GDAE), autre
+- **Autre** — accordage : champ texte libre
+
+> Les accordages disponibles sont filtrés dynamiquement selon l'instrument sélectionné.
+
+---
+
+## 6. Pages & routes Angular
+
+| Route | Composant | Description |
+|---|---|---|
+| `/` | `HomeComponent` | Page d'accueil |
+| `/search` | `SearchComponent` | Résultats de recherche |
+| `/tune/:id` | `TuneDetailComponent` | Fiche morceau + liste des versions |
+| `/submit` | `SubmitVersionComponent` | Formulaire d'ajout de version (auth requis) |
+| `/profile/:userId` | `ProfileComponent` | Profil public d'un utilisateur |
+| `/settings` | `SettingsComponent` | Paramètres du compte (auth requis) |
+| `/auth` | `AuthComponent` | Connexion / inscription |
+
+---
+
+## 7. Fonctionnalités détaillées
+
+### 7.1 Page d'accueil (`/`)
+- Barre de recherche centrale (recherche sur `name` et `aliases`)
+- Section "Morceaux populaires" : top 6 tunes triés par `totalLikes`
+- Section "Ajouts récents" : 6 dernières versions ajoutées (triées par `createdAt` desc)
+
+### 7.2 Recherche
+- Recherche en temps réel sur le champ `name` et le tableau `aliases`
+- Implémentation : requête Firestore avec `>=` / `<=` sur le nom en minuscules (champ `nameLower` indexé), ou intégration Algolia si la recherche native Firestore est trop limitée
+- Suggestion en autocomplete lors de la saisie (dans le formulaire de soumission aussi)
+- Filtres disponibles sur la page résultats : **instrument**, **accordage**
+
+### 7.3 Fiche morceau (`/tune/:id`)
+- Nom canonique + noms alternatifs affichés
+- Liste des versions triées par **likes décroissants** (tri par défaut)
+- Filtres locaux : par instrument, par accordage (chips scrollables sur mobile)
+- Pour chaque version :
+  - Instrument + accordage + tonalité
+  - Lecteur audio inline (si `mediaType = 'audio'`)
+  - Embed YouTube (si `mediaType = 'youtube'`)
+  - Description (si renseignée)
+  - Auteur + date
+  - Bouton ❤️ Like (auth requis) — toggle, 1 like max par user par version
+  - Bouton signalement (auth requis)
+  - Boutons éditer / supprimer (visible uniquement pour l'auteur de la version)
+
+### 7.4 Soumission d'une version (`/submit`)
+- **Auth obligatoire** — redirection vers `/auth` si non connecté
+- Formulaire guidé step-by-step avec progression visuelle claire
+- Champ "Nom du morceau" avec **autocomplete** :
+  - Recherche dans les tunes existantes pendant la saisie
+  - Si le morceau existe → on lui rattache la version
+  - Si le morceau n'existe pas → création automatique du document `tune` au submit
+- Sélecteur instrument (dropdown / sélecteur natif sur mobile)
+- Sélecteur accordage (filtré dynamiquement selon l'instrument)
+- Champ tonalité (ex: G, D, Am — liste ou texte libre)
+- Champ description (textarea, optionnel)
+- Choix du média :
+  - **Option A — Fichier audio** : upload drag & drop (desktop) ou grande zone tapable (mobile)
+    - Formats acceptés : MP3, WAV, OGG, M4A, FLAC (formats lisibles par les navigateurs)
+    - Taille max : **25 Mo**
+    - Barre de progression pendant l'upload
+    - Stockage : Firebase Storage sous `audio/{userId}/{timestamp}_{filename}`
+  - **Option B — Lien YouTube** : champ URL, validation du format, prévisualisation de l'embed avant soumission
+- Bouton "Publier" — désactivé tant que les champs requis ne sont pas remplis
+- Toast de confirmation après publication réussie
+
+### 7.5 Profil utilisateur (`/profile/:userId`)
+- Photo + nom d'affichage + bio
+- Liste de toutes ses versions soumises (avec lien vers la fiche du morceau)
+- Nombre total de likes reçus sur l'ensemble de ses contributions
+
+### 7.6 Paramètres (`/settings`)
+- Modifier nom d'affichage, photo, bio
+- Pas de suppression de compte dans la v1
+
+### 7.7 Système de likes
+- Un utilisateur connecté peut liker/unliker une version
+- Le compteur `likesCount` sur le document `version` est mis à jour via une **Cloud Function** (Firestore trigger) ou via une **transaction Firestore** côté client pour garantir la cohérence
+- L'état liké/non-liké est vérifié en lisant `likes/{userId}_{versionId}`
+
+### 7.8 Signalement
+- Bouton discret sur chaque version (icône drapeau)
+- Modal de confirmation avec champ raison (texte libre)
+- Création d'un document dans `reports/`
+- Pas d'interface d'admin dans la v1 — les signalements sont consultables directement dans la console Firebase
+
+---
+
+## 8. Authentification
+
+- Providers : **Email/password** + **Google OAuth**
+- Firebase Authentication
+- Guard Angular `AuthGuard` sur les routes `/submit` et `/settings`
+- Après connexion, redirection vers la page précédente
+- Profil utilisateur créé dans `users/{uid}` au premier login (via `onAuthStateChanged`)
+
+---
+
+## 9. Firebase Security Rules
+
+### Firestore
+```
+// Lecture publique sur tunes et versions
+// Écriture versions : authentifié uniquement
+// Édition/suppression version : uniquement l'auteur (resource.data.createdBy == request.auth.uid)
+// Likes : authentifié, clé = userId_versionId (contrôle côté règle)
+// Reports : authentifié pour créer, lecture admin uniquement
+// Users : lecture publique, écriture uniquement sur son propre document
+```
+
+### Storage
+```
+// Lecture publique sur audio/
+// Écriture : authentifié, fichier < 25 Mo, type MIME audio/* uniquement
+// Suppression : uniquement l'uploader
+```
+
+---
+
+## 10. Composants Angular à créer
+
+| Composant | Usage |
+|---|---|
+| `TuneCardComponent` | Carte morceau (home + search) |
+| `VersionCardComponent` | Carte version (tune detail) |
+| `AudioPlayerComponent` | Lecteur audio natif stylisé, contrôles touch-friendly (min 44px) |
+| `YoutubeEmbedComponent` | Wrapper embed YouTube (API YouTube iframe) |
+| `LikeButtonComponent` | Bouton like avec état + compteur |
+| `SearchBarComponent` | Barre de recherche avec autocomplete |
+| `InstrumentTuningSelectComponent` | Sélecteurs instrument + accordage couplés (sélecteur natif sur mobile) |
+| `ReportModalComponent` | Modale de signalement (plein écran sur mobile) |
+| `FileUploadComponent` | Zone drag & drop (desktop) / grande zone tapable (mobile) |
+| `ToastComponent` | Notifications de feedback (succès, erreur, info) |
+| `EmptyStateComponent` | États vides soignés avec message contextuel |
+
+---
+
+## 11. Ce qui est hors scope (v1)
+
+- Interface d'administration
+- Système de commentaires
+- Notifications
+- Partage de morceaux (liens sociaux)
+- Métadonnées avancées des tunes (type, origine géographique, compositeur)
+- Pagination avancée (infinite scroll v2)
+- Multilingue
+- Application mobile native
+- Suppression de compte
+
+---
+
+## 12. Bonnes pratiques de développement
+
+- **Vérification systématique** : après chaque modification de code, il est impératif de vérifier les erreurs de build (ex: `npx tsc --noEmit` pour Angular/TypeScript) afin de garantir la stabilité du projet.

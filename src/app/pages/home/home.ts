@@ -1,0 +1,27 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DbService } from '../../services/db';
+import { Tune, Version } from '../../models/models';
+import { SearchBar } from '../../components/search-bar/search-bar';
+import { TuneCard } from '../../components/tune-card/tune-card';
+import { VersionCard } from '../../components/version-card/version-card';
+import { Observable } from 'rxjs';
+
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, SearchBar, TuneCard, VersionCard],
+  templateUrl: './home.html',
+  styleUrl: './home.css',
+})
+export class HomeComponent implements OnInit {
+  private dbService = inject(DbService);
+
+  popularTunes$!: Observable<Tune[]>;
+  recentVersions$!: Observable<Version[]>;
+
+  ngOnInit() {
+    this.popularTunes$ = this.dbService.getPopularTunes(6);
+    this.recentVersions$ = this.dbService.getRecentVersions(6);
+  }
+}

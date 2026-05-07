@@ -1,0 +1,67 @@
+<div class="min-h-screen bg-gray-50 pb-12">
+  <!-- Hero Section with Search -->
+  <section class="bg-primary-600 pt-16 pb-24 px-4 relative overflow-hidden">
+    <!-- Decorative background elements -->
+    <div class="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-primary-500 rounded-full opacity-20"></div>
+    <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-96 h-96 bg-primary-700 rounded-full opacity-20"></div>
+
+    <div class="max-w-4xl mx-auto text-center relative z-10">
+      <h1 class="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight">
+        Tradothèque
+      </h1>
+      <p class="text-xl text-primary-100 mb-10 max-w-2xl mx-auto font-medium">
+        La base de données communautaire des morceaux de musique traditionnelle des Appalaches.
+      </p>
+
+      <app-search-bar></app-search-bar>
+    </div>
+  </section>
+
+  <div class="max-w-7xl mx-auto px-4 -mt-10 relative z-20">
+    <!-- Popular Tunes Section -->
+    <section class="mb-16">
+      <div class="flex items-center justify-between mb-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center space-x-3">
+          <div class="p-2 bg-red-50 rounded-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </div>
+          <h2 class="text-2xl font-black text-gray-900">Morceaux populaires</h2>
+        </div>
+      </div>
+
+      <div *ngIf="popularTunes$ | async as tunes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <app-tune-card *ngFor="let tune of tunes" [tune]="tune"></app-tune-card>
+
+        <!-- Empty State -->
+        <div *ngIf="tunes.length === 0" class="col-span-full py-12 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200">
+          <p class="text-gray-500 font-medium">Aucun morceau populaire pour le moment.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Versions Section -->
+    <section>
+      <div class="flex items-center justify-between mb-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center space-x-3">
+          <div class="p-2 bg-primary-50 rounded-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h2 class="text-2xl font-black text-gray-900">Ajouts récents</h2>
+        </div>
+      </div>
+
+      <div *ngIf="recentVersions$ | async as versions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <app-version-card *ngFor="let version of versions" [version]="version"></app-version-card>
+
+        <!-- Empty State -->
+        <div *ngIf="versions.length === 0" class="col-span-full py-12 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200">
+          <p class="text-gray-500 font-medium">Aucune version ajoutée récemment.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

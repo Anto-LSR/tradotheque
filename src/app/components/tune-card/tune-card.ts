@@ -1,0 +1,15 @@
+import { Component, Input } from '@angular/core';
+import { Tune } from '../../models/models';
+import { RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-tune-card',
+  standalone: true,
+  imports: [RouterLink, CommonModule],
+  templateUrl: './tune-card.html',
+  styleUrl: './tune-card.css',
+})
+export class TuneCard {
+  @Input({ required: true }) tune!: Tune;
+}

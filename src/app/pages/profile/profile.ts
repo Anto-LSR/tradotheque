@@ -1,0 +1,52 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DbService } from '../../services/db';
+import { AuthService } from '../../services/auth';
+import { UserProfile, Version } from '../../models/models';
+import { Observable, switchMap, map, of, combineLatest } from 'rxjs';
+import { VersionCard } from '../../components/version-card/version-card';
+import { EmptyStateComponent } from '../../components/empty-state/empty-state';
+
+@Component({
+  selector: 'app-profile',
+  standalone: true,
+  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent],
+  templateUrl: './profile.html',
+  styleUrl: './profile.css',
+})
+export class ProfileComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private db = inject(DbService);
+  private auth = inject(AuthService);
+
+  profile$!: Observable<UserProfile | undefined>;
+  versions$!: Observable<Version[]>;
+  totalLikes$!: Observable<number>;
+  isOwnProfile$!: Observable<boolean>;
+
+  ngOnInit() {
+    const userId$ = this.route.paramMap.pipe(
+      map(params => params.get('userId'))
+    );
+
+    this.profile$ = userId$.pipe(
+      switchMap(id => id ? this.db.getUserProfile(id) : of(undefined))
+    );
+
+    this.versions$ = userId$.pipe(
+      switchMap(id => id ? this.db.getVersionsByUser(id) : of([]))
+    );
+
+    this.totalLikes$ = this.versions$.pipe(
+      map(versions => versions.reduce((sum, v) => sum + (v.likesCount || 0), 0))
+    );
+
+    this.isOwnProfile$ = combineLatest([
+      this.auth.user$,
+      userId$
+    ]).pipe(
+      map(([user, profileId]) => !!user && user.uid === profileId)
+    );
+  }
+}
