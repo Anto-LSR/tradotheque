@@ -1,5 +1,15 @@
 <div class="bg-gray-50 rounded-xl p-3 md:p-4 border border-gray-100">
-  <audio #audioElement *ngIf="resolvedSrc" [src]="resolvedSrc" (loadedmetadata)="onLoadedMetadata()" (ended)="onEnded()"></audio>
+  <audio
+    #audioElement
+    *ngIf="resolvedSrc"
+    [src]="resolvedSrc"
+    (loadedmetadata)="onLoadedMetadata()"
+    (timeupdate)="onTimeUpdate()"
+    (durationchange)="onDurationChange()"
+    (ended)="onEnded()"
+    (play)="onPlay()"
+    (pause)="onPause()"
+  ></audio>
 
   <div class="flex items-center space-x-4">
     <!-- Play/Pause Button -->
@@ -34,6 +44,7 @@
           [max]="duration"
           [value]="currentTime"
           (input)="seek($event)"
+          step="0.1"
           class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
         >
       </ng-container>

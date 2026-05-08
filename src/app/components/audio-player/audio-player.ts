@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, OnDestroy, inject, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, OnDestroy, inject, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StorageService } from '../../services/storage';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ export class AudioPlayer implements OnDestroy, OnChanges {
   @ViewChild('audioElement') audioElement!: ElementRef<HTMLAudioElement>;
 
   private storage = inject(StorageService);
+  private cdr = inject(ChangeDetectorRef);
 
   resolvedSrc?: string;
   isLoading = false;
@@ -23,8 +24,6 @@ export class AudioPlayer implements OnDestroy, OnChanges {
   currentTime = 0;
   duration = 0;
   error?: string;
-
-  private timer: any;
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['src'] || changes['audioKey']) {
@@ -34,6 +33,8 @@ export class AudioPlayer implements OnDestroy, OnChanges {
 
   private async resolveAudioUrl() {
     this.isPlaying = false;
+    this.currentTime = 0;
+    this.duration = 0;
     this.resolvedSrc = undefined;
     this.error = undefined;
 
@@ -56,55 +57,59 @@ export class AudioPlayer implements OnDestroy, OnChanges {
     if (!this.resolvedSrc) return;
 
     const audio = this.audioElement.nativeElement;
-    if (this.isPlaying) {
-      audio.pause();
-      this.stopTimer();
-    } else {
+    if (audio.paused) {
       audio.play().catch(err => {
         console.error('Playback failed', err);
-        this.isPlaying = false;
       });
-      this.startTimer();
+    } else {
+      audio.pause();
     }
-    this.isPlaying = !this.isPlaying;
   }
 
   onLoadedMetadata() {
     this.duration = this.audioElement.nativeElement.duration;
+    this.cdr.detectChanges();
+  }
+
+  onTimeUpdate() {
+    this.currentTime = this.audioElement.nativeElement.currentTime;
+    this.cdr.detectChanges();
+  }
+
+  onDurationChange() {
+    this.duration = this.audioElement.nativeElement.duration;
+    this.cdr.detectChanges();
   }
 
   onEnded() {
     this.isPlaying = false;
     this.currentTime = 0;
-    this.stopTimer();
+    this.cdr.detectChanges();
+  }
+
+  onPlay() {
+    this.isPlaying = true;
+    this.cdr.detectChanges();
+  }
+
+  onPause() {
+    this.isPlaying = false;
+    this.cdr.detectChanges();
   }
 
   seek(event: any) {
     const audio = this.audioElement.nativeElement;
-    const time = event.target.value;
+    const time = parseFloat(event.target.value);
     audio.currentTime = time;
     this.currentTime = time;
   }
 
   formatTime(time: number): string {
+    if (!time || isNaN(time) || time === Infinity) return '0:00';
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   }
 
-  private startTimer() {
-    this.timer = setInterval(() => {
-      this.currentTime = this.audioElement.nativeElement.currentTime;
-    }, 100);
-  }
-
-  private stopTimer() {
-    if (this.timer) {
-      clearInterval(this.timer);
-    }
-  }
-
-  ngOnDestroy() {
-    this.stopTimer();
-  }
+  ngOnDestroy() {}
 }
