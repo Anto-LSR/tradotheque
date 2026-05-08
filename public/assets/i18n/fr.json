@@ -89,8 +89,6 @@
     "MEDIA_TITLE": "Ajoutez votre enregistrement",
     "AUDIO_FILE": "Fichier Audio",
     "YOUTUBE_LINK": "Lien YouTube",
-    "ALREADY_PRESENT": "Déjà présent",
-    "COMING_SOON": "Arrive bientôt !",
     "CHOOSE_AUDIO_FILE": "Cliquez pour choisir un fichier audio",
     "REPLACE_AUDIO_FILE": "Cliquez pour remplacer le fichier audio",
     "AUDIO_SPECS": "MP3, WAV, OGG jusqu'à 25 Mo",

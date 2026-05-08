@@ -1,38 +1,72 @@
 import { Injectable, inject } from '@angular/core';
-import { Storage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from '@angular/fire/storage';
+import { Auth } from '@angular/fire/auth';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StorageService {
-  private storage = inject(Storage);
+  private auth = inject(Auth);
+  private http = inject(HttpClient);
+  private apiUrl = '/api/storage';
 
-  uploadAudio(userId: string, file: File): { progress$: Promise<any>, urlPromise: Promise<string> } {
-    const timestamp = Date.now();
-    const filePath = `audio/${userId}/${timestamp}_${file.name}`;
-    const storageRef = ref(this.storage, filePath);
-    const uploadTask = uploadBytesResumable(storageRef, file);
+  /**
+   * Upload un fichier audio vers R2 via le proxy.
+   * 1. Récupère le token Firebase.
+   * 2. Demande une URL signée au proxy.
+   * 3. Upload le fichier directement vers R2.
+   * 4. Retourne la clé (key) du fichier.
+   */
+  async uploadTune(file: File): Promise<string> {
+    const user = this.auth.currentUser;
+    if (!user) throw new Error('Utilisateur non connecté');
 
-    const progress$ = new Promise<any>((resolve) => {
-      uploadTask.on('state_changed',
-        (snapshot) => {
-          // Calcul de la progression si besoin
-        },
-        (error) => console.error(error),
-        () => resolve(true)
-      );
-    });
+    const token = await user.getIdToken();
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
 
-    const urlPromise = (async () => {
-      const snapshot = await uploadTask;
-      return await getDownloadURL(snapshot.ref);
-    })();
+    // 1. Demander l'URL signée pour l'upload
+    const uploadParams = {
+      filename: file.name,
+      contentType: file.type
+    };
 
-    return { progress$, urlPromise };
+    const { url, key } = await firstValueFrom(
+      this.http.get<{ url: string, key: string }>(`${this.apiUrl}/upload-url`, {
+        headers,
+        params: uploadParams
+      })
+    );
+
+    // 2. Uploader le fichier directement sur R2 via l'URL signée
+    // On utilise PUT avec le fichier en body
+    await firstValueFrom(
+      this.http.put(url, file, {
+        headers: new HttpHeaders().set('Content-Type', file.type)
+      })
+    );
+
+    return key;
   }
 
-  async deleteFile(url: string) {
-    const storageRef = ref(this.storage, url);
-    await deleteObject(storageRef);
+  /**
+   * Récupère une URL de lecture signée pour une clé R2 donnée.
+   * L'URL est éphémère (valide 1h).
+   */
+  async getAudioUrl(key: string): Promise<string> {
+    const user = this.auth.currentUser;
+    if (!user) throw new Error('Utilisateur non connecté');
+
+    const token = await user.getIdToken();
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+
+    const { url } = await firstValueFrom(
+      this.http.get<{ url: string }>(`${this.apiUrl}/file-url`, {
+        headers,
+        params: { key }
+      })
+    );
+
+    return url;
   }
 }

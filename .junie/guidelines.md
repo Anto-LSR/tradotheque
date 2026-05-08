@@ -1,5 +1,5 @@
 # Specs — Old Time Tunes DB
-> Guidelines pour Junie (JetBrains AI) — Angular + Firebase
+> Guidelines pour Junie (JetBrains AI) — Angular + Firebase + Cloudflare R2
 
 ---
 
@@ -73,11 +73,11 @@ Le site doit fonctionner parfaitement sur mobile (priorité), tablette et deskto
 | Frontend | Angular (dernière version stable) |
 | Auth | Firebase Authentication (email/password + Google OAuth) |
 | Base de données | Cloud Firestore |
-| Stockage fichiers audio | Firebase Storage |
+| Stockage fichiers audio | Cloudflare R2 |
 | Hosting | Serveur Nginx (géré séparément, hors scope du projet Angular) |
 | Langue de l'interface | Français et Anglais |
 
-Pas de backend custom. Tout passe par les SDK Firebase côté client, avec des Security Rules Firestore/Storage pour sécuriser les accès.
+Pas de backend custom. Tout passe par les SDK Firebase et les APIs Cloudflare côté client, avec des Security Rules Firestore et des politiques d'accès R2 pour sécuriser les accès.
 
 > **Déploiement** : le projet Angular est buildé en mode production (`ng build --configuration production`). Les fichiers générés dans `dist/` sont servis par Nginx. La configuration Nginx doit rediriger toutes les routes vers `index.html` pour le routing Angular (`try_files $uri $uri/ /index.html`). Le déploiement Nginx est géré indépendamment du projet.
 
@@ -106,7 +106,7 @@ versions/{versionId}
   - tuning: string                // accordage (ex: Standard, DADGAD, Cross-G...)
   - description: string           // optionnel, texte libre
   - mediaType: 'audio' | 'youtube'
-  - audioUrl: string              // Firebase Storage URL (si mediaType = 'audio')
+  - audioUrl: string              // Cloudflare R2 URL (si mediaType = 'audio')
   - youtubeUrl: string            // URL YouTube à embedder (si mediaType = 'youtube')
   - likesCount: number
   - createdAt: timestamp
@@ -217,7 +217,7 @@ Liste des instruments disponibles (enum fixe dans le code) :
     - Formats acceptés : MP3, WAV, OGG, M4A, FLAC (formats lisibles par les navigateurs)
     - Taille max : **25 Mo**
     - Barre de progression pendant l'upload
-    - Stockage : Firebase Storage sous `audio/{userId}/{timestamp}_{filename}`
+    - Stockage : Cloudflare R2 sous `audio/{userId}/{timestamp}_{filename}`
   - **Option B — Lien YouTube** : champ URL, validation du format, prévisualisation de l'embed avant soumission
 - Bouton "Publier" — désactivé tant que les champs requis ne sont pas remplis
 - Toast de confirmation après publication réussie
@@ -254,9 +254,9 @@ Liste des instruments disponibles (enum fixe dans le code) :
 
 ---
 
-## 9. Firebase Security Rules
+## 9. Sécurité et Règles d'accès
 
-### Firestore
+### Firestore Security Rules
 ```
 // Lecture publique sur tunes et versions
 // Écriture versions : authentifié uniquement
@@ -266,10 +266,11 @@ Liste des instruments disponibles (enum fixe dans le code) :
 // Users : lecture publique, écriture uniquement sur son propre document
 ```
 
-### Storage
+### Cloudflare R2 (Storage)
 ```
-// Lecture publique sur audio/
-// Écriture : authentifié, fichier < 25 Mo, type MIME audio/* uniquement
+// Lecture publique via un domaine personnalisé ou un worker
+// Écriture : authentifié via des Presigned URLs générées côté client (ou petit worker de transition)
+// Fichier < 25 Mo, type MIME audio/* uniquement
 // Suppression : uniquement l'uploader
 ```
 

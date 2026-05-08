@@ -57,3 +57,12 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Storage Audio (Cloudflare R2)
+
+Les fichiers audio sont stockés sur Cloudflare R2 via un proxy sécurisé (`/api/storage/`). 
+**Ne jamais appeler R2 directement depuis le client.** 
+
+Toujours passer par `StorageService` qui gère l'authentification Firebase et les URLs signées. 
+Les URLs signées expirent (5 min pour l'upload, 1h pour la lecture) — **ne jamais les persister en base ou en état (state)**.
+On stocke uniquement la clé (`audioKey`) dans Firestore.

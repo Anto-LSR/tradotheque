@@ -30,7 +30,7 @@
 
   <!-- Player Area -->
   <div class="mb-6">
-    <app-audio-player *ngIf="version.mediaType === 'audio' && version.audioUrl" [src]="version.audioUrl"></app-audio-player>
+    <app-audio-player *ngIf="version.mediaType === 'audio' && (version.audioUrl || version.audioKey)" [src]="version.audioUrl" [audioKey]="version.audioKey"></app-audio-player>
     <app-youtube-embed *ngIf="version.mediaType === 'youtube' && version.youtubeUrl" [url]="version.youtubeUrl"></app-youtube-embed>
   </div>
 

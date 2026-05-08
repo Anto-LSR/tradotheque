@@ -24,6 +24,7 @@ export interface Version {
   description?: string;
   mediaType: MediaType;
   audioUrl?: string;
+  audioKey?: string; // Clé R2
   youtubeUrl?: string;
   likesCount: number;
   createdAt: any; // Firebase Timestamp

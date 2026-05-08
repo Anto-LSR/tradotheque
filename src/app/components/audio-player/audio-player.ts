@@ -1,6 +1,6 @@
-import { Component, Input, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, OnDestroy, inject, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
+import { StorageService } from '../../services/storage';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -10,23 +10,60 @@ import { TranslateModule } from '@ngx-translate/core';
   templateUrl: './audio-player.html',
   styleUrl: './audio-player.css',
 })
-export class AudioPlayer implements OnDestroy {
-  @Input({ required: true }) src!: string;
+export class AudioPlayer implements OnDestroy, OnChanges {
+  @Input() src?: string;
+  @Input() audioKey?: string;
   @ViewChild('audioElement') audioElement!: ElementRef<HTMLAudioElement>;
 
+  private storage = inject(StorageService);
+
+  resolvedSrc?: string;
+  isLoading = false;
   isPlaying = false;
   currentTime = 0;
   duration = 0;
+  error?: string;
 
   private timer: any;
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['src'] || changes['audioKey']) {
+      this.resolveAudioUrl();
+    }
+  }
+
+  private async resolveAudioUrl() {
+    this.isPlaying = false;
+    this.resolvedSrc = undefined;
+    this.error = undefined;
+
+    if (this.src) {
+      this.resolvedSrc = this.src;
+    } else if (this.audioKey) {
+      this.isLoading = true;
+      try {
+        this.resolvedSrc = await this.storage.getAudioUrl(this.audioKey);
+      } catch (err) {
+        console.error('Failed to get audio URL from R2', err);
+        this.error = "Impossible de charger l'audio.";
+      } finally {
+        this.isLoading = false;
+      }
+    }
+  }
+
   togglePlay() {
+    if (!this.resolvedSrc) return;
+
     const audio = this.audioElement.nativeElement;
     if (this.isPlaying) {
       audio.pause();
       this.stopTimer();
     } else {
-      audio.play();
+      audio.play().catch(err => {
+        console.error('Playback failed', err);
+        this.isPlaying = false;
+      });
       this.startTimer();
     }
     this.isPlaying = !this.isPlaying;

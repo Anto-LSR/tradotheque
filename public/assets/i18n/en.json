@@ -89,8 +89,6 @@
     "MEDIA_TITLE": "Add your recording",
     "AUDIO_FILE": "Audio File",
     "YOUTUBE_LINK": "YouTube Link",
-    "ALREADY_PRESENT": "Already present",
-    "COMING_SOON": "Coming soon!",
     "CHOOSE_AUDIO_FILE": "Click to choose an audio file",
     "REPLACE_AUDIO_FILE": "Click to replace the audio file",
     "AUDIO_SPECS": "MP3, WAV, OGG up to 25 MB",

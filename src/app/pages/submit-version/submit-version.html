@@ -124,14 +124,13 @@
       <h1 class="text-2xl font-bold text-gray-900">{{ 'SUBMIT_PAGE.MEDIA_TITLE' | translate }}</h1>
 
       <div class="flex space-x-4 mb-6">
-        <div
-          class="flex-1 py-3 px-4 rounded-xl border-2 border-transparent bg-gray-50 text-gray-400 flex flex-col items-center justify-center"
-          [class.opacity-70]="isEditMode && submitForm.value.mediaType === 'youtube'"
+        <button
+          type="button"
+          (click)="submitForm.patchValue({mediaType: 'audio'})"
+          [class]="submitForm.value.mediaType === 'audio' ? 'flex-1 py-3 px-4 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-700 font-medium' : 'flex-1 py-3 px-4 rounded-xl border-2 border-transparent bg-gray-100 text-gray-600 hover:bg-gray-200'"
         >
-          <span class="font-medium">{{ 'SUBMIT_PAGE.AUDIO_FILE' | translate }}</span>
-          <span *ngIf="isEditMode && existingVersion?.mediaType === 'audio'" class="text-[10px] uppercase tracking-wider font-bold">{{ 'SUBMIT_PAGE.ALREADY_PRESENT' | translate }}</span>
-          <span *ngIf="!isEditMode || existingVersion?.mediaType !== 'audio'" class="text-[10px] uppercase tracking-wider font-bold">{{ 'SUBMIT_PAGE.COMING_SOON' | translate }}</span>
-        </div>
+          {{ 'SUBMIT_PAGE.AUDIO_FILE' | translate }}
+        </button>
         <button
           type="button"
           (click)="submitForm.patchValue({mediaType: 'youtube'})"

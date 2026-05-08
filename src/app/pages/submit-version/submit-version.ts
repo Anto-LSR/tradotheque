@@ -212,9 +212,11 @@ export class SubmitVersionComponent implements OnInit {
 
       // 2. Gérer le média
       let audioUrl = this.existingVersion?.audioUrl || '';
+      let audioKey = this.existingVersion?.audioKey || '';
+
       if (this.submitForm.value.mediaType === 'audio' && this.selectedFile) {
-        const upload = this.storage.uploadAudio(user.uid, this.selectedFile);
-        audioUrl = await upload.urlPromise;
+        audioKey = await this.storage.uploadTune(this.selectedFile);
+        audioUrl = ''; // On ne stocke plus d'URL fixe pour R2
       }
 
       // 3. Créer ou Mettre à jour la version
@@ -227,6 +229,7 @@ export class SubmitVersionComponent implements OnInit {
           description: this.submitForm.value.description,
           mediaType: this.submitForm.value.mediaType,
           audioUrl,
+          audioKey,
           youtubeUrl: this.submitForm.value.youtubeUrl,
         });
       } else {
@@ -240,6 +243,7 @@ export class SubmitVersionComponent implements OnInit {
           description: this.submitForm.value.description,
           mediaType: this.submitForm.value.mediaType,
           audioUrl,
+          audioKey,
           youtubeUrl: this.submitForm.value.youtubeUrl,
           createdBy: user.uid,
           authorDisplayName: user.displayName || 'Anonyme'
