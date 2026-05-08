@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TuneDetail } from './tune-detail';
+import { TuneDetailComponent } from './tune-detail';
 
-describe('TuneDetail', () => {
-  let component: TuneDetail;
-  let fixture: ComponentFixture<TuneDetail>;
+describe('TuneDetailComponent', () => {
+  let component: TuneDetailComponent;
+  let fixture: ComponentFixture<TuneDetailComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TuneDetail],
+      imports: [TuneDetailComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TuneDetail);
+    fixture = TestBed.createComponent(TuneDetailComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

@@ -9,6 +9,11 @@ import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 
 import { TranslateModule } from '@ngx-translate/core';
 
+export interface FilterOption {
+  value: string;
+  count: number;
+}
+
 @Component({
   selector: 'app-tune-detail',
   standalone: true,
@@ -24,11 +29,11 @@ export class TuneDetailComponent implements OnInit {
   versions$!: Observable<Version[]>;
   filteredVersions$!: Observable<Version[]>;
 
-  instruments = Object.values(Instrument);
+  availableInstruments$!: Observable<FilterOption[]>;
+  availableTunings$!: Observable<FilterOption[]>;
+
   selectedInstrument$ = new BehaviorSubject<string | null>(null);
   selectedTuning$ = new BehaviorSubject<string | null>(null);
-
-  availableTunings$!: Observable<string[]>;
 
   ngOnInit() {
     this.tune$ = this.route.paramMap.pipe(
@@ -45,8 +50,35 @@ export class TuneDetailComponent implements OnInit {
       })
     );
 
-    this.availableTunings$ = this.selectedInstrument$.pipe(
-      map(instrument => instrument ? (TUNINGS[instrument] || []) : [])
+    this.availableInstruments$ = this.versions$.pipe(
+      map(versions => {
+        const counts = versions.reduce((acc, v) => {
+          acc[v.instrument] = (acc[v.instrument] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>);
+
+        return Object.entries(counts).map(([value, count]) => ({ value, count }))
+          .sort((a, b) => b.count - a.count);
+      })
+    );
+
+    this.availableTunings$ = combineLatest([
+      this.versions$,
+      this.selectedInstrument$
+    ]).pipe(
+      map(([versions, selectedInstrument]) => {
+        if (!selectedInstrument) return [];
+
+        const counts = versions
+          .filter(v => v.instrument === selectedInstrument)
+          .reduce((acc, v) => {
+            acc[v.tuning] = (acc[v.tuning] || 0) + 1;
+            return acc;
+          }, {} as Record<string, number>);
+
+        return Object.entries(counts).map(([value, count]) => ({ value, count }))
+          .sort((a, b) => b.count - a.count);
+      })
     );
 
     this.filteredVersions$ = combineLatest([

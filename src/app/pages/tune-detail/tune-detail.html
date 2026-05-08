@@ -22,21 +22,32 @@
     <section class="mb-8">
       <div class="flex flex-col space-y-4">
         <!-- Filtre Instrument -->
-        <div>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">{{ 'SEARCH.FILTER_BY_INSTRUMENT' | translate }}</h2>
-          <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 space-x-2">
-            <button
-              *ngFor="let instrument of instruments"
-              (click)="selectInstrument(instrument)"
-              [class.bg-primary-600]="(selectedInstrument$ | async) === instrument"
-              [class.text-white]="(selectedInstrument$ | async) === instrument"
-              [class.bg-white]="(selectedInstrument$ | async) !== instrument"
-              [class.text-gray-600]="(selectedInstrument$ | async) !== instrument"
-              [class.border-primary-600]="(selectedInstrument$ | async) === instrument"
-              class="whitespace-nowrap px-4 py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
-            >
-              {{ 'INSTRUMENTS.' + instrument | translate }}
-            </button>
+        <div *ngIf="availableInstruments$ | async as instruments">
+          <div *ngIf="instruments.length > 0">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">{{ 'SEARCH.FILTER_BY_INSTRUMENT' | translate }}</h2>
+            <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 space-x-2">
+              <button
+                *ngFor="let instrument of instruments"
+                (click)="selectInstrument(instrument.value)"
+                [class.bg-primary-600]="(selectedInstrument$ | async) === instrument.value"
+                [class.text-white]="(selectedInstrument$ | async) === instrument.value"
+                [class.bg-white]="(selectedInstrument$ | async) !== instrument.value"
+                [class.text-gray-600]="(selectedInstrument$ | async) !== instrument.value"
+                [class.border-primary-600]="(selectedInstrument$ | async) === instrument.value"
+                class="flex items-center space-x-2 whitespace-nowrap px-4 py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
+              >
+                <span>{{ 'INSTRUMENTS.' + instrument.value | translate }}</span>
+                <span
+                  [class.bg-primary-500]="(selectedInstrument$ | async) === instrument.value"
+                  [class.text-white]="(selectedInstrument$ | async) === instrument.value"
+                  [class.bg-gray-100]="(selectedInstrument$ | async) !== instrument.value"
+                  [class.text-gray-500]="(selectedInstrument$ | async) !== instrument.value"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                >
+                  {{ instrument.count }}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -47,15 +58,24 @@
             <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 space-x-2">
               <button
                 *ngFor="let tuning of tunings"
-                (click)="selectTuning(tuning)"
-                [class.bg-secondary-600]="(selectedTuning$ | async) === tuning"
-                [class.text-white]="(selectedTuning$ | async) === tuning"
-                [class.bg-white]="(selectedTuning$ | async) !== tuning"
-                [class.text-gray-600]="(selectedTuning$ | async) !== tuning"
-                [class.border-secondary-600]="(selectedTuning$ | async) === tuning"
-                class="whitespace-nowrap px-4 py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
+                (click)="selectTuning(tuning.value)"
+                [class.bg-secondary-600]="(selectedTuning$ | async) === tuning.value"
+                [class.text-white]="(selectedTuning$ | async) === tuning.value"
+                [class.bg-white]="(selectedTuning$ | async) !== tuning.value"
+                [class.text-gray-600]="(selectedTuning$ | async) !== tuning.value"
+                [class.border-secondary-600]="(selectedTuning$ | async) === tuning.value"
+                class="flex items-center space-x-2 whitespace-nowrap px-4 py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
               >
-                {{ tuning === 'autre' ? ('TUNINGS.autre' | translate) : tuning }}
+                <span>{{ tuning.value === 'autre' ? ('TUNINGS.autre' | translate) : tuning.value }}</span>
+                <span
+                  [class.bg-secondary-500]="(selectedTuning$ | async) === tuning.value"
+                  [class.text-white]="(selectedTuning$ | async) === tuning.value"
+                  [class.bg-gray-100]="(selectedTuning$ | async) !== tuning.value"
+                  [class.text-gray-500]="(selectedTuning$ | async) !== tuning.value"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                >
+                  {{ tuning.count }}
+                </span>
               </button>
             </div>
           </div>
