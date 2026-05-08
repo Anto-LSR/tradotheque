@@ -80,4 +80,8 @@ export class TuneDetailComponent implements OnInit {
       this.selectedTuning$.next(tuning);
     }
   }
+
+  trackByVersionId(index: number, version: Version): string {
+    return version.id;
+  }
 }

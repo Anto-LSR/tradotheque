@@ -16,11 +16,12 @@ import {
   increment,
   runTransaction,
   arrayUnion,
-  getDoc
+  getDoc,
+  getDocs
 } from '@angular/fire/firestore';
 import { Observable, firstValueFrom, of } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { Tune, Version, Like, Report, UserProfile } from '../models/models';
+import { Tune, Version, Like, Report, UserProfile, Comment } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -143,6 +144,79 @@ export class DbService {
     });
   }
 
+  // Comments
+  getCommentsByVersion(versionId: string): Observable<Comment[]> {
+    const commentsRef = collection(this.firestore, 'comments');
+    const q = query(commentsRef, where('versionId', '==', versionId), orderBy('createdAt', 'asc'));
+    return collectionData(q, { idField: 'id' }) as Observable<Comment[]>;
+  }
+
+  async addComment(commentData: Partial<Comment>): Promise<string> {
+    const commentsRef = collection(this.firestore, 'comments');
+    const docRef = await addDoc(commentsRef, {
+      ...commentData,
+      createdAt: new Date()
+    });
+
+    if (commentData.versionId) {
+      const versionRef = doc(this.firestore, `versions/${commentData.versionId}`);
+      try {
+        await updateDoc(versionRef, {
+          commentsCount: increment(1)
+        });
+      } catch (e) {
+        console.warn("Could not update commentsCount on version, probably permission issue", e);
+      }
+    }
+
+    return docRef.id;
+  }
+
+
+  async deleteComment(commentId: string) {
+    const commentRef = doc(this.firestore, `comments/${commentId}`);
+    try {
+      const commentSnap = await getDoc(commentRef);
+
+      if (commentSnap.exists()) {
+        const commentData = commentSnap.data() as Comment;
+        const versionId = commentData.versionId;
+
+        // Vérifier s'il y a des réponses
+        const commentsRef = collection(this.firestore, 'comments');
+        const q = query(commentsRef, where('parentId', '==', commentId), limit(1));
+        const repliesSnap = await getDocs(q);
+
+        if (!repliesSnap.empty) {
+          // S'il y a des réponses, on marque comme supprimé au lieu de supprimer physiquement
+          await updateDoc(commentRef, {
+            content: '[supprimé]',
+            authorDisplayName: '[supprimé]',
+            isDeleted: true
+          });
+        } else {
+          // Suppression physique
+          await deleteDoc(commentRef);
+
+          if (versionId) {
+            const versionRef = doc(this.firestore, `versions/${versionId}`);
+            try {
+              await updateDoc(versionRef, {
+                commentsCount: increment(-1)
+              });
+            } catch (e) {
+              // On log l'erreur de permission mais on ne fait pas planter l'appel
+              console.warn("Could not update commentsCount, probably permission issue", e);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Erreur lors de la suppression du commentaire", e);
+      throw e;
+    }
+  }
+
   // Search tunes for autocomplete
   searchTunes(searchTerm: string, maxResults = 5): Observable<Tune[]> {
     const tunesRef = collection(this.firestore, 'tunes');
@@ -183,7 +257,8 @@ export class DbService {
     const docRef = await addDoc(versionsRef, {
       ...versionData,
       createdAt: new Date(),
-      likesCount: 0
+      likesCount: 0,
+      commentsCount: 0
     });
 
     // Increment versionsCount on tune and update instruments/tunings/authors

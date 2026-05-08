@@ -32,7 +32,7 @@
       </div>
 
       <div *ngIf="popularTunes$ | async as tunes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <app-tune-card *ngFor="let tune of tunes" [tune]="tune"></app-tune-card>
+        <app-tune-card *ngFor="let tune of tunes; trackBy: trackByTuneId" [tune]="tune"></app-tune-card>
 
         <!-- Empty State -->
         <div *ngIf="tunes.length === 0" class="col-span-full py-12 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200">
@@ -55,7 +55,7 @@
       </div>
 
       <div *ngIf="recentVersions$ | async as versions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <app-version-card *ngFor="let version of versions" [version]="version"></app-version-card>
+        <app-version-card *ngFor="let version of versions; trackBy: trackByVersionId" [version]="version"></app-version-card>
 
         <!-- Empty State -->
         <div *ngIf="versions.length === 0" class="col-span-full py-12 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200">

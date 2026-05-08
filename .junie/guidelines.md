@@ -123,6 +123,18 @@ likes/{userId}_{versionId}
 ```
 > Pattern de clé composée pour garantir l'unicité (1 like par user par version) et permettre les requêtes rapides.
 
+### Collection `comments`
+```
+comments/{commentId}
+  - versionId: string             // référence vers versions/{versionId}
+  - parentId: string              // optionnel, pour les réponses (référence vers un autre commentaire)
+  - content: string
+  - createdAt: timestamp
+  - createdBy: userId
+  - authorDisplayName: string
+```
+
+
 ### Collection `reports` (signalements)
 ```
 reports/{reportId}
@@ -242,6 +254,12 @@ Liste des instruments disponibles (enum fixe dans le code) :
 - Création d'un document dans `reports/`
 - Pas d'interface d'admin dans la v1 — les signalements sont consultables directement dans la console Firebase
 
+### 7.9 Commentaires
+- Un utilisateur peut commenter une version
+- Possibilité de répondre à un commentaire existant
+- Les commentaires sont triés par date (du plus ancien au plus récent pour la lecture chronologique)
+- Un utilisateur peut supprimer son propre commentaire
+
 ---
 
 ## 8. Authentification
@@ -257,13 +275,75 @@ Liste des instruments disponibles (enum fixe dans le code) :
 ## 9. Sécurité et Règles d'accès
 
 ### Firestore Security Rules
-```
-// Lecture publique sur tunes et versions
-// Écriture versions : authentifié uniquement
-// Édition/suppression version : uniquement l'auteur (resource.data.createdBy == request.auth.uid)
-// Likes : authentifié, clé = userId_versionId (contrôle côté règle)
-// Reports : authentifié pour créer, lecture admin uniquement
-// Users : lecture publique, écriture uniquement sur son propre document
+```firestore
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Fonctions utilitaires
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // --- Collection TUNES ---
+    match /tunes/{tuneId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      // Permet la mise à jour des compteurs (likes et versions) par tout utilisateur connecté
+      allow update: if isSignedIn() && (
+        request.resource.data.diff(resource.data).affectedKeys().hasAny(['totalLikes', 'versionsCount', 'instruments', 'tunings', 'authors']) ||
+        resource.data.createdBy == request.auth.uid
+      );
+      allow delete: if false;
+    }
+
+    // --- Collection VERSIONS ---
+    match /versions/{versionId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
+      
+      // Autoriser l'auteur à tout modifier, 
+      // OU autoriser n'importe quel utilisateur connecté à modifier UNIQUEMENT le likesCount et commentsCount
+      allow update: if isSignedIn() && (
+        resource.data.createdBy == request.auth.uid || 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'commentsCount'])
+      );
+      
+      allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+    }
+
+    // --- Collection LIKES ---
+    match /likes/{likeId} {
+      allow read: if isSignedIn();
+      // Création : l'ID doit correspondre au pattern userId_versionId et le userId dans les données doit être celui du demandeur
+      allow create: if isSignedIn() && 
+                   request.resource.data.userId == request.auth.uid &&
+                   likeId == request.auth.uid + "_" + request.resource.data.versionId;
+      
+      // Suppression : on vérifie que le document appartient bien à l'utilisateur (via son champ userId)
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // --- Collection COMMENTS ---
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+    }
+
+    // --- Collection USERS & REPORTS ---
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == userId;
+    }
+    match /reports/{reportId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if false;
+    }
+  }
+}
 ```
 
 ### Cloudflare R2 (Storage)
@@ -291,13 +371,15 @@ Liste des instruments disponibles (enum fixe dans le code) :
 | `FileUploadComponent` | Zone drag & drop (desktop) / grande zone tapable (mobile) |
 | `ToastComponent` | Notifications de feedback (succès, erreur, info) |
 | `EmptyStateComponent` | États vides soignés avec message contextuel |
+| `CommentListComponent` | Liste des commentaires d'une version |
+| `CommentItemComponent` | Un commentaire individuel avec ses actions |
+| `CommentFormComponent` | Formulaire pour ajouter ou répondre à un commentaire |
 
 ---
 
 ## 11. Ce qui est hors scope (v1)
 
 - Interface d'administration
-- Système de commentaires
 - Notifications
 - Partage de morceaux (liens sociaux)
 - Métadonnées avancées des tunes (type, origine géographique, compositeur)
@@ -311,3 +393,4 @@ Liste des instruments disponibles (enum fixe dans le code) :
 
 - **Vérification systématique** : après chaque modification de code, il est impératif de vérifier les erreurs de build (ex: `npx tsc --noEmit` pour Angular/TypeScript) afin de garantir la stabilité du projet.
 - **Internationalisation** : toujours vérifier la cohérence anglais/français lors de la création ou de la modification de composants, de textes ou de fonctionnalités.
+- **Mise à jour des Guidelines** : il est **obligatoire** de maintenir ce fichier de guidelines à jour après chaque modification importante (nouveaux modèles, nouvelles routes, nouvelles règles de sécurité).

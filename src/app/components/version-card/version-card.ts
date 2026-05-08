@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { AudioPlayer } from '../audio-player/audio-player';
 import { YoutubeEmbed } from '../youtube-embed/youtube-embed';
 import { LikeButton } from '../like-button/like-button';
+import { CommentListComponent } from '../comments/comment-list';
 import { AuthService } from '../../services/auth';
 import { DbService } from '../../services/db';
 import { Observable, map, of, switchMap, firstValueFrom } from 'rxjs';
@@ -14,7 +15,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-version-card',
   standalone: true,
-  imports: [RouterLink, CommonModule, AudioPlayer, YoutubeEmbed, LikeButton, TranslateModule],
+  imports: [RouterLink, CommonModule, AudioPlayer, YoutubeEmbed, LikeButton, TranslateModule, CommentListComponent],
   templateUrl: './version-card.html',
   styleUrl: './version-card.css',
 })
@@ -28,6 +29,7 @@ export class VersionCard implements OnInit {
 
   isAuthor$!: Observable<boolean>;
   authorProfile$!: Observable<UserProfile | undefined>;
+  showComments = false;
 
   ngOnInit() {
     this.isAuthor$ = this.auth.user$.pipe(

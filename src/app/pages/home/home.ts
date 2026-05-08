@@ -26,4 +26,12 @@ export class HomeComponent implements OnInit {
     this.popularTunes$ = this.dbService.getPopularTunes(6);
     this.recentVersions$ = this.dbService.getRecentVersions(6);
   }
+
+  trackByTuneId(index: number, tune: Tune): string {
+    return tune.id;
+  }
+
+  trackByVersionId(index: number, version: Version): string {
+    return version.id;
+  }
 }

@@ -187,5 +187,20 @@
     "LIKE_TITLE": "Liker et Classer",
     "LIKE_TEXT": "Les versions sont classées par nombre de likes. Likez vos versions préférées pour aider les autres musiciens à les découvrir !",
     "GO_HOME": "Retour à l'accueil"
+  },
+  "COMMENTS": {
+    "TITLE": "Commentaires",
+    "ADD_COMMENT": "Ajouter un commentaire",
+    "REPLY": "Répondre",
+    "DELETE_CONFIRM": "Voulez-vous vraiment supprimer ce commentaire ?",
+    "DELETED_MESSAGE": "Message supprimé",
+    "NO_COMMENTS": "Pas encore de commentaires. Soyez le premier à commenter !",
+    "PLACEHOLDER": "Votre commentaire...",
+    "SEND": "Envoyer",
+    "CANCEL": "Annuler",
+    "REPLY_PLACEHOLDER": "Écrire une réponse...",
+    "LOGIN_REQUIRED": "Vous devez être connecté pour poster un commentaire.",
+    "COUNT_ONE": "{{ count }} commentaire",
+    "COUNT_MANY": "{{ count }} commentaires"
   }
 }

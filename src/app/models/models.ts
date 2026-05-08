@@ -27,6 +27,7 @@ export interface Version {
   audioKey?: string; // Clé R2
   youtubeUrl?: string;
   likesCount: number;
+  commentsCount?: number;
   createdAt: any; // Firebase Timestamp
   createdBy: string;
   authorDisplayName: string;
@@ -57,6 +58,17 @@ export interface Report {
   reason: string;
   createdAt: any;
   resolved: boolean;
+}
+
+export interface Comment {
+  id: string;
+  versionId: string;
+  parentId?: string; // Pour les réponses
+  content: string;
+  createdAt: any;
+  createdBy: string;
+  authorDisplayName: string;
+  isDeleted?: boolean;
 }
 
 export enum Instrument {

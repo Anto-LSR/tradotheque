@@ -166,4 +166,8 @@ export class SearchComponent implements OnInit, OnDestroy {
       return matchInstrument && matchTuning && matchSearch && matchAuthor;
     });
   }
+
+  trackByTuneId(index: number, tune: Tune): string {
+    return tune.id;
+  }
 }

@@ -82,7 +82,7 @@
     <!-- Résultats -->
     <div *ngIf="!loading && filteredResults.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <app-tune-card
-        *ngFor="let tune of filteredResults"
+        *ngFor="let tune of filteredResults; trackBy: trackByTuneId"
         [tune]="tune"
         class="transform transition-transform hover:-translate-y-1"
       ></app-tune-card>
