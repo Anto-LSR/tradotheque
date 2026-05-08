@@ -91,7 +91,7 @@
     "YOUTUBE_LINK": "YouTube Link",
     "CHOOSE_AUDIO_FILE": "Click to choose an audio file",
     "REPLACE_AUDIO_FILE": "Click to replace the audio file",
-    "AUDIO_SPECS": "MP3, WAV, OGG up to 25 MB",
+    "AUDIO_SPECS": "MP3, WAV, M4A, FLAC, OGG up to 25 MB",
     "LEAVE_EMPTY_TO_KEEP": "Leave empty to keep the old file.",
     "YOUTUBE_URL_PLACEHOLDER": "https://www.youtube.com/watch?v=...",
     "YOUTUBE_HELP": "Copy and paste the full YouTube video address.",
