@@ -19,6 +19,16 @@ export class JamTuneListComponent {
   @Output() refresh = new EventEmitter<void>();
   @Output() removeTune = new EventEmitter<string>();
 
+  expandedTuneId: string | null = null;
+
+  toggleExpand(tuneId: string) {
+    if (this.expandedTuneId === tuneId) {
+      this.expandedTuneId = null;
+    } else {
+      this.expandedTuneId = tuneId;
+    }
+  }
+
   get minutesSinceRefresh(): number {
     if (!this.lastRefreshDate) return 0;
     return Math.floor((new Date().getTime() - this.lastRefreshDate.getTime()) / 60000);

@@ -129,11 +129,12 @@ export class JamSessionComponent implements OnInit, OnDestroy {
         id: t.id,
         name: t.name,
         count: null,
-        ratio: 1
+        ratio: 1,
+        knownBy: []
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
     this.commonTunes$.next(sortedTunes);
-    this.lastRefreshDate = new Date();
+    this.refreshTunes();
   }
 
   async checkUserInSession(session: JamSession) {
@@ -169,7 +170,7 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
   async refreshTunes() {
     const session = await firstValueFrom(this.session$);
-    if (session?.isClosed) return;
+    if (!session) return;
 
     this.isRefreshing = true;
     try {
@@ -184,25 +185,63 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
       const repertoires = await this.db.getRepertoiresForUsers(userIds);
 
-      const tuneCounts: Record<string, { name: string, count: number }> = {};
-      repertoires.forEach(rep => {
+      const userMap = new Map<string, string>();
+      participants.forEach(p => {
+        if (p.userId) userMap.set(p.userId, p.displayName);
+      });
+
+      const tuneDetails: Record<string, { name: string, count: number, knownBy: { displayName: string, instruments: string[] }[] }> = {};
+
+      // Initialiser avec les fixedTunes si la session est fermée
+      if (session.isClosed && session.fixedTunes) {
+        session.fixedTunes.forEach(t => {
+          tuneDetails[t.id] = { name: t.name, count: 0, knownBy: [] };
+        });
+      }
+
+      repertoires.forEach((rep, index) => {
+        const userId = userIds[index];
+        const displayName = userMap.get(userId) || 'Anonyme';
+
         rep.forEach(entry => {
-          if (!tuneCounts[entry.tuneId]) {
-            tuneCounts[entry.tuneId] = { name: entry.tuneName, count: 0 };
+          if (session.isClosed) {
+            if (tuneDetails[entry.tuneId]) {
+              tuneDetails[entry.tuneId].count++;
+              tuneDetails[entry.tuneId].knownBy.push({
+                displayName,
+                instruments: entry.instruments || []
+              });
+            }
+          } else {
+            if (!tuneDetails[entry.tuneId]) {
+              tuneDetails[entry.tuneId] = { name: entry.tuneName, count: 0, knownBy: [] };
+            }
+            tuneDetails[entry.tuneId].count++;
+            tuneDetails[entry.tuneId].knownBy.push({
+              displayName,
+              instruments: entry.instruments || []
+            });
           }
-          tuneCounts[entry.tuneId].count++;
         });
       });
 
       const totalParticipants = userIds.length;
-      const sortedTunes = Object.entries(tuneCounts)
+      let sortedTunes = Object.entries(tuneDetails)
         .map(([id, data]) => ({
           id,
           name: data.name,
           count: data.count,
-          ratio: data.count / totalParticipants
-        }))
-        .sort((a, b) => b.ratio - a.ratio || a.name.localeCompare(b.name));
+          ratio: data.count / totalParticipants,
+          knownBy: data.knownBy
+        }));
+
+      if (session.isClosed) {
+        sortedTunes.sort((a, b) => a.name.localeCompare(b.name));
+      } else {
+        sortedTunes = sortedTunes
+          .filter(t => t.count > 0)
+          .sort((a, b) => b.ratio - a.ratio || a.name.localeCompare(b.name));
+      }
 
       this.commonTunes$.next(sortedTunes);
       this.lastRefreshDate = new Date();

@@ -266,6 +266,8 @@
     "CLOSED_OPTIONS_IMPORT": "Yes, import my repertoire",
     "CLOSED_OPTIONS_EMPTY": "No, start with an empty list",
     "ADD_TUNE_TITLE": "Add tunes to the list",
-    "SEARCH_TUNE_PLACEHOLDER": "Search for a tune to add..."
+    "SEARCH_TUNE_PLACEHOLDER": "Search for a tune to add...",
+    "NO_INFO_REFRESH": "Click 'Refresh' to see who plays this tune.",
+    "NO_INSTRUMENTS": "No instruments specified"
   }
 }

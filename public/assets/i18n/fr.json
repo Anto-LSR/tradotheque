@@ -265,6 +265,8 @@
     "CLOSED_OPTIONS_IMPORT": "Oui, importer mon répertoire",
     "CLOSED_OPTIONS_EMPTY": "Non, partir d'une liste vide",
     "ADD_TUNE_TITLE": "Ajouter des morceaux à la liste",
-    "SEARCH_TUNE_PLACEHOLDER": "Rechercher un morceau à ajouter..."
+    "SEARCH_TUNE_PLACEHOLDER": "Rechercher un morceau à ajouter...",
+    "NO_INFO_REFRESH": "Cliquez sur 'Actualiser' pour voir qui joue ce morceau.",
+    "NO_INSTRUMENTS": "Pas d'instruments renseignés"
   }
 }
