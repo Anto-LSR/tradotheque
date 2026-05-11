@@ -221,6 +221,7 @@ Liste des instruments disponibles (enum fixe dans le code) :
 | `/jam` | `JamHomeComponent` | Créer une session ou rejoindre via code (auth requis pour création) |
 | `/jam/:sessionId` | `JamSessionComponent` | Vue d'une session en cours |
 | `/jam-help` | `JamHelpComponent` | Page d'aide expliquant le fonctionnement des jams |
+| `/onboarding-help` | `OnboardingHelpComponent` | Page d'aide sur le fonctionnement général du site |
 
 ---
 

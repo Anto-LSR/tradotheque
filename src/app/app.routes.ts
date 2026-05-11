@@ -10,6 +10,7 @@ import { HowItWorksComponent } from './pages/how-it-works/how-it-works';
 import { JamHomeComponent } from './pages/jam-home/jam-home';
 import { JamSessionComponent } from './pages/jam-session/jam-session';
 import { JamHelpComponent } from './pages/jam-help/jam-help';
+import { OnboardingHelpComponent } from './pages/onboarding-help/onboarding-help';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -19,6 +20,7 @@ export const routes: Routes = [
   { path: 'tune/:id', component: TuneDetailComponent },
   { path: 'jam', component: JamHomeComponent, canActivate: [authGuard] },
   { path: 'jam-help', component: JamHelpComponent },
+  { path: 'onboarding-help', component: OnboardingHelpComponent },
   { path: 'jam/:sessionId', component: JamSessionComponent },
   { path: 'submit', component: SubmitVersionComponent, canActivate: [authGuard] },
   { path: 'edit/:versionId', component: SubmitVersionComponent, canActivate: [authGuard] },

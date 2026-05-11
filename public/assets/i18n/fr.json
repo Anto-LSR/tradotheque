@@ -17,6 +17,7 @@
     "EDIT": "Modifier ma version",
     "JAM": "Jam Collaborative",
     "JAM_HELP": "Aide Jam",
+    "ONBOARDING_HELP": "Découvrir Sally's Garden",
     "HOW_IT_WORKS": "Comment ça marche ?",
     "PROFILE": "Profil de {{ name }}",
     "SETTINGS": "Paramètres",
@@ -29,7 +30,10 @@
     "POPULAR_TUNES": "Morceaux populaires",
     "RECENT_VERSIONS": "Ajouts récents",
     "NO_POPULAR_TUNES": "Aucun morceau populaire pour le moment.",
-    "NO_RECENT_VERSIONS": "Aucune version ajoutée récemment."
+    "NO_RECENT_VERSIONS": "Aucune version ajoutée récemment.",
+    "HELP_HOW_IT_WORKS": "Comment ça marche ?",
+    "HELP_ONBOARDING": "C'est quoi Sally's Garden ?",
+    "HELP_JAM": "Comment utiliser l'outil Jam ?"
   },
   "COMMON": {
     "CANCEL": "Annuler",

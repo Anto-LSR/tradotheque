@@ -7,13 +7,14 @@ import { SearchBar } from '../../components/search-bar/search-bar';
 import { TuneCard } from '../../components/tune-card/tune-card';
 import { VersionCard } from '../../components/version-card/version-card';
 import { Observable } from 'rxjs';
+import { RouterModule } from '@angular/router';
 
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, SearchBar, TuneCard, VersionCard, TranslateModule],
+  imports: [CommonModule, SearchBar, TuneCard, VersionCard, TranslateModule, RouterModule],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
