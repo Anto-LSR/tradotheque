@@ -10,6 +10,19 @@
     "LOGOUT": "Déconnexion",
     "LOGIN": "Connexion"
   },
+  "PAGES": {
+    "HOME": "Accueil",
+    "SEARCH": "Rechercher un morceau",
+    "SUBMIT": "Ajouter une version",
+    "EDIT": "Modifier ma version",
+    "JAM": "Jam Collaborative",
+    "JAM_HELP": "Aide Jam",
+    "HOW_IT_WORKS": "Comment ça marche ?",
+    "PROFILE": "Profil de {{ name }}",
+    "SETTINGS": "Paramètres",
+    "AUTH": "Connexion",
+    "TUNE_DETAIL": "{{ name }}"
+  },
   "HOME": {
     "TITLE": "Sally's garden",
     "SUBTITLE": "La base de données communautaire des morceaux de musique traditionnelle des Appalaches.",
@@ -40,6 +53,7 @@
     "TUNES_FOR_INSTRUMENT": "Morceaux pour {{ instrument }}",
     "TUNES_FOUND_ONE": "{{ count }} morceau trouvé",
     "TUNES_FOUND_MANY": "{{ count }} morceaux trouvés",
+    "DESCRIPTION_SEO": "Recherchez vos fiddle tunes préférés par nom, instrument ou accordage sur Sally's Garden.",
     "FILTER_BY_INSTRUMENT": "Filtrer par instrument",
     "FILTER_BY_AUTHOR": "Filtrer par auteur",
     "AUTHOR_PLACEHOLDER": "Nom de l'auteur...",
@@ -67,6 +81,7 @@
     "VERSIONS_COUNT_ONE": "{{ count }} version",
     "VERSIONS_COUNT_MANY": "{{ count }} versions",
     "ADD_MY_VERSION": "Ajouter ma version",
+    "DESCRIPTION_SEO": "Découvrez les versions de {{ name }} ({{ aliases }}) sur Sally's Garden.",
     "NO_VERSIONS_TITLE": "Aucune version trouvée",
     "NO_VERSIONS_MESSAGE": "Essayez de modifier vos filtres ou soyez le premier à ajouter une version pour cet instrument !",
     "LOADING": "Chargement du morceau..."
@@ -161,6 +176,7 @@
   "PROFILE": {
     "EDIT_PROFILE": "Modifier mon profil",
     "CONTRIBUTIONS": "Contributions",
+    "DESCRIPTION_SEO": "Découvrez les contributions musicales de {{ name }} sur Sally's Garden.",
     "LIKES_RECEIVED": "Likes reçus",
     "HIS_CONTRIBUTIONS": "Ses contributions",
     "NO_CONTRIBUTIONS_TITLE": "Aucune contribution",

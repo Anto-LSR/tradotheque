@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
+import { SeoService } from '../../services/seo';
 import { JamSession, JamParticipant, RepertoireEntry } from '../../models/models';
 import { Observable, Subscription, firstValueFrom, of, BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { take, map, debounceTime, distinctUntilChanged, switchMap as rxSwitchMap } from 'rxjs/operators';
@@ -36,6 +37,7 @@ export class JamSessionComponent implements OnInit, OnDestroy {
   public db = inject(DbService);
   public auth = inject(AuthService);
   public translate = inject(TranslateService);
+  private seo = inject(SeoService);
   private datePipe = new DatePipe('fr-FR');
 
   sessionId!: string;
@@ -114,6 +116,12 @@ export class JamSessionComponent implements OnInit, OnDestroy {
         })
       ).subscribe(session => {
         if (session) {
+          this.seo.updateTags({
+            title: session.sessionName || undefined,
+            titleKey: session.sessionName ? undefined : 'PAGES.JAM',
+            descriptionKey: 'JAM.SUBTITLE',
+            url: `/jam/${this.sessionId}`
+          });
           this.participants$.next(session.participants);
           this.checkUserInSession(session);
           if (session.isClosed) {

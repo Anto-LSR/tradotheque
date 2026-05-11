@@ -42,8 +42,9 @@ export class ProfileComponent implements OnInit {
         if (profile) {
           const name = this.auth.getUserDisplayName(profile);
           this.seo.updateTags({
-            title: `Profil de ${name}`,
-            description: `Découvrez les contributions musicales de ${name} sur Sally's Garden.`,
+            titleKey: 'PAGES.PROFILE',
+            descriptionKey: 'PROFILE.DESCRIPTION_SEO',
+            titleParams: { name },
             url: `/profile/${profile.uid}`,
             image: profile.photoURL
           });

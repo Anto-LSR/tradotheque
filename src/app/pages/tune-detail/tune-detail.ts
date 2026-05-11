@@ -48,8 +48,12 @@ export class TuneDetailComponent implements OnInit, OnDestroy {
         if (tune) {
           const url = `/tune/${tune.id}`;
           this.seo.updateTags({
-            title: tune.name,
-            description: `Découvrez les versions de ${tune.name} (${tune.aliases?.join(', ') || ''}) sur Sally's Garden.`,
+            titleKey: 'PAGES.TUNE_DETAIL',
+            descriptionKey: 'TUNE_DETAIL.DESCRIPTION_SEO',
+            titleParams: {
+              name: tune.name,
+              aliases: tune.aliases?.join(', ') || ''
+            },
             url: url
           });
 

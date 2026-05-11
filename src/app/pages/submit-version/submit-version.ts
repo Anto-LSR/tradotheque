@@ -5,6 +5,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
 import { StorageService } from '../../services/storage';
+import { SeoService } from '../../services/seo';
 import { Instrument, TUNINGS, MediaType, Version } from '../../models/models';
 import { Observable, of, Subject, firstValueFrom } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, take } from 'rxjs/operators';
@@ -25,6 +26,7 @@ export class SubmitVersionComponent implements OnInit {
   private storage = inject(StorageService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private seo = inject(SeoService);
 
   submitForm: FormGroup;
   currentStep = 1;
@@ -97,6 +99,11 @@ export class SubmitVersionComponent implements OnInit {
       this.isEditMode = true;
       this.loadVersion(this.versionId);
     }
+
+    this.seo.updateTags({
+      titleKey: this.isEditMode ? 'PAGES.EDIT' : 'PAGES.SUBMIT',
+      url: this.isEditMode ? `/edit/${this.versionId}` : '/submit'
+    });
   }
 
   async loadVersion(id: string) {

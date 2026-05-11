@@ -41,8 +41,8 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.seo.updateTags({
-      title: 'Recherche de morceaux',
-      description: 'Recherchez vos fiddle tunes préférés par nom, instrument ou accordage sur Sally\'s Garden.',
+      titleKey: 'PAGES.SEARCH',
+      descriptionKey: 'SEARCH.DESCRIPTION_SEO',
       url: '/search'
     });
     this.sub.add(

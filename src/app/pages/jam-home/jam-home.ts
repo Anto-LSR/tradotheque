@@ -46,8 +46,8 @@ export class JamHomeComponent implements OnInit {
 
   ngOnInit() {
     this.seo.updateTags({
-      title: 'Jam Collaborative',
-      description: 'Créez ou rejoignez une session de jam collaborative pour découvrir les morceaux communs entre musiciens sur Sally\'s Garden.',
+      titleKey: 'PAGES.JAM',
+      descriptionKey: 'JAM.SUBTITLE',
       url: '/jam'
     });
   }

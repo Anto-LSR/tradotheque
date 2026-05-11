@@ -26,8 +26,8 @@ export class HomeComponent implements OnInit {
 
   ngOnInit() {
     this.seo.updateTags({
-      title: 'Accueil',
-      description: 'Découvrez et partagez des morceaux de musique old time sur Sally\'s Garden. Base de données communautaire de fiddle tunes, banjo et guitare.',
+      titleKey: 'PAGES.HOME',
+      descriptionKey: 'HOME.SUBTITLE',
       url: '/'
     });
     this.popularTunes$ = this.dbService.getPopularTunes(6);

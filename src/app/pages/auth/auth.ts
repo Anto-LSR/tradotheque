@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
+import { SeoService } from '../../services/seo';
 
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -13,10 +14,11 @@ import { TranslateModule } from '@ngx-translate/core';
   templateUrl: './auth.html',
   styleUrl: './auth.css',
 })
-export class AuthComponent {
+export class AuthComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
+  private seo = inject(SeoService);
 
   isLogin = true;
   loading = false;
@@ -27,6 +29,13 @@ export class AuthComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
     displayName: ['']
   });
+
+  ngOnInit() {
+    this.seo.updateTags({
+      titleKey: 'PAGES.AUTH',
+      url: '/auth'
+    });
+  }
 
   toggleMode() {
     this.isLogin = !this.isLogin;

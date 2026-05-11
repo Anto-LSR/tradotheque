@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { UserProfile } from '../../models/models';
+import { SeoService } from '../../services/seo';
 import { firstValueFrom, filter, take } from 'rxjs';
 import { Router } from '@angular/router';
 
@@ -19,6 +20,7 @@ export class SettingsComponent implements OnInit {
   public authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private seo = inject(SeoService);
 
   profile: UserProfile | null = null;
   loading = true;
@@ -27,6 +29,10 @@ export class SettingsComponent implements OnInit {
   error = false;
 
   async ngOnInit() {
+    this.seo.updateTags({
+      titleKey: 'PAGES.SETTINGS',
+      url: '/settings'
+    });
     try {
       // Attendre d'abord l'utilisateur
       const u = await firstValueFrom(this.authService.user$.pipe(
