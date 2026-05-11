@@ -110,13 +110,19 @@
     "SUCCESS_SUBMIT": "Votre version a été publiée avec succès ! Redirection en cours...",
     "SUCCESS_EDIT": "Vos modifications ont été enregistrées ! Redirection en cours..."
   },
-  "WELCOME_MODAL": {
-    "TITLE": "Bienvenue sur Sally's Garden",
-    "BODY_1": "Sally's Garden est encore tout jeune  et c'est vous, la communauté old time, qui allez lui donner vie. Chaque morceau ajouté, chaque version partagée rend le site plus riche pour tout le monde.",
-    "BODY_2": "Plus il y aura de tunes et de versions, plus ce jardin pourra s'épanouir. Alors, si vous connaissez un morceau qui manque, n'hésitez pas à le partager.",
-    "EXPLORE": "Explorer les morceaux",
-    "SUBMIT": "Ajouter une version",
-    "CLOSE": "Fermer"
+  "ONBOARDING": {
+    "NEXT": "Suivant",
+    "PREVIOUS": "Précédent",
+    "FINISH": "C'est parti !",
+    "SKIP": "Passer",
+    "STEP1_TITLE": "Bienvenue dans le Jardin",
+    "STEP1_TEXT": "Sally's Garden est une base de données communautaire pour les musiciens Old Time. Notre mission : préserver et partager la richesse des fiddle tunes.",
+    "STEP2_TITLE": "Explorez & Écoutez",
+    "STEP2_TEXT": "Recherchez vos morceaux préférés et découvrez plusieurs versions par instrument (Violon, Banjo, Guitare...). Écoutez les enregistrements audio ou regardez les vidéos YouTube.",
+    "STEP3_TITLE": "Contribuez",
+    "STEP3_TEXT": "Partagez vos propres versions pour enrichir la collection. Likez les versions qui vous inspirent pour aider les autres à les découvrir.",
+    "STEP4_TITLE": "Répertoire & Jam",
+    "STEP4_TEXT": "Gérez votre répertoire personnel et utilisez l'outil de Jam pour trouver instantanément les morceaux que vous avez en commun avec vos amis !"
   },
   "AUTH": {
     "LOGIN": "Connexion",
@@ -132,7 +138,8 @@
     "PASSWORD": "Mot de passe",
     "PASSWORD_PLACEHOLDER": "••••••••",
     "GO_SIGNUP": "Pas encore de compte ? S'inscrire",
-    "GO_LOGIN": "Déjà un compte ? Se connecter"
+    "GO_LOGIN": "Déjà un compte ? Se connecter",
+    "EMAIL_COMING_SOON": "Bientôt disponible !"
   },
   "SETTINGS": {
     "TITLE": "Paramètres du compte",

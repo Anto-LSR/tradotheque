@@ -110,13 +110,19 @@
     "SUCCESS_SUBMIT": "Your version has been successfully published! Redirecting...",
     "SUCCESS_EDIT": "Your changes have been saved! Redirecting..."
   },
-  "WELCOME_MODAL": {
-    "TITLE": "Welcome to Sally's Garden",
-    "BODY_1": "Sally's Garden is still in its early days and it's you, the old time community, who will bring it to life. Every tune added, every version shared makes the site richer for everyone.",
-    "BODY_2": "The more tunes and versions there are, the more this garden can grow. So if you know a tune that's missing, don't hesitate to share it.",
-    "EXPLORE": "Explore tunes",
-    "SUBMIT": "Add a version",
-    "CLOSE": "Close"
+  "ONBOARDING": {
+    "NEXT": "Next",
+    "PREVIOUS": "Previous",
+    "FINISH": "Let's go!",
+    "SKIP": "Skip",
+    "STEP1_TITLE": "Welcome to the Garden",
+    "STEP1_TEXT": "Sally's Garden is a community database for Old Time musicians. Our mission: to preserve and share the richness of fiddle tunes.",
+    "STEP2_TITLE": "Explore & Listen",
+    "STEP2_TEXT": "Search for your favorite tunes and discover multiple versions by instrument (Fiddle, Banjo, Guitar...). Listen to audio recordings or watch YouTube videos.",
+    "STEP3_TITLE": "Contribute",
+    "STEP3_TEXT": "Share your own versions to enrich the collection. Like the versions that inspire you to help others discover them.",
+    "STEP4_TITLE": "Repertoire & Jam",
+    "STEP4_TEXT": "Manage your personal repertoire and use the Jam tool to instantly find tunes you have in common with your friends!"
   },
   "AUTH": {
     "LOGIN": "Login",
@@ -132,7 +138,8 @@
     "PASSWORD": "Password",
     "PASSWORD_PLACEHOLDER": "••••••••",
     "GO_SIGNUP": "No account yet? Sign up",
-    "GO_LOGIN": "Already have an account? Login"
+    "GO_LOGIN": "Already have an account? Login",
+    "EMAIL_COMING_SOON": "Coming soon!"
   },
   "SETTINGS": {
     "TITLE": "Account Settings",

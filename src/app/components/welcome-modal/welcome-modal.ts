@@ -13,28 +13,43 @@ import { Router } from '@angular/router';
 export class WelcomeModalComponent implements AfterViewInit {
   private router = inject(Router);
   @Output() close = new EventEmitter<void>();
-  @ViewChild('exploreBtn') exploreBtn!: ElementRef<HTMLButtonElement>;
+  @ViewChild('nextBtn') nextBtn!: ElementRef<HTMLButtonElement>;
+
+  currentStep = 1;
+  totalSteps = 4;
 
   ngAfterViewInit() {
-    // On laisse un petit délai pour l'animation et le rendu
+    this.focusNextBtn();
+  }
+
+  focusNextBtn() {
     setTimeout(() => {
-      this.exploreBtn?.nativeElement?.focus();
+      this.nextBtn?.nativeElement?.focus();
     }, 100);
+  }
+
+  next() {
+    if (this.currentStep < this.totalSteps) {
+      this.currentStep++;
+      this.focusNextBtn();
+    } else {
+      this.onClose();
+    }
+  }
+
+  previous() {
+    if (this.currentStep > 1) {
+      this.currentStep--;
+    }
+  }
+
+  skip() {
+    this.onClose();
   }
 
   @HostListener('window:keydown.escape')
   onEscape() {
     this.onClose();
-  }
-
-  onExplore() {
-    this.close.emit();
-    this.router.navigate(['/search']);
-  }
-
-  onSubmit() {
-    this.close.emit();
-    this.router.navigate(['/submit']);
   }
 
   onClose() {

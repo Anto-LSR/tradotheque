@@ -315,7 +315,7 @@ Liste des instruments disponibles (enum fixe dans le code) :
 
 ## 8. Authentification
 
-- Providers : **Email/password** + **Google OAuth**
+- Providers : **Google OAuth** (Email/password temporairement désactivé — "Coming soon")
 - Firebase Authentication
 - Guard Angular `AuthGuard` sur les routes `/submit` et `/settings`
 - Après connexion, redirection vers la page précédente
@@ -456,9 +456,10 @@ service cloud.firestore {
 | `JamSessionComponent` | Vue principale de la session de jam |
 | `JamParticipantListComponent` | Liste des participants à une jam |
 | `JamTuneListComponent` | Liste des morceaux avec indicateur de % de connaissance |
-| `JamShareModalComponent` | Partage de session (QR Code + Lien) |
+ | `JamShareModalComponent` | Partage de session (QR Code + Lien) |
 | `JoinSessionModalComponent` | Formulaire pour rejoindre en tant qu'invité |
 | `JamHelpComponent` | Page d'aide détaillée sur le fonctionnement des jams |
+| `WelcomeModalComponent` | Onboarding multi-étapes pour les nouveaux utilisateurs |
 
 ---
 

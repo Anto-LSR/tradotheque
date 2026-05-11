@@ -7,29 +7,89 @@
     </div>
 
     <!-- Content -->
-    <div class="text-center">
-      <h2 class="text-2xl md:text-3xl font-black text-[#7B2D00] mb-6 leading-tight">
-        {{ 'WELCOME_MODAL.TITLE' | translate }}
-      </h2>
+    <div class="text-center min-h-[350px] flex flex-col justify-between">
+      <div class="flex-1 flex flex-col justify-center">
+        @if (currentStep === 1) {
+          <div class="animate-scale-in">
+            <h2 class="text-2xl md:text-3xl font-black text-[#7B2D00] mb-6 leading-tight">
+              {{ 'ONBOARDING.STEP1_TITLE' | translate }}
+            </h2>
+            <p class="text-lg text-gray-700 leading-relaxed">
+              {{ 'ONBOARDING.STEP1_TEXT' | translate }}
+            </p>
+          </div>
+        }
 
-      <div class="space-y-4 text-gray-700 leading-relaxed mb-10">
-        <p>{{ 'WELCOME_MODAL.BODY_1' | translate }}</p>
-        <p>{{ 'WELCOME_MODAL.BODY_2' | translate }}</p>
+        @if (currentStep === 2) {
+          <div class="animate-scale-in">
+            <h2 class="text-2xl md:text-3xl font-black text-[#7B2D00] mb-6 leading-tight">
+              {{ 'ONBOARDING.STEP2_TITLE' | translate }}
+            </h2>
+            <p class="text-lg text-gray-700 leading-relaxed">
+              {{ 'ONBOARDING.STEP2_TEXT' | translate }}
+            </p>
+          </div>
+        }
+
+        @if (currentStep === 3) {
+          <div class="animate-scale-in">
+            <h2 class="text-2xl md:text-3xl font-black text-[#7B2D00] mb-6 leading-tight">
+              {{ 'ONBOARDING.STEP3_TITLE' | translate }}
+            </h2>
+            <p class="text-lg text-gray-700 leading-relaxed">
+              {{ 'ONBOARDING.STEP3_TEXT' | translate }}
+            </p>
+          </div>
+        }
+
+        @if (currentStep === 4) {
+          <div class="animate-scale-in">
+            <h2 class="text-2xl md:text-3xl font-black text-[#7B2D00] mb-6 leading-tight">
+              {{ 'ONBOARDING.STEP4_TITLE' | translate }}
+            </h2>
+            <p class="text-lg text-gray-700 leading-relaxed">
+              {{ 'ONBOARDING.STEP4_TEXT' | translate }}
+            </p>
+          </div>
+        }
       </div>
 
-      <!-- Actions -->
-      <div class="flex flex-col gap-3">
-        <button #exploreBtn (click)="onExplore()" class="explore-btn w-full py-4 bg-[#7B2D00] text-white rounded-2xl font-bold text-lg hover:bg-[#5a2100] transition-all active:scale-[0.98] shadow-lg shadow-[#7B2D00]/20 cursor-pointer">
-          {{ 'WELCOME_MODAL.EXPLORE' | translate }}
-        </button>
+      <div class="mt-8">
+        <!-- Progress Dots -->
+        <div class="flex justify-center gap-2 mb-8">
+          @for (step of [1, 2, 3, 4]; track step) {
+            <button
+              (click)="currentStep = step"
+              class="progress-dot h-2 rounded-full transition-all duration-300 cursor-pointer"
+              [class.w-8]="currentStep === step"
+              [class.bg-[#7B2D00]]="currentStep === step"
+              [class.w-2]="currentStep !== step"
+              [class.bg-gray-200]="currentStep !== step"
+              [attr.aria-label]="'Step ' + step"
+            ></button>
+          }
+        </div>
 
-        <button (click)="onSubmit()" class="w-full py-3 text-[#C8832A] font-bold hover:bg-[#C8832A]/5 rounded-xl transition-colors cursor-pointer">
-          {{ 'WELCOME_MODAL.SUBMIT' | translate }}
-        </button>
+        <!-- Actions -->
+        <div class="flex flex-col gap-3">
+          <button #nextBtn (click)="next()" class="w-full py-4 bg-[#7B2D00] text-white rounded-2xl font-bold text-lg hover:bg-[#5a2100] transition-all active:scale-[0.98] shadow-lg shadow-[#7B2D00]/20 cursor-pointer">
+            {{ (currentStep === totalSteps ? 'ONBOARDING.FINISH' : 'ONBOARDING.NEXT') | translate }}
+          </button>
 
-        <button (click)="onClose()" class="mt-4 text-gray-400 text-sm hover:text-gray-600 transition-colors cursor-pointer">
-          {{ 'WELCOME_MODAL.CLOSE' | translate }}
-        </button>
+          <div class="flex justify-between items-center px-2">
+            @if (currentStep > 1) {
+              <button (click)="previous()" class="py-2 text-gray-500 font-medium hover:text-[#7B2D00] transition-colors cursor-pointer">
+                {{ 'ONBOARDING.PREVIOUS' | translate }}
+              </button>
+            } @else {
+              <div></div>
+            }
+
+            <button (click)="skip()" class="py-2 text-gray-400 text-sm hover:text-gray-600 transition-colors cursor-pointer">
+              {{ 'ONBOARDING.SKIP' | translate }}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
