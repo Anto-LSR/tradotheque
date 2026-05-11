@@ -110,6 +110,14 @@
     "SUCCESS_SUBMIT": "Your version has been successfully published! Redirecting...",
     "SUCCESS_EDIT": "Your changes have been saved! Redirecting..."
   },
+  "WELCOME_MODAL": {
+    "TITLE": "Welcome to Sally's Garden",
+    "BODY_1": "Sally's Garden is still in its early days and it's you, the old time community, who will bring it to life. Every tune added, every version shared makes the site richer for everyone.",
+    "BODY_2": "The more tunes and versions there are, the more this garden can grow. So if you know a tune that's missing, don't hesitate to share it.",
+    "EXPLORE": "Explore tunes",
+    "SUBMIT": "Add a version",
+    "CLOSE": "Close"
+  },
   "AUTH": {
     "LOGIN": "Login",
     "SIGNUP": "Create an account",
@@ -270,6 +278,7 @@
     "SAVED_SESSIONS": "My saved sessions",
     "PARTICIPANT": "participant",
     "EXPORT_SETLIST": "Export setlist",
+    "EXPORT": "Export",
     "SETLIST_TITLE": "Setlist",
     "SETLIST_GENERATED": "Generated via Old Time Tunes DB",
     "IS_CLOSED_LABEL": "Closed session (fixed list)",
@@ -283,6 +292,22 @@
     "ADD_TUNE_TITLE": "Add tunes to the list",
     "SEARCH_TUNE_PLACEHOLDER": "Search for a tune to add...",
     "NO_INFO_REFRESH": "Click 'Refresh' to see who plays this tune.",
-    "NO_INSTRUMENTS": "No instruments specified"
+    "NO_INSTRUMENTS": "No instruments specified",
+    "HELP_BUTTON": "Help"
+  },
+  "JAM_HELP": {
+    "TITLE": "How do Jams work?",
+    "SUBTITLE": "Everything you need to know to organize a successful collaborative music session.",
+    "WHAT_IS_JAM_TITLE": "What is a Jam?",
+    "WHAT_IS_JAM_TEXT": "A jam session on Sally's Garden is a temporary space where several musicians can virtually gather to see which tunes they know in common. It's the perfect tool to decide what to play at your next real-life meeting!",
+    "CREATE_TITLE": "Create a session",
+    "CREATE_TEXT": "Give your session a name and start it. You will become the creator and moderator of the session. Sessions last 24 hours by default before expiring, unless you choose to save them.",
+    "JOIN_TITLE": "Join a session",
+    "JOIN_TEXT": "Share the unique code or session link with your friends. They can join as members (if they have an account) or guests. Logged-in members automatically contribute to the common tunes calculation via their repertoire.",
+    "COMMON_TUNES_TITLE": "Common Tunes",
+    "COMMON_TUNES_TEXT": "The system analyzes the repertoire of each connected participant and calculates in real-time the percentage of musicians knowing each tune. This instantly highlights the tunes that everyone can play together.",
+    "CLOSED_SESSIONS_TITLE": "Closed Sessions",
+    "CLOSED_SESSIONS_TEXT": "You can create a 'closed session' if you want to define a fixed list of tunes in advance (for example for a concert or a workshop). In this mode, participants see the list but cannot modify it by adding their repertoire.",
+    "BACK_TO_JAM": "Back to Jams"
   }
 }

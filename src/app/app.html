@@ -1,7 +1,11 @@
 <div class="flex flex-col min-h-screen bg-gray-50 text-gray-900 font-sans">
   <!-- Desktop & Tablet Navigation -->
   <header class="hidden md:flex items-center justify-between px-4 lg:px-8 py-4 bg-white shadow-sm sticky top-0 z-30">
-    <a routerLink="/" class="text-xl lg:text-2xl font-black text-primary-700 tracking-tight shrink-0">Sally's garden</a>
+    <a routerLink="/" class="flex items-center gap-2 text-xl lg:text-2xl font-black text-primary-700 tracking-tight shrink-0">
+      <img src="assets/images/file.svg" alt="Logo" class="h-8 w-8 lg:h-10 lg:w-10">
+      Sally's garden
+      <span class="ml-2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider font-bold bg-primary-100 text-primary-700 rounded-md border border-primary-200">Beta</span>
+    </a>
     <nav class="flex items-center gap-3 lg:gap-6 xl:gap-8">
       <div class="flex items-center gap-4 lg:gap-6">
         <a routerLink="/" routerLinkActive="text-primary-600 font-bold" [routerLinkActiveOptions]="{exact: true}" class="text-sm lg:text-base hover:text-primary-600 transition-colors">{{ 'NAV.HOME' | translate }}</a>
@@ -47,7 +51,11 @@
 
   <!-- Mobile Header -->
   <header class="md:hidden flex items-center justify-between px-4 py-3 bg-white shadow-sm sticky top-0 z-30">
-    <a routerLink="/" class="text-xl font-black text-primary-700 tracking-tight">Sally's garden</a>
+    <a routerLink="/" class="flex items-center gap-2 text-xl font-black text-primary-700 tracking-tight">
+      <img src="assets/images/file.svg" alt="Logo" class="h-8 w-8">
+      Sally's garden
+      <span class="ml-1.5 px-1 py-0.5 text-[9px] uppercase tracking-wider font-bold bg-primary-100 text-primary-700 rounded-md border border-primary-200">Beta</span>
+    </a>
     <a routerLink="/how-it-works" class="flex items-center gap-1.5 text-primary-700 font-bold text-[10px] uppercase tracking-wider bg-primary-100 px-3 py-1.5 rounded-full border border-primary-200 active:scale-95 transition-transform shadow-sm relative">
       <span class="absolute -top-1 -right-1 flex h-2 w-2">
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
@@ -67,7 +75,11 @@
 
   <!-- Simple Footer -->
   <footer class="bg-white border-t py-8 px-6 text-center text-gray-500 text-sm mb-20 md:mb-0">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="flex items-center gap-2 font-black text-primary-700/50">
+        <img src="assets/images/file.svg" alt="Logo" class="h-6 w-6 opacity-50 grayscale">
+        <span>Sally's garden</span>
+      </div>
       <p>© 2026 Sally's garden - Appalachian Traditional Music Database</p>
       <div class="flex items-center space-x-6">
         <a routerLink="/how-it-works" class="hover:text-primary-600 transition-colors font-medium">{{ 'NAV.HOW_IT_WORKS' | translate }}</a>
@@ -116,6 +128,10 @@
     <a routerLink="/submit" class="md:hidden fixed bottom-24 right-6 bg-primary-600 text-white p-4 rounded-2xl shadow-xl z-30 hover:bg-primary-700 transition-transform active:scale-90 ring-4 ring-white">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
     </a>
+  }
+
+  @if (showWelcomeModal) {
+    <app-welcome-modal (close)="closeWelcomeModal()" />
   }
 </div>
 

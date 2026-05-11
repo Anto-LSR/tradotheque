@@ -1,0 +1,36 @@
+<div class="fixed inset-0 z-[100] flex items-center justify-center p-0 md:p-4 bg-black/60 backdrop-blur-sm animate-fade-in" (click)="onClose()">
+  <div class="bg-[#fdfcfb] w-full h-full md:h-auto md:max-w-[520px] md:rounded-[2rem] p-8 md:p-12 shadow-2xl overflow-y-auto relative animate-scale-in" (click)="$event.stopPropagation()">
+
+    <!-- Logo -->
+    <div class="flex justify-center mb-8">
+      <img src="assets/images/oldlogo.svg" alt="Willow Logo" class="h-16 w-16">
+    </div>
+
+    <!-- Content -->
+    <div class="text-center">
+      <h2 class="text-2xl md:text-3xl font-black text-[#7B2D00] mb-6 leading-tight">
+        {{ 'WELCOME_MODAL.TITLE' | translate }}
+      </h2>
+
+      <div class="space-y-4 text-gray-700 leading-relaxed mb-10">
+        <p>{{ 'WELCOME_MODAL.BODY_1' | translate }}</p>
+        <p>{{ 'WELCOME_MODAL.BODY_2' | translate }}</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col gap-3">
+        <button #exploreBtn (click)="onExplore()" class="explore-btn w-full py-4 bg-[#7B2D00] text-white rounded-2xl font-bold text-lg hover:bg-[#5a2100] transition-all active:scale-[0.98] shadow-lg shadow-[#7B2D00]/20 cursor-pointer">
+          {{ 'WELCOME_MODAL.EXPLORE' | translate }}
+        </button>
+
+        <button (click)="onSubmit()" class="w-full py-3 text-[#C8832A] font-bold hover:bg-[#C8832A]/5 rounded-xl transition-colors cursor-pointer">
+          {{ 'WELCOME_MODAL.SUBMIT' | translate }}
+        </button>
+
+        <button (click)="onClose()" class="mt-4 text-gray-400 text-sm hover:text-gray-600 transition-colors cursor-pointer">
+          {{ 'WELCOME_MODAL.CLOSE' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

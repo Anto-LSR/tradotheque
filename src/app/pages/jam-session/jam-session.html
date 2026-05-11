@@ -2,12 +2,12 @@
   <ng-container *ngIf="!isBanned; else bannedState">
     <ng-container *ngIf="session$ | async as session; else loadingOrNotFound">
     <!-- Header Session -->
-    <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-      <div>
+    <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 overflow-hidden">
+      <div class="min-w-0">
         <div class="flex items-center space-x-2 text-sm text-gray-500 mb-2">
           <a routerLink="/jam" class="hover:text-primary-600 transition-colors">{{ 'JAM.TITLE' | translate }}</a>
         </div>
-        <h1 class="text-3xl md:text-4xl font-black text-gray-900">
+        <h1 class="text-3xl md:text-4xl font-black text-gray-900 break-words">
           {{ session.sessionName || ('JAM.TITLE' | translate) }}
         </h1>
         <div *ngIf="session.isClosed" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold uppercase tracking-wider border border-gray-200">
@@ -18,7 +18,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center flex-wrap gap-3">
         <button
           *ngIf="isCreator$ | async"
           (click)="toggleSaveSession(session.savedByCreator)"
@@ -28,31 +28,32 @@
           [class.bg-white]="!session.savedByCreator"
           [class.text-gray-700]="!session.savedByCreator"
           [class.border-gray-200]="!session.savedByCreator"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3 font-bold rounded-2xl border transition-all active:scale-[0.98] shadow-sm"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 md:px-6 py-3 font-bold rounded-2xl border transition-all active:scale-[0.98] shadow-sm text-sm md:text-base"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" [attr.fill]="session.savedByCreator ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" [attr.fill]="session.savedByCreator ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
           </svg>
-          {{ (session.savedByCreator ? 'JAM.SESSION_SAVED' : 'JAM.SAVE_SESSION') | translate }}
+          <span class="truncate">{{ (session.savedByCreator ? 'JAM.SESSION_SAVED' : 'JAM.SAVE_SESSION') | translate }}</span>
         </button>
 
         <button
           (click)="exportSetlist(session.sessionName)"
           [disabled]="!(commonTunes$ | async)?.length"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-gray-700 font-bold rounded-2xl border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.98] shadow-sm"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 md:px-6 py-3 bg-white text-gray-700 font-bold rounded-2xl border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.98] shadow-sm text-sm md:text-base"
           [title]="'JAM.EXPORT_SETLIST' | translate"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           <span class="hidden md:inline">{{ 'JAM.EXPORT_SETLIST' | translate }}</span>
+          <span class="md:hidden">{{ 'JAM.EXPORT' | translate }}</span>
         </button>
 
         <button
           (click)="showShareModal = true"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-900 text-white font-black rounded-2xl hover:bg-black transition-all active:scale-[0.98] shadow-lg shadow-gray-200"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 md:px-6 py-3 bg-gray-900 text-white font-black rounded-2xl hover:bg-black transition-all active:scale-[0.98] shadow-lg shadow-gray-200 text-sm md:text-base"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
           {{ 'JAM.SHARE' | translate }}
@@ -165,4 +166,15 @@
 
     <!-- On pourrait ajouter un état Not Found ici -->
   </ng-template>
+
+  <!-- Help FAB -->
+  <a
+    routerLink="/jam-help"
+    class="fixed bottom-6 right-6 flex items-center gap-2 px-4 py-3 bg-white text-orange-600 font-bold rounded-2xl shadow-xl border border-orange-100 hover:bg-orange-50 transition-all active:scale-95 z-50 group"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span class="hidden md:inline">{{ 'JAM.HELP_BUTTON' | translate }}</span>
+  </a>
 </div>

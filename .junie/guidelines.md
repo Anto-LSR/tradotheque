@@ -220,6 +220,7 @@ Liste des instruments disponibles (enum fixe dans le code) :
 | `/auth` | `AuthComponent` | Connexion / inscription |
 | `/jam` | `JamHomeComponent` | Créer une session ou rejoindre via code (auth requis pour création) |
 | `/jam/:sessionId` | `JamSessionComponent` | Vue d'une session en cours |
+| `/jam-help` | `JamHelpComponent` | Page d'aide expliquant le fonctionnement des jams |
 
 ---
 
@@ -457,6 +458,7 @@ service cloud.firestore {
 | `JamTuneListComponent` | Liste des morceaux avec indicateur de % de connaissance |
 | `JamShareModalComponent` | Partage de session (QR Code + Lien) |
 | `JoinSessionModalComponent` | Formulaire pour rejoindre en tant qu'invité |
+| `JamHelpComponent` | Page d'aide détaillée sur le fonctionnement des jams |
 
 ---
 

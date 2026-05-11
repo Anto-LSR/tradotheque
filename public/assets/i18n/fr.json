@@ -110,6 +110,14 @@
     "SUCCESS_SUBMIT": "Votre version a été publiée avec succès ! Redirection en cours...",
     "SUCCESS_EDIT": "Vos modifications ont été enregistrées ! Redirection en cours..."
   },
+  "WELCOME_MODAL": {
+    "TITLE": "Bienvenue sur Sally's Garden",
+    "BODY_1": "Sally's Garden est encore tout jeune  et c'est vous, la communauté old time, qui allez lui donner vie. Chaque morceau ajouté, chaque version partagée rend le site plus riche pour tout le monde.",
+    "BODY_2": "Plus il y aura de tunes et de versions, plus ce jardin pourra s'épanouir. Alors, si vous connaissez un morceau qui manque, n'hésitez pas à le partager.",
+    "EXPLORE": "Explorer les morceaux",
+    "SUBMIT": "Ajouter une version",
+    "CLOSE": "Fermer"
+  },
   "AUTH": {
     "LOGIN": "Connexion",
     "SIGNUP": "Créer un compte",
@@ -269,6 +277,7 @@
     "SAVED_SESSIONS": "Mes sessions sauvegardées",
     "PARTICIPANT": "participant",
     "EXPORT_SETLIST": "Exporter la setlist",
+    "EXPORT": "Exporter",
     "SETLIST_TITLE": "Setlist",
     "SETLIST_GENERATED": "Généré via Old Time Tunes DB",
     "IS_CLOSED_LABEL": "Session fermée (liste fixe)",
@@ -282,6 +291,22 @@
     "ADD_TUNE_TITLE": "Ajouter des morceaux à la liste",
     "SEARCH_TUNE_PLACEHOLDER": "Rechercher un morceau à ajouter...",
     "NO_INFO_REFRESH": "Cliquez sur 'Actualiser' pour voir qui joue ce morceau.",
-    "NO_INSTRUMENTS": "Pas d'instruments renseignés"
+    "NO_INSTRUMENTS": "Pas d'instruments renseignés",
+    "HELP_BUTTON": "Aide"
+  },
+  "JAM_HELP": {
+    "TITLE": "Comment fonctionnent les Jams ?",
+    "SUBTITLE": "Tout ce qu'il faut savoir pour organiser une session musicale collaborative réussie.",
+    "WHAT_IS_JAM_TITLE": "C'est quoi une Jam ?",
+    "WHAT_IS_JAM_TEXT": "Une session de jam sur Sally's Garden est un espace éphémère où plusieurs musiciens peuvent se regrouper virtuellement pour voir quels morceaux ils connaissent en commun. C'est l'outil idéal pour décider quoi jouer lors de votre prochaine rencontre réelle !",
+    "CREATE_TITLE": "Créer une session",
+    "CREATE_TEXT": "Donnez un nom à votre session et lancez-la. Vous deviendrez le créateur et modérateur de la session. Les sessions durent 24 heures par défaut avant d'expirer, sauf si vous décidez de les sauvegarder.",
+    "JOIN_TITLE": "Rejoindre une session",
+    "JOIN_TEXT": "Partagez le code unique ou le lien de la session avec vos amis. Ils pourront rejoindre en tant que membres (s'ils ont un compte) ou invités. Les membres connectés contribuent automatiquement au calcul des morceaux communs via leur répertoire.",
+    "COMMON_TUNES_TITLE": "Morceaux en commun",
+    "COMMON_TUNES_TEXT": "Le système analyse le répertoire de chaque participant connecté et calcule en temps réel le pourcentage de musiciens connaissant chaque morceau. Cela permet de faire ressortir instantanément les morceaux que tout le monde peut jouer ensemble.",
+    "CLOSED_SESSIONS_TITLE": "Sessions fermées",
+    "CLOSED_SESSIONS_TEXT": "Vous pouvez créer une 'session fermée' si vous voulez définir une liste de morceaux fixe à l'avance (par exemple pour un concert ou un stage). Dans ce mode, les participants voient la liste mais ne peuvent pas la modifier en ajoutant leur répertoire.",
+    "BACK_TO_JAM": "Retour aux Jams"
   }
 }

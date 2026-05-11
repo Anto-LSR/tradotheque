@@ -4,10 +4,12 @@ import { AuthService } from './services/auth';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
+import { WelcomeModalComponent } from './components/welcome-modal/welcome-modal';
+
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, TranslateModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, TranslateModule, WelcomeModalComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -16,6 +18,7 @@ export class App implements OnInit {
   private router = inject(Router);
   private translate = inject(TranslateService);
   title = "Sally's garden";
+  showWelcomeModal = false;
 
   constructor() {
     this.translate.addLangs(['fr', 'en']);
@@ -28,6 +31,12 @@ export class App implements OnInit {
   }
 
   ngOnInit() {
+    // Vérification de la première visite pour la modale de bienvenue
+    const welcomed = localStorage.getItem('sallys-garden-welcomed');
+    if (!welcomed) {
+      this.showWelcomeModal = true;
+    }
+
     // Redirection globale lors de la déconnexion
     this.authService.user$.subscribe(user => {
       if (!user) {
@@ -46,5 +55,10 @@ export class App implements OnInit {
 
   getCurrentLang(): string {
     return this.translate.currentLang || 'fr';
+  }
+
+  closeWelcomeModal() {
+    this.showWelcomeModal = false;
+    localStorage.setItem('sallys-garden-welcomed', 'true');
   }
 }
