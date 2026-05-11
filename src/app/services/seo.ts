@@ -20,7 +20,7 @@ export class SeoService {
 
   private readonly siteName = "Sally's Garden";
   private readonly defaultDescription = "Base de données communautaire de morceaux de musique old time. Découvrez des versions de fiddle tunes, banjo et plus encore.";
-  private readonly defaultImage = 'https://sallysgarden.net/assets/images/oldlogo.svg';
+  private readonly defaultImage = 'https://sallysgarden.net/assets/images/file.svg';
   private readonly baseUrl = 'https://sallysgarden.net';
 
   updateTags(options: SeoOptions) {
