@@ -100,9 +100,6 @@
           <h3 class="font-bold text-gray-900 group-hover:text-primary-700 transition-colors line-clamp-1">
             {{ session.sessionName || ('JAM.TITLE' | translate) }}
           </h3>
-          <span class="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">
-            {{ session.id }}
-          </span>
         </div>
         <div class="flex items-center gap-2 mb-3">
            <span *ngIf="session.createdBy === (auth.user$ | async)?.uid" class="bg-amber-100 text-amber-700 text-[10px] px-2 py-0.5 rounded-full font-black uppercase tracking-wider">
@@ -144,9 +141,6 @@
             <h3 class="font-bold text-gray-900 group-hover:text-amber-700 transition-colors">
               {{ session.sessionName || ('JAM.TITLE' | translate) }}
             </h3>
-            <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">
-              {{ session.id }}
-            </span>
           </div>
           <div class="flex items-center justify-between text-xs text-gray-500">
             <span>{{ session.participants.length }} {{ (session.participants.length > 1 ? 'JAM.PARTICIPANTS' : 'JAM.PARTICIPANT') | translate }}</span>
