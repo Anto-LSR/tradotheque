@@ -23,7 +23,7 @@ export class VersionCard implements OnInit {
   @Input({ required: true }) version!: Version;
   @Input() showTuneName: boolean = true;
 
-  private auth = inject(AuthService);
+  public auth = inject(AuthService);
   private db = inject(DbService);
   public translate = inject(TranslateService);
 

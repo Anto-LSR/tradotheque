@@ -6,8 +6,8 @@
         <!-- Avatar -->
         <div class="relative">
           <img
-            [src]="profile.photoURL || 'https://ui-avatars.com/api/?name=' + (profile.pseudonym || profile.displayName) + '&background=random'"
-            [alt]="profile.pseudonym || profile.displayName"
+            [src]="profile.photoURL || 'https://ui-avatars.com/api/?name=' + auth.getUserDisplayName(profile) + '&background=random'"
+            [alt]="auth.getUserDisplayName(profile)"
             class="w-24 h-24 md:w-32 md:h-32 rounded-3xl object-cover shadow-md border-4 border-white"
           >
         </div>
@@ -16,7 +16,7 @@
         <div class="flex-grow text-center md:text-left">
           <div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-4 mb-2">
             <h1 class="text-2xl md:text-3xl font-black text-gray-900">
-              {{ profile.pseudonym || profile.displayName }}
+              {{ auth.getUserDisplayName(profile) }}
             </h1>
 
             <div class="flex flex-wrap gap-2 justify-center md:justify-start">

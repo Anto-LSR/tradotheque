@@ -40,9 +40,10 @@ export class ProfileComponent implements OnInit {
       switchMap(id => id ? this.db.getUserProfile(id) : of(undefined)),
       tap(profile => {
         if (profile) {
+          const name = this.auth.getUserDisplayName(profile);
           this.seo.updateTags({
-            title: `Profil de ${profile.displayName}`,
-            description: `Découvrez les contributions musicales de ${profile.displayName} sur Sally's Garden.`,
+            title: `Profil de ${name}`,
+            description: `Découvrez les contributions musicales de ${name} sur Sally's Garden.`,
             url: `/profile/${profile.uid}`,
             image: profile.photoURL
           });

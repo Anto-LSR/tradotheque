@@ -209,7 +209,9 @@
   },
   "AUDIO_PLAYER": {
     "PLAY": "Play",
-    "PAUSE": "Pause"
+    "PAUSE": "Pause",
+    "LOAD_ERROR": "Failed to load audio.",
+    "LOGIN_TO_PLAY": "Log in to play this!"
   },
   "HOW_IT_WORKS": {
     "TITLE": "How it works",

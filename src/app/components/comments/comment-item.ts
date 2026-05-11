@@ -80,15 +80,15 @@ export class CommentItemComponent {
   }
 
   async onReply(content: string) {
-    const user = await firstValueFrom(this.authService.user$);
-    if (!user) return;
+    const profile = await firstValueFrom(this.authService.profile$);
+    if (!profile) return;
 
     await this.db.addComment({
       versionId: this.comment.versionId,
       parentId: this.comment.parentId || this.comment.id,
       content,
-      createdBy: user.uid,
-      authorDisplayName: user.displayName || 'Anonyme'
+      createdBy: profile.uid,
+      authorDisplayName: this.authService.getUserDisplayName(profile)
     });
 
     this.showReplyForm = false;

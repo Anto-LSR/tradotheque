@@ -1,7 +1,8 @@
 import { Component, Input, ViewChild, ElementRef, OnDestroy, inject, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StorageService } from '../../services/storage';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Auth } from '@angular/fire/auth';
 
 @Component({
   selector: 'app-audio-player',
@@ -17,6 +18,8 @@ export class AudioPlayer implements OnDestroy, OnChanges {
 
   private storage = inject(StorageService);
   private cdr = inject(ChangeDetectorRef);
+  private auth = inject(Auth);
+  private translate = inject(TranslateService);
 
   resolvedSrc?: string;
   isLoading = false;
@@ -46,7 +49,11 @@ export class AudioPlayer implements OnDestroy, OnChanges {
         this.resolvedSrc = await this.storage.getAudioUrl(this.audioKey);
       } catch (err) {
         console.error('Failed to get audio URL from R2', err);
-        this.error = "Impossible de charger l'audio.";
+        if (!this.auth.currentUser) {
+          this.error = this.translate.instant('AUDIO_PLAYER.LOGIN_TO_PLAY');
+        } else {
+          this.error = this.translate.instant('AUDIO_PLAYER.LOAD_ERROR');
+        }
       } finally {
         this.isLoading = false;
       }

@@ -190,8 +190,8 @@ export class SubmitVersionComponent implements OnInit {
     this.error = null;
 
     try {
-      const user = await firstValueFrom(this.auth.user$.pipe(take(1)));
-      if (!user) throw new Error("Utilisateur non connecté");
+      const profile = await firstValueFrom(this.auth.profile$.pipe(take(1)));
+      if (!profile) throw new Error("Utilisateur non connecté");
 
       let tuneId = this.existingVersion?.tuneId || '';
       const tuneName = this.submitForm.value.tuneName;
@@ -205,7 +205,7 @@ export class SubmitVersionComponent implements OnInit {
           tuneId = await this.db.createTune({
             name: tuneName,
             aliases: [],
-            createdBy: user.uid
+            createdBy: profile.uid
           });
         }
       }
@@ -245,8 +245,8 @@ export class SubmitVersionComponent implements OnInit {
           audioUrl,
           audioKey,
           youtubeUrl: this.submitForm.value.youtubeUrl,
-          createdBy: user.uid,
-          authorDisplayName: user.displayName || 'Anonyme'
+          createdBy: profile.uid,
+          authorDisplayName: this.auth.getUserDisplayName(profile)
         });
       }
 

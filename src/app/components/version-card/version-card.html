@@ -39,7 +39,7 @@
       <div class="flex flex-col min-w-[120px]">
         <a [routerLink]="['/profile', version.createdBy]" class="text-sm font-bold text-gray-900 hover:text-primary-600 truncate max-w-[150px]">
           <ng-container *ngIf="authorProfile$ | async as profile; else defaultName">
-            {{ profile.pseudonym || profile.displayName }}
+            {{ auth.getUserDisplayName(profile) }}
           </ng-container>
           <ng-template #defaultName>
             {{ version.authorDisplayName }}

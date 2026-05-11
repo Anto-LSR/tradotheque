@@ -59,6 +59,11 @@ export class AuthService {
     return setDoc(userRef, data, { merge: true });
   }
 
+  getUserDisplayName(profile: UserProfile | null): string {
+    if (!profile) return 'Anonyme';
+    return profile.pseudonym || profile.displayName || 'Anonyme';
+  }
+
   private async updateUserData(user: any, displayName?: string) {
     const userRef = doc(this.firestore, `users/${user.uid}`);
     const snap = await getDoc(userRef);

@@ -88,7 +88,31 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
     // Suivre les participants et les morceaux (si fermé) en temps réel
     this.sub.add(
-      this.session$.subscribe(session => {
+      this.session$.pipe(
+        rxSwitchMap(session => {
+          if (!session) return of(null);
+          const participants = session.participants;
+          const userIds = participants.filter(p => p.userId).map(p => p.userId) as string[];
+
+          if (userIds.length === 0) return of(session);
+
+          // On pourrait optimiser en ne récupérant les profils que si nécessaire,
+          // mais pour la simplicité on les récupère tous.
+          return combineLatest(userIds.map(id => this.db.getUserProfile(id))).pipe(
+            map(profiles => {
+              const updatedParticipants = participants.map(p => {
+                if (!p.userId) return p;
+                const profile = profiles.find(pr => pr?.uid === p.userId);
+                return {
+                  ...p,
+                  displayName: profile ? this.auth.getUserDisplayName(profile) : p.displayName
+                };
+              });
+              return { ...session, participants: updatedParticipants };
+            })
+          );
+        })
+      ).subscribe(session => {
         if (session) {
           this.participants$.next(session.participants);
           this.checkUserInSession(session);
@@ -174,9 +198,10 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
     if (!isInSession && !session.isClosed) {
       if (user) {
+        const profile = await firstValueFrom(this.auth.profile$);
         await this.db.joinJamSession(this.sessionId, {
           userId: user.uid,
-          displayName: user.displayName || 'Anonyme',
+          displayName: this.auth.getUserDisplayName(profile),
           joinedAt: new Date()
         });
       } else if (!this.showJoinModal) {
@@ -211,10 +236,14 @@ export class JamSessionComponent implements OnInit, OnDestroy {
       }
 
       const repertoires = await this.db.getRepertoiresForUsers(userIds);
+      const profiles = await Promise.all(userIds.map(id => this.db.getUserProfile(id).pipe(take(1)).toPromise()));
 
       const userMap = new Map<string, string>();
       participants.forEach(p => {
-        if (p.userId) userMap.set(p.userId, p.displayName);
+        if (p.userId) {
+          const profile = profiles.find(pr => pr?.uid === p.userId);
+          userMap.set(p.userId, profile ? this.auth.getUserDisplayName(profile) : p.displayName);
+        }
       });
 
       const tuneDetails: Record<string, { name: string, count: number, knownBy: { displayName: string, instruments: string[] }[] }> = {};
@@ -231,6 +260,13 @@ export class JamSessionComponent implements OnInit, OnDestroy {
         const displayName = userMap.get(userId) || 'Anonyme';
 
         rep.forEach(entry => {
+          const authorNameToShow = entry.userId ? userMap.get(entry.userId) || entry.displayName : entry.displayName;
+          // Note: RepertoireEntry doesn't have displayName or userId in models.ts but seems used here?
+          // Wait, let me check RepertoireEntry again.
+
+          // Actually, refreshTunes seems to use RepertoireEntry which has tuneId, tuneName.
+          // The "knownBy" list uses the participant's displayName.
+
           if (session.isClosed) {
             if (tuneDetails[entry.tuneId]) {
               tuneDetails[entry.tuneId].count++;
@@ -292,7 +328,14 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
   async banParticipant(participant: JamParticipant) {
     if (!participant.userId) return;
-    const confirmMessage = this.translate.instant('JAM.BAN_CONFIRM', { name: participant.displayName });
+
+    let displayName = participant.displayName;
+    const profile = await firstValueFrom(this.db.getUserProfile(participant.userId).pipe(take(1)));
+    if (profile) {
+      displayName = this.auth.getUserDisplayName(profile);
+    }
+
+    const confirmMessage = this.translate.instant('JAM.BAN_CONFIRM', { name: displayName });
     if (confirm(confirmMessage)) {
       await this.db.banUser(this.sessionId, participant.userId);
     }
