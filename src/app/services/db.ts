@@ -456,6 +456,62 @@ export class DbService {
     });
   }
 
+  async addModerator(sessionId: string, userId: string) {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    await updateDoc(jamRef, {
+      moderators: arrayUnion(userId)
+    });
+  }
+
+  async removeModerator(sessionId: string, userId: string) {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const jamSnap = await getDoc(jamRef);
+    if (!jamSnap.exists()) return;
+    const session = jamSnap.data() as JamSession;
+    const updatedModerators = (session.moderators || []).filter(id => id !== userId);
+    await updateDoc(jamRef, {
+      moderators: updatedModerators
+    });
+  }
+
+  async banUser(sessionId: string, userId: string) {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const jamSnap = await getDoc(jamRef);
+    if (!jamSnap.exists()) return;
+    const session = jamSnap.data() as JamSession;
+    const updatedParticipants = session.participants.filter(p => p.userId !== userId);
+    await updateDoc(jamRef, {
+      participants: updatedParticipants,
+      bannedUsers: arrayUnion(userId)
+    });
+  }
+
+  getJamSessionsByUser(userId: string): Observable<JamSession[]> {
+    const jamSessionsRef = collection(this.firestore, 'jamSessions');
+    const now = new Date();
+    // On ne peut pas facilement faire un "array-contains" sur un tableau d'objets avec une propriété spécifique dans Firestore
+    // Sauf si on dénormalise. Mais on peut déjà filtrer par participants si on avait un tableau de IDs.
+    // Ici participants est un tableau de JamParticipant { userId, displayName, joinedAt }.
+    // Comme on n'a pas de champ dénormalisé participantIds, on va devoir filtrer côté client ou changer le modèle.
+    // Vu les contraintes Firestore, on va chercher toutes les sessions non expirées et filtrer.
+    // Ou alors on ajoute participantIds au modèle.
+    // Pour rester simple sans changer trop le modèle, on va tenter une requête large et filtrer.
+    const q = query(
+      jamSessionsRef,
+      where('expiresAt', '>', now),
+      orderBy('expiresAt', 'asc')
+    );
+
+    return (collectionData(q, { idField: 'id' }) as Observable<JamSession[]>).pipe(
+      map(sessions => sessions.filter(s => s.participants.some(p => p.userId === userId) || s.savedByCreator && s.createdBy === userId)),
+      map(sessions => sessions.sort((a, b) => {
+        const dateA = a.createdAt?.seconds ? a.createdAt.seconds : new Date(a.createdAt).getTime() / 1000;
+        const dateB = b.createdAt?.seconds ? b.createdAt.seconds : new Date(b.createdAt).getTime() / 1000;
+        return dateB - dateA;
+      }))
+    );
+  }
+
   async getRepertoiresForUsers(userIds: string[]): Promise<RepertoireEntry[][]> {
     const results: RepertoireEntry[][] = [];
     // Firestore limit for 'in' query is 10, but here we query per user to avoid complex logic if more than 10

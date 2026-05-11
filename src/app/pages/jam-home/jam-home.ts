@@ -18,15 +18,22 @@ import { JamClosedOptionsModalComponent } from '../../components/jam-closed-opti
   templateUrl: './jam-home.html',
 })
 export class JamHomeComponent {
-  private db = inject(DbService);
-  private auth = inject(AuthService);
-  private router = inject(Router);
+  public db = inject(DbService);
+  public auth = inject(AuthService);
+  public router = inject(Router);
 
   sessionName = '';
   joinCode = '';
   isClosed = false;
   isCreating = false;
   showClosedOptionsModal = false;
+
+  activeSessions$: Observable<JamSession[]> = this.auth.user$.pipe(
+    switchMap(user => {
+      if (!user) return of([]);
+      return this.db.getJamSessionsByUser(user.uid);
+    })
+  );
 
   savedSessions$: Observable<JamSession[]> = this.auth.user$.pipe(
     switchMap(user => {

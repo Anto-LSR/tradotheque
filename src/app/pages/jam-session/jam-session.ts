@@ -10,9 +10,11 @@ import { JamParticipantListComponent } from '../../components/jam-participant-li
 import { JamTuneListComponent } from '../../components/jam-tune-list/jam-tune-list';
 import { JamShareModalComponent } from '../../components/jam-share-modal/jam-share-modal';
 import { JoinSessionModalComponent } from '../../components/join-session-modal/join-session-modal';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { Tune } from '../../models/models';
+import { jsPDF } from 'jspdf';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-jam-session',
@@ -30,13 +32,18 @@ import { Tune } from '../../models/models';
   templateUrl: './jam-session.html',
 })
 export class JamSessionComponent implements OnInit, OnDestroy {
-  private route = inject(ActivatedRoute);
-  private db = inject(DbService);
-  private auth = inject(AuthService);
+  public route = inject(ActivatedRoute);
+  public db = inject(DbService);
+  public auth = inject(AuthService);
+  public translate = inject(TranslateService);
+  private datePipe = new DatePipe('fr-FR');
 
   sessionId!: string;
   session$!: Observable<JamSession | undefined>;
   isCreator$!: Observable<boolean>;
+  isModerator$!: Observable<boolean>;
+  canModerate$!: Observable<boolean>;
+  isBanned = false;
 
   participants$ = new BehaviorSubject<JamParticipant[]>([]);
   commonTunes$ = new BehaviorSubject<any[]>([]);
@@ -63,6 +70,20 @@ export class JamSessionComponent implements OnInit, OnDestroy {
       this.auth.user$
     ]).pipe(
       map(([session, user]) => !!session && !!user && session.createdBy === user.uid)
+    );
+
+    this.isModerator$ = combineLatest([
+      this.session$,
+      this.auth.user$
+    ]).pipe(
+      map(([session, user]) => !!session && !!user && (session.moderators || []).includes(user.uid))
+    );
+
+    this.canModerate$ = combineLatest([
+      this.isCreator$,
+      this.isModerator$
+    ]).pipe(
+      map(([isCreator, isModerator]) => isCreator || isModerator)
     );
 
     // Suivre les participants et les morceaux (si fermé) en temps réel
@@ -140,6 +161,12 @@ export class JamSessionComponent implements OnInit, OnDestroy {
   async checkUserInSession(session: JamSession) {
     const user = await firstValueFrom(this.auth.user$);
     const storedGuestName = localStorage.getItem(`jam_guest_${this.sessionId}`);
+
+    // Vérifier si l'utilisateur est banni
+    if (user && (session.bannedUsers || []).includes(user.uid)) {
+      this.isBanned = true;
+      return;
+    }
 
     const isInSession = session.participants.some(p =>
       (user && p.userId === user.uid) || (storedGuestName && p.displayName === storedGuestName && p.userId === null)
@@ -252,6 +279,25 @@ export class JamSessionComponent implements OnInit, OnDestroy {
     }
   }
 
+  async toggleModeration(userId: string) {
+    const session = await firstValueFrom(this.session$);
+    if (!session) return;
+    const isMod = (session.moderators || []).includes(userId);
+    if (isMod) {
+      await this.db.removeModerator(this.sessionId, userId);
+    } else {
+      await this.db.addModerator(this.sessionId, userId);
+    }
+  }
+
+  async banParticipant(participant: JamParticipant) {
+    if (!participant.userId) return;
+    const confirmMessage = this.translate.instant('JAM.BAN_CONFIRM', { name: participant.displayName });
+    if (confirm(confirmMessage)) {
+      await this.db.banUser(this.sessionId, participant.userId);
+    }
+  }
+
   async toggleSaveSession(currentSavedState: boolean) {
     try {
       await this.db.toggleSaveJamSession(this.sessionId, !currentSavedState);
@@ -259,5 +305,53 @@ export class JamSessionComponent implements OnInit, OnDestroy {
       console.error(e);
       alert("Erreur lors de la sauvegarde de la session.");
     }
+  }
+
+  exportSetlist(sessionName: string | undefined) {
+    const tunes = this.commonTunes$.value;
+    if (!tunes || tunes.length === 0) return;
+
+    const doc = new jsPDF();
+    const title = sessionName || this.translate.instant('JAM.SETLIST_TITLE');
+    const dateStr = this.datePipe.transform(new Date(), 'dd/MM/yyyy HH:mm') || '';
+    const generatedStr = this.translate.instant('JAM.SETLIST_GENERATED');
+
+    // Titre
+    doc.setFontSize(22);
+    doc.setFont('helvetica', 'bold');
+    doc.text(title, 20, 20);
+
+    // Date
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(100);
+    doc.text(dateStr, 20, 30);
+
+    // Liste des morceaux
+    doc.setFontSize(14);
+    doc.setTextColor(0);
+    let y = 45;
+    tunes.forEach((tune, index) => {
+      if (y > 270) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(`${index + 1}. ${tune.name}`, 20, y);
+      y += 10;
+    });
+
+    // Pied de page
+    const pageCount = (doc as any).internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(10);
+      doc.setTextColor(150);
+      doc.text(generatedStr, 20, 285);
+      doc.text(`${i} / ${pageCount}`, 190, 285, { align: 'right' });
+    }
+
+    const fileNameDate = this.datePipe.transform(new Date(), 'yyyy-MM-dd') || '';
+    const safeSessionName = (sessionName || 'setlist').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+    doc.save(`setlist-${safeSessionName}-${fileNameDate}.pdf`);
   }
 }

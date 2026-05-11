@@ -1,5 +1,6 @@
 <div class="max-w-7xl mx-auto px-4 py-6 md:py-10">
-  <ng-container *ngIf="session$ | async as session; else loadingOrNotFound">
+  <ng-container *ngIf="!isBanned; else bannedState">
+    <ng-container *ngIf="session$ | async as session; else loadingOrNotFound">
     <!-- Header Session -->
     <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
       <div>
@@ -38,6 +39,18 @@
         </button>
 
         <button
+          (click)="exportSetlist(session.sessionName)"
+          [disabled]="!(commonTunes$ | async)?.length"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-gray-700 font-bold rounded-2xl border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.98] shadow-sm"
+          [title]="'JAM.EXPORT_SETLIST' | translate"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span class="hidden md:inline">{{ 'JAM.EXPORT_SETLIST' | translate }}</span>
+        </button>
+
+        <button
           (click)="showShareModal = true"
           class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-900 text-white font-black rounded-2xl hover:bg-black transition-all active:scale-[0.98] shadow-lg shadow-gray-200"
         >
@@ -52,8 +65,8 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Liste des morceaux (Vue principale) -->
       <div class="lg:col-span-2">
-        <!-- Recherche de morceaux (seulement pour le créateur en session fermée) -->
-        <div *ngIf="session.isClosed && (isCreator$ | async)" class="mb-8 p-6 bg-amber-50 rounded-3xl border border-amber-100 shadow-sm">
+        <!-- Recherche de morceaux (seulement pour le créateur ou modérateurs en session fermée) -->
+        <div *ngIf="session.isClosed && (canModerate$ | async)" class="mb-8 p-6 bg-amber-50 rounded-3xl border border-amber-100 shadow-sm">
            <h3 class="text-sm font-bold text-amber-900 mb-4 uppercase tracking-wider flex items-center gap-2">
              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -95,7 +108,7 @@
           [lastRefreshDate]="lastRefreshDate"
           [totalParticipants]="(participants$ | async)?.length || 0"
           [isClosed]="session.isClosed"
-          [isCreator]="(isCreator$ | async) || false"
+          [isCreator]="(canModerate$ | async) || false"
           (refresh)="refreshTunes()"
           (removeTune)="removeTune($event)"
         ></app-jam-tune-list>
@@ -103,7 +116,16 @@
 
       <!-- Liste des participants (Sidebar) -->
       <div class="lg:col-span-1">
-        <app-jam-participant-list [participants]="(participants$ | async) || []"></app-jam-participant-list>
+        <app-jam-participant-list
+          [participants]="(participants$ | async) || []"
+          [moderators]="session.moderators || []"
+          [createdBy]="session.createdBy"
+          [currentUserId]="(auth.user$ | async)?.uid || null"
+          [isCreator]="(isCreator$ | async) || false"
+          [canModerate]="(canModerate$ | async) || false"
+          (toggleModeration)="toggleModeration($event)"
+          (banParticipant)="banParticipant($event)"
+        ></app-jam-participant-list>
       </div>
     </div>
 
@@ -120,6 +142,22 @@
     ></app-jam-share-modal>
 
   </ng-container>
+  </ng-container>
+
+  <ng-template #bannedState>
+    <div class="flex flex-col items-center justify-center py-20 text-center">
+      <div class="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-6">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h2 class="text-2xl font-black text-gray-900 mb-2">{{ 'JAM.BANNED_TITLE' | translate }}</h2>
+      <p class="text-gray-600 mb-8 max-w-md">{{ 'JAM.BANNED_MESSAGE' | translate }}</p>
+      <a routerLink="/jam" class="bg-gray-900 text-white px-8 py-3 rounded-2xl font-black hover:bg-black transition-all">
+        {{ 'JAM.TITLE' | translate }}
+      </a>
+    </div>
+  </ng-template>
 
   <ng-template #loadingOrNotFound>
     <div *ngIf="(session$ | async) === undefined" class="flex flex-col items-center justify-center py-20 text-center">

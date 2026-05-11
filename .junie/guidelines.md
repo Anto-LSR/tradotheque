@@ -186,6 +186,8 @@ jamSessions/{sessionId}
         name: string
       }
     ]
+  - moderators: string[]          // tableau de userId
+  - bannedUsers: string[]         // tableau de userId (connectés uniquement)
 ```
 
 ---
@@ -405,7 +407,13 @@ service cloud.firestore {
     match /jamSessions/{sessionId} {
       allow read: if true;
       allow create: if isSignedIn();
-      allow update: if true;          // invités sans compte peuvent s'ajouter
+      allow update: if (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants']) ||
+        (isSignedIn() && (
+          resource.data.createdBy == request.auth.uid || 
+          (resource.data.moderators != null && request.auth.uid in resource.data.moderators)
+        ))
+      );
       allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
   }
@@ -468,4 +476,5 @@ service cloud.firestore {
 
 - **Vérification systématique** : après chaque modification de code, il est impératif de vérifier les erreurs de build (ex: `npx tsc --noEmit` pour Angular/TypeScript) afin de garantir la stabilité du projet.
 - **Internationalisation** : toujours vérifier la cohérence anglais/français lors de la création ou de la modification de composants, de textes ou de fonctionnalités.
+- **Export PDF** : l'export des listes (ex: setlist de jam) doit être réalisé côté client via la bibliothèque `jspdf`.
 - **Mise à jour des Guidelines** : il est **obligatoire** de maintenir ce fichier de guidelines à jour après chaque modification importante (nouveaux modèles, nouvelles routes, nouvelles règles de sécurité).

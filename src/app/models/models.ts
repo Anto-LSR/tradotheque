@@ -96,6 +96,8 @@ export interface JamSession {
   participants: JamParticipant[];
   isClosed: boolean;
   fixedTunes?: { id: string, name: string }[];
+  moderators?: string[];
+  bannedUsers?: string[];
 }
 
 export enum Instrument {
