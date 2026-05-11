@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
+import { SeoService } from '../../services/seo';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { firstValueFrom, Observable, of } from 'rxjs';
@@ -17,10 +18,11 @@ import { JamClosedOptionsModalComponent } from '../../components/jam-closed-opti
   imports: [CommonModule, FormsModule, TranslateModule, RouterLink, JamClosedOptionsModalComponent],
   templateUrl: './jam-home.html',
 })
-export class JamHomeComponent {
+export class JamHomeComponent implements OnInit {
   public db = inject(DbService);
   public auth = inject(AuthService);
   public router = inject(Router);
+  private seo = inject(SeoService);
 
   sessionName = '';
   joinCode = '';
@@ -41,6 +43,14 @@ export class JamHomeComponent {
       return this.db.getSavedJamSessions(user.uid);
     })
   );
+
+  ngOnInit() {
+    this.seo.updateTags({
+      title: 'Jam Collaborative',
+      description: 'Créez ou rejoignez une session de jam collaborative pour découvrir les morceaux communs entre musiciens sur Sally\'s Garden.',
+      url: '/jam'
+    });
+  }
 
   async createSession() {
     const user = await firstValueFrom(this.auth.user$);

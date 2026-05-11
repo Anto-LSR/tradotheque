@@ -3,8 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
+import { SeoService } from '../../services/seo';
 import { UserProfile, Version } from '../../models/models';
-import { Observable, switchMap, map, of, combineLatest } from 'rxjs';
+import { Observable, switchMap, map, of, combineLatest, tap } from 'rxjs';
 import { VersionCard } from '../../components/version-card/version-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 import { RepertoireListComponent } from '../../components/repertoire-list/repertoire-list';
@@ -22,6 +23,7 @@ import { TranslateModule } from '@ngx-translate/core';
 export class ProfileComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private db = inject(DbService);
+  private seo = inject(SeoService);
   auth = inject(AuthService);
 
   profile$!: Observable<UserProfile | undefined>;
@@ -35,7 +37,17 @@ export class ProfileComponent implements OnInit {
     );
 
     this.profile$ = userId$.pipe(
-      switchMap(id => id ? this.db.getUserProfile(id) : of(undefined))
+      switchMap(id => id ? this.db.getUserProfile(id) : of(undefined)),
+      tap(profile => {
+        if (profile) {
+          this.seo.updateTags({
+            title: `Profil de ${profile.displayName}`,
+            description: `Découvrez les contributions musicales de ${profile.displayName} sur Sally's Garden.`,
+            url: `/profile/${profile.uid}`,
+            image: profile.photoURL
+          });
+        }
+      })
     );
 
     this.versions$ = userId$.pipe(

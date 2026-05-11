@@ -1,9 +1,10 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
+import { SeoService } from '../../services/seo';
 import { Tune, Version, Instrument, TUNINGS } from '../../models/models';
-import { Observable, switchMap, map, of, combineLatest, BehaviorSubject } from 'rxjs';
+import { Observable, switchMap, map, of, combineLatest, BehaviorSubject, tap } from 'rxjs';
 import { VersionCard } from '../../components/version-card/version-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 import { KnowTuneButtonComponent } from '../../components/know-tune-button/know-tune-button';
@@ -22,9 +23,10 @@ export interface FilterOption {
   templateUrl: './tune-detail.html',
   styleUrl: './tune-detail.css',
 })
-export class TuneDetailComponent implements OnInit {
+export class TuneDetailComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private db = inject(DbService);
+  private seo = inject(SeoService);
 
   tune$!: Observable<Tune | undefined>;
   versions$!: Observable<Version[]>;
@@ -41,6 +43,24 @@ export class TuneDetailComponent implements OnInit {
       switchMap(params => {
         const id = params.get('id');
         return id ? this.db.getTuneById(id) : of(undefined);
+      }),
+      tap(tune => {
+        if (tune) {
+          const url = `/tune/${tune.id}`;
+          this.seo.updateTags({
+            title: tune.name,
+            description: `Découvrez les versions de ${tune.name} (${tune.aliases?.join(', ') || ''}) sur Sally's Garden.`,
+            url: url
+          });
+
+          this.seo.setJsonLd({
+            "@context": "https://schema.org",
+            "@type": "MusicComposition",
+            "name": tune.name,
+            "alternateName": tune.aliases || [],
+            "url": `https://sallysgarden.net${url}`
+          });
+        }
       })
     );
 
@@ -116,5 +136,9 @@ export class TuneDetailComponent implements OnInit {
 
   trackByVersionId(index: number, version: Version): string {
     return version.id;
+  }
+
+  ngOnDestroy() {
+    this.seo.removeJsonLd();
   }
 }

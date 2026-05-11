@@ -2,6 +2,7 @@ import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angula
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DbService } from '../../services/db';
+import { SeoService } from '../../services/seo';
 import { Tune, Instrument, TUNINGS } from '../../models/models';
 import { SearchBar } from '../../components/search-bar/search-bar';
 import { TuneCard } from '../../components/tune-card/tune-card';
@@ -22,6 +23,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dbService = inject(DbService);
+  private seo = inject(SeoService);
   private cdr = inject(ChangeDetectorRef);
 
   searchTerm = '';
@@ -38,6 +40,11 @@ export class SearchComponent implements OnInit, OnDestroy {
   private sub = new Subscription();
 
   ngOnInit() {
+    this.seo.updateTags({
+      title: 'Recherche de morceaux',
+      description: 'Recherchez vos fiddle tunes préférés par nom, instrument ou accordage sur Sally\'s Garden.',
+      url: '/search'
+    });
     this.sub.add(
       this.route.queryParams.pipe(
         tap((params: any) => {
