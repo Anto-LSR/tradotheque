@@ -260,13 +260,6 @@ export class JamSessionComponent implements OnInit, OnDestroy {
         const displayName = userMap.get(userId) || 'Anonyme';
 
         rep.forEach(entry => {
-          const authorNameToShow = entry.userId ? userMap.get(entry.userId) || entry.displayName : entry.displayName;
-          // Note: RepertoireEntry doesn't have displayName or userId in models.ts but seems used here?
-          // Wait, let me check RepertoireEntry again.
-
-          // Actually, refreshTunes seems to use RepertoireEntry which has tuneId, tuneName.
-          // The "knownBy" list uses the participant's displayName.
-
           if (session.isClosed) {
             if (tuneDetails[entry.tuneId]) {
               tuneDetails[entry.tuneId].count++;
