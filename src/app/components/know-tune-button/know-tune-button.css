@@ -1,0 +1,15 @@
+.know-tune-btn {
+  @apply flex items-center gap-1 px-3 py-1 rounded-full transition-all duration-200 text-sm font-medium border;
+}
+
+.know-tune-btn:not(.active) {
+  @apply bg-white border-gray-300 text-gray-600 hover:border-primary-600 hover:text-primary-600 hover:bg-primary-600/5;
+}
+
+.know-tune-btn.active {
+  @apply bg-primary-600 border-primary-600 text-white shadow-sm;
+}
+
+.know-tune-btn i {
+  @apply text-base;
+}

@@ -21,7 +21,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable, firstValueFrom, of } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { Tune, Version, Like, Report, UserProfile, Comment } from '../models/models';
+import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -345,6 +345,124 @@ export class DbService {
       limit(maxResults)
     );
     return collectionData(q, { idField: 'id' }) as Observable<Tune[]>;
+  }
+
+  // Repertoire
+  async toggleRepertoire(userId: string, tuneId: string, tuneName: string, currentState: boolean) {
+    const entryId = `${userId}_${tuneId}`;
+    const entryRef = doc(this.firestore, `repertoire/${entryId}`);
+    if (currentState) {
+      await deleteDoc(entryRef);
+    } else {
+      await setDoc(entryRef, {
+        userId,
+        tuneId,
+        tuneName,
+        addedAt: new Date()
+      });
+    }
+  }
+
+  isInRepertoire(userId: string, tuneId: string): Observable<boolean> {
+    const entryId = `${userId}_${tuneId}`;
+    const entryRef = doc(this.firestore, `repertoire/${entryId}`);
+    return docData(entryRef).pipe(map(data => !!data));
+  }
+
+  getRepertoire(userId: string): Observable<RepertoireEntry[]> {
+    const repertoireRef = collection(this.firestore, 'repertoire');
+    const q = query(repertoireRef, where('userId', '==', userId), orderBy('addedAt', 'desc'));
+    return collectionData(q, { idField: 'id' }) as Observable<RepertoireEntry[]>;
+  }
+
+  // Jam Sessions
+  async createJamSession(userId: string, sessionName?: string, isClosed = false, initialTunes: { id: string, name: string }[] = []): Promise<string> {
+    const jamSessionsRef = collection(this.firestore, 'jamSessions');
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
+    const userSnap = await getDoc(doc(this.firestore, `users/${userId}`));
+    const userData = userSnap.data() as UserProfile;
+
+    const docRef = await addDoc(jamSessionsRef, {
+      createdBy: userId,
+      createdAt: now,
+      expiresAt,
+      savedByCreator: false,
+      isClosed,
+      sessionName: sessionName || '',
+      participants: [{
+        userId,
+        displayName: userData?.displayName || 'Anonyme',
+        joinedAt: now
+      }],
+      fixedTunes: initialTunes
+    });
+    return docRef.id;
+  }
+
+  getJamSession(sessionId: string): Observable<JamSession | undefined> {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    return docData(jamRef, { idField: 'id' }) as Observable<JamSession | undefined>;
+  }
+
+  async joinJamSession(sessionId: string, participant: JamParticipant) {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    await updateDoc(jamRef, {
+      participants: arrayUnion(participant)
+    });
+  }
+
+  async toggleSaveJamSession(sessionId: string, saved: boolean) {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    await updateDoc(jamRef, {
+      savedByCreator: saved
+    });
+  }
+
+  getSavedJamSessions(userId: string): Observable<JamSession[]> {
+    const jamSessionsRef = collection(this.firestore, 'jamSessions');
+    const q = query(
+      jamSessionsRef,
+      where('createdBy', '==', userId),
+      where('savedByCreator', '==', true),
+      orderBy('createdAt', 'desc')
+    );
+    return collectionData(q, { idField: 'id' }) as Observable<JamSession[]>;
+  }
+
+  async addTuneToJamSession(sessionId: string, tune: { id: string, name: string }) {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    await updateDoc(jamRef, {
+      fixedTunes: arrayUnion(tune)
+    });
+  }
+
+  async removeTuneFromJamSession(sessionId: string, tuneId: string) {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const jamSnap = await getDoc(jamRef);
+    if (!jamSnap.exists()) return;
+
+    const session = jamSnap.data() as JamSession;
+    const updatedTunes = (session.fixedTunes || []).filter(t => t.id !== tuneId);
+
+    await updateDoc(jamRef, {
+      fixedTunes: updatedTunes
+    });
+  }
+
+  async getRepertoiresForUsers(userIds: string[]): Promise<RepertoireEntry[][]> {
+    const results: RepertoireEntry[][] = [];
+    // Firestore limit for 'in' query is 10, but here we query per user to avoid complex logic if more than 10
+    // and because we want the full repertoire of each.
+    for (const userId of userIds) {
+      if (!userId) continue;
+      const repertoireRef = collection(this.firestore, 'repertoire');
+      const q = query(repertoireRef, where('userId', '==', userId));
+      const snap = await getDocs(q);
+      results.push(snap.docs.map(d => d.data() as RepertoireEntry));
+    }
+    return results;
   }
 }
 

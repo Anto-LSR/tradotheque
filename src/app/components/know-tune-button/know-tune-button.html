@@ -1,0 +1,9 @@
+<button
+  (click)="toggle($event)"
+  class="know-tune-btn"
+  [ngClass]="{'active': (isInRepertoire$ | async)}"
+  [title]="(isInRepertoire$ | async) ? 'Je connais ce morceau' : 'Ajouter à mon répertoire'"
+>
+  <i class="fas" [ngClass]="(isInRepertoire$ | async) ? 'fa-check-circle' : 'fa-circle-plus'"></i>
+  <span>{{ (isInRepertoire$ | async) ? 'Appris' : 'À apprendre' }}</span>
+</button>

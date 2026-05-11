@@ -71,6 +71,32 @@ export interface Comment {
   isDeleted?: boolean;
 }
 
+export interface RepertoireEntry {
+  id: string; // userId_tuneId
+  userId: string;
+  tuneId: string;
+  tuneName: string;
+  addedAt: any;
+}
+
+export interface JamParticipant {
+  userId: string | null;
+  displayName: string;
+  joinedAt: any;
+}
+
+export interface JamSession {
+  id?: string;
+  createdBy: string;
+  createdAt: any;
+  expiresAt: any;
+  savedByCreator: boolean;
+  sessionName?: string;
+  participants: JamParticipant[];
+  isClosed: boolean;
+  fixedTunes?: { id: string, name: string }[];
+}
+
 export enum Instrument {
   Fiddle = 'Fiddle',
   Banjo = 'Banjo',

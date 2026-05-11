@@ -50,6 +50,12 @@
       </div>
     </div>
 
+    <!-- Common Tunes (if not own profile) -->
+    <app-common-tunes *ngIf="!(isOwnProfile$ | async)" [userId]="profile.uid"></app-common-tunes>
+
+    <!-- Repertoire -->
+    <app-repertoire-list [userId]="profile.uid"></app-repertoire-list>
+
     <!-- User Contributions -->
     <div>
       <h2 class="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">

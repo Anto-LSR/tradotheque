@@ -7,13 +7,15 @@ import { UserProfile, Version } from '../../models/models';
 import { Observable, switchMap, map, of, combineLatest } from 'rxjs';
 import { VersionCard } from '../../components/version-card/version-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
+import { RepertoireListComponent } from '../../components/repertoire-list/repertoire-list';
+import { CommonTunesComponent } from '../../components/common-tunes/common-tunes';
 
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule],
+  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, RepertoireListComponent, CommonTunesComponent],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

@@ -1,0 +1,23 @@
+import { Component, Input, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { DbService } from '../../services/db';
+import { RepertoireEntry } from '../../models/models';
+import { Observable } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
+
+@Component({
+  selector: 'app-repertoire-list',
+  standalone: true,
+  imports: [CommonModule, RouterLink, TranslateModule],
+  templateUrl: './repertoire-list.html',
+})
+export class RepertoireListComponent implements OnInit {
+  @Input({ required: true }) userId!: string;
+  repertoire$!: Observable<RepertoireEntry[]>;
+  private db = inject(DbService);
+
+  ngOnInit() {
+    this.repertoire$ = this.db.getRepertoire(this.userId);
+  }
+}

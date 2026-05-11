@@ -1,0 +1,132 @@
+<div class="max-w-7xl mx-auto px-4 py-6 md:py-10">
+  <ng-container *ngIf="session$ | async as session; else loadingOrNotFound">
+    <!-- Header Session -->
+    <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <div class="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+          <a routerLink="/jam" class="hover:text-primary-600 transition-colors">{{ 'JAM.TITLE' | translate }}</a>
+          <span>/</span>
+          <span class="font-medium text-gray-900">{{ sessionId }}</span>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-black text-gray-900">
+          {{ session.sessionName || ('JAM.TITLE' | translate) }}
+        </h1>
+        <div *ngIf="session.isClosed" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold uppercase tracking-wider border border-gray-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          {{ 'JAM.CLOSED_SESSION' | translate }}
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          *ngIf="isCreator$ | async"
+          (click)="toggleSaveSession(session.savedByCreator)"
+          [class.bg-amber-100]="session.savedByCreator"
+          [class.text-amber-700]="session.savedByCreator"
+          [class.border-amber-200]="session.savedByCreator"
+          [class.bg-white]="!session.savedByCreator"
+          [class.text-gray-700]="!session.savedByCreator"
+          [class.border-gray-200]="!session.savedByCreator"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 font-bold rounded-2xl border transition-all active:scale-[0.98] shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" [attr.fill]="session.savedByCreator ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          {{ (session.savedByCreator ? 'JAM.SESSION_SAVED' : 'JAM.SAVE_SESSION') | translate }}
+        </button>
+
+        <button
+          (click)="showShareModal = true"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-900 text-white font-black rounded-2xl hover:bg-black transition-all active:scale-[0.98] shadow-lg shadow-gray-200"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          {{ 'JAM.SHARE' | translate }}
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Liste des morceaux (Vue principale) -->
+      <div class="lg:col-span-2">
+        <!-- Recherche de morceaux (seulement pour le créateur en session fermée) -->
+        <div *ngIf="session.isClosed && (isCreator$ | async)" class="mb-8 p-6 bg-amber-50 rounded-3xl border border-amber-100 shadow-sm">
+           <h3 class="text-sm font-bold text-amber-900 mb-4 uppercase tracking-wider flex items-center gap-2">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+             </svg>
+             {{ 'JAM.ADD_TUNE_TITLE' | translate }}
+           </h3>
+           <div class="relative">
+             <input
+               type="text"
+               [(ngModel)]="searchTerm"
+               (ngModelChange)="onSearch($event)"
+               [placeholder]="'JAM.SEARCH_TUNE_PLACEHOLDER' | translate"
+               class="w-full px-5 py-3 rounded-2xl border border-amber-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-100 outline-none transition-all"
+             >
+
+             <!-- Résultats de recherche -->
+             <div *ngIf="(searchResults$ | async) as results" class="absolute z-20 w-full mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+                <div *ngFor="let tune of results"
+                     (click)="addTune(tune)"
+                     class="px-5 py-3 hover:bg-amber-50 cursor-pointer flex justify-between items-center group transition-colors border-b border-gray-50 last:border-0">
+                  <div>
+                    <div class="font-bold text-gray-900 group-hover:text-amber-700">{{ tune.name }}</div>
+                    <div *ngIf="tune.aliases.length" class="text-xs text-gray-500 italic">{{ tune.aliases.join(', ') }}</div>
+                  </div>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500 opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+                <div *ngIf="searchTerm.length >= 2 && results.length === 0" class="px-5 py-4 text-sm text-gray-500 text-center">
+                  {{ 'COMMON.NO_RESULTS' | translate }}
+                </div>
+             </div>
+           </div>
+        </div>
+
+        <app-jam-tune-list
+          [tunes]="(commonTunes$ | async) || []"
+          [isRefreshing]="isRefreshing"
+          [lastRefreshDate]="lastRefreshDate"
+          [totalParticipants]="(participants$ | async)?.length || 0"
+          [isClosed]="session.isClosed"
+          [isCreator]="(isCreator$ | async) || false"
+          (refresh)="refreshTunes()"
+          (removeTune)="removeTune($event)"
+        ></app-jam-tune-list>
+      </div>
+
+      <!-- Liste des participants (Sidebar) -->
+      <div class="lg:col-span-1">
+        <app-jam-participant-list [participants]="(participants$ | async) || []"></app-jam-participant-list>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <app-join-session-modal
+      *ngIf="showJoinModal"
+      (join)="onGuestJoin($event)"
+    ></app-join-session-modal>
+
+    <app-jam-share-modal
+      *ngIf="showShareModal"
+      [sessionId]="sessionId"
+      (close)="showShareModal = false"
+    ></app-jam-share-modal>
+
+  </ng-container>
+
+  <ng-template #loadingOrNotFound>
+    <div *ngIf="(session$ | async) === undefined" class="flex flex-col items-center justify-center py-20 text-center">
+      <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600 mb-6"></div>
+      <p class="text-xl font-bold text-gray-900">{{ 'JAM.LOADING' | translate }}</p>
+    </div>
+
+    <!-- On pourrait ajouter un état Not Found ici -->
+  </ng-template>
+</div>

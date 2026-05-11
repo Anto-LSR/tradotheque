@@ -1,0 +1,121 @@
+<div class="max-w-4xl mx-auto px-4 py-8 md:py-16">
+  <div class="text-center mb-12">
+    <div class="inline-flex items-center justify-center w-20 h-20 bg-primary-100 text-primary-600 rounded-3xl mb-6">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+    </div>
+    <h1 class="text-4xl md:text-5xl font-black text-gray-900 mb-4">{{ 'JAM.TITLE' | translate }}</h1>
+    <p class="text-xl text-gray-600 max-w-2xl mx-auto">{{ 'JAM.SUBTITLE' | translate }}</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Créer une session -->
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col h-full">
+      <h2 class="text-2xl font-black text-gray-900 mb-6">{{ 'JAM.CREATE_TITLE' | translate }}</h2>
+
+      <div class="flex-grow space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2">{{ 'JAM.SESSION_NAME_LABEL' | translate }}</label>
+          <input
+            type="text"
+            [(ngModel)]="sessionName"
+            [placeholder]="'JAM.SESSION_NAME_PLACEHOLDER' | translate"
+            class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 outline-none transition-all"
+          >
+        </div>
+
+        <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" [(ngModel)]="isClosed" class="sr-only peer">
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-100 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+          </label>
+          <div>
+            <span class="block text-sm font-bold text-gray-900">{{ 'JAM.IS_CLOSED_LABEL' | translate }}</span>
+            <span class="block text-xs text-gray-500">{{ 'JAM.IS_CLOSED_HELP' | translate }}</span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        (click)="createSession()"
+        [disabled]="isCreating"
+        class="mt-8 w-full py-4 bg-primary-600 hover:bg-primary-700 disabled:bg-gray-300 text-white font-black rounded-2xl shadow-lg shadow-primary-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+      >
+        <span *ngIf="!isCreating">{{ 'JAM.CREATE_BUTTON' | translate }}</span>
+        <div *ngIf="isCreating" class="w-6 h-6 border-2 border-white border-b-transparent rounded-full animate-spin"></div>
+        <svg *ngIf="!isCreating" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Rejoindre une session -->
+    <div class="bg-gray-50 rounded-3xl border border-gray-200 p-8 flex flex-col h-full">
+      <h2 class="text-2xl font-black text-gray-900 mb-6">{{ 'JAM.JOIN_TITLE' | translate }}</h2>
+
+      <div class="flex-grow space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2">{{ 'JAM.JOIN_CODE_LABEL' | translate }}</label>
+          <input
+            type="text"
+            [(ngModel)]="joinCode"
+            [placeholder]="'JAM.JOIN_CODE_PLACEHOLDER' | translate"
+            class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 outline-none transition-all uppercase"
+          >
+        </div>
+      </div>
+
+      <button
+        (click)="joinSession()"
+        [disabled]="!joinCode.trim()"
+        class="mt-8 w-full py-4 bg-gray-900 hover:bg-black disabled:bg-gray-300 text-white font-black rounded-2xl transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+      >
+        <span>{{ 'JAM.JOIN_BUTTON' | translate }}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm7.707 3.293a1 1 0 010 1.414L9.414 9H17a1 1 0 110 2H9.414l1.293 1.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sessions sauvegardées -->
+  <div *ngIf="(savedSessions$ | async) as savedSessions" class="mt-12">
+    <div *ngIf="savedSessions.length > 0">
+      <h2 class="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-500" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+        {{ 'JAM.SAVED_SESSIONS' | translate }}
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <a
+          *ngFor="let session of savedSessions"
+          [routerLink]="['/jam', session.id]"
+          class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-amber-200 transition-all group"
+        >
+          <div class="flex justify-between items-start mb-2">
+            <h3 class="font-bold text-gray-900 group-hover:text-amber-700 transition-colors">
+              {{ session.sessionName || ('JAM.TITLE' | translate) }}
+            </h3>
+            <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">
+              {{ session.id }}
+            </span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-gray-500">
+            <span>{{ session.participants.length }} {{ (session.participants.length > 1 ? 'JAM.PARTICIPANTS' : 'JAM.PARTICIPANT') | translate }}</span>
+            <span>{{ session.createdAt.toDate() | date:'shortDate' }}</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <app-jam-closed-options-modal
+    *ngIf="showClosedOptionsModal"
+    (select)="onClosedOptionsSelected($event)"
+    (cancel)="showClosedOptionsModal = false"
+  ></app-jam-closed-options-modal>
+</div>

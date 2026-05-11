@@ -155,6 +155,39 @@ users/{userId}
   - createdAt: timestamp
 ```
 
+### Collection `repertoire`
+```
+repertoire/{userId}_{tuneId}
+  - userId: string
+  - tuneId: string
+  - tuneName: string              // dénormalisé
+  - addedAt: timestamp
+```
+
+### Collection `jamSessions`
+```
+jamSessions/{sessionId}
+  - createdBy: userId
+  - createdAt: timestamp
+  - expiresAt: timestamp          // createdAt + 24h par défaut
+  - savedByCreator: boolean
+  - isClosed: boolean             // session fermée (liste fixe)
+  - sessionName: string           // optionnel
+  - participants: [
+      {
+        userId: string | null,    // null si invité sans compte
+        displayName: string,
+        joinedAt: timestamp
+      }
+    ]
+  - fixedTunes: [                 // pour les sessions fermées
+      {
+        id: string,
+        name: string
+      }
+    ]
+```
+
 ---
 
 ## 5. Instruments & accordages
@@ -183,6 +216,8 @@ Liste des instruments disponibles (enum fixe dans le code) :
 | `/profile/:userId` | `ProfileComponent` | Profil public d'un utilisateur |
 | `/settings` | `SettingsComponent` | Paramètres du compte (auth requis) |
 | `/auth` | `AuthComponent` | Connexion / inscription |
+| `/jam` | `JamHomeComponent` | Créer une session ou rejoindre via code (auth requis pour création) |
+| `/jam/:sessionId` | `JamSessionComponent` | Vue d'une session en cours |
 
 ---
 
@@ -259,6 +294,18 @@ Liste des instruments disponibles (enum fixe dans le code) :
 - Possibilité de répondre à un commentaire existant
 - Les commentaires sont triés par date (du plus ancien au plus récent pour la lecture chronologique)
 - Un utilisateur peut supprimer son propre commentaire
+
+### 7.10 Répertoire
+- Un utilisateur connecté peut ajouter un morceau à son répertoire via le bouton "Je connais ce morceau"
+- Affichage du répertoire sur le profil utilisateur
+- Comparaison automatique des répertoires lors de la visite du profil d'un autre musicien ("Morceaux en commun")
+
+### 7.11 Jam Collaborative
+- Création d'une session de jam éphémère (24h)
+- Partage via lien direct ou QR code
+- Calcul en temps réel des morceaux connus par le plus grand nombre de participants
+- Support des invités sans compte (peuvent rejoindre et voir la liste, mais ne contribuent pas au calcul car pas de répertoire)
+- Actualisation manuelle de la liste des morceaux pour optimiser les performances
 
 ---
 
@@ -342,6 +389,24 @@ service cloud.firestore {
       allow create: if isSignedIn();
       allow read, update, delete: if false;
     }
+
+    // --- Collection REPERTOIRE ---
+    match /repertoire/{entryId} {
+      allow read: if true;
+      allow create: if isSignedIn() && 
+                   request.resource.data.userId == request.auth.uid &&
+                   entryId == request.auth.uid + "_" + request.resource.data.tuneId;
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // --- Collection JAM SESSIONS ---
+    match /jamSessions/{sessionId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update: if true;          // invités sans compte peuvent s'ajouter
+      allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+    }
   }
 }
 ```
@@ -374,6 +439,15 @@ service cloud.firestore {
 | `CommentListComponent` | Liste des commentaires d'une version |
 | `CommentItemComponent` | Un commentaire individuel avec ses actions |
 | `CommentFormComponent` | Formulaire pour ajouter ou répondre à un commentaire |
+| `KnowTuneButtonComponent` | Bouton toggle "Je connais ce morceau" |
+| `RepertoireListComponent` | Liste du répertoire sur un profil |
+| `CommonTunesComponent` | Morceaux en commun entre deux utilisateurs |
+| `JamHomeComponent` | Créer une session / rejoindre via code |
+| `JamSessionComponent` | Vue principale de la session de jam |
+| `JamParticipantListComponent` | Liste des participants à une jam |
+| `JamTuneListComponent` | Liste des morceaux avec indicateur de % de connaissance |
+| `JamShareModalComponent` | Partage de session (QR Code + Lien) |
+| `JoinSessionModalComponent` | Formulaire pour rejoindre en tant qu'invité |
 
 ---
 
