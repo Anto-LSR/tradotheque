@@ -133,5 +133,12 @@
   @if (showWelcomeModal) {
     <app-welcome-modal (close)="closeWelcomeModal()" />
   }
+
+  <app-instrument-select-modal
+    *ngIf="repertoireModalData"
+    [initialInstruments]="repertoireModalData.initialInstruments"
+    (validate)="handleRepertoireModalValidate($event)"
+    (cancel)="handleRepertoireModalCancel()"
+  ></app-instrument-select-modal>
 </div>
 

@@ -5,13 +5,13 @@ import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
 import { Observable, of, Subscription } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { InstrumentSelectModalComponent } from '../instrument-select-modal/instrument-select-modal';
 import { RepertoireEntry } from '../../models/models';
+import { RepertoireModalService } from '../../services/repertoire-modal.service';
 
 @Component({
   selector: 'app-know-tune-button',
   standalone: true,
-  imports: [CommonModule, InstrumentSelectModalComponent, TranslateModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './know-tune-button.html',
   styleUrl: './know-tune-button.css'
 })
@@ -22,17 +22,15 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
   private db = inject(DbService);
   private auth = inject(AuthService);
   private translate = inject(TranslateService);
+  private modalService = inject(RepertoireModalService);
 
   isInRepertoire$: Observable<boolean> = of(false);
   currentEntry$: Observable<RepertoireEntry | undefined> = of(undefined);
 
-  showModal = false;
-  existingInstruments: string[] = [];
-
+  private sub = new Subscription();
   private currentUser: any = null;
   private isInRepertoire = false;
   private currentEntry: RepertoireEntry | undefined = undefined;
-  private sub = new Subscription();
 
   ngOnInit() {
     this.isInRepertoire$ = this.auth.user$.pipe(
@@ -78,17 +76,22 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
         }
       }
     } else {
-      // Si pas dans le répertoire, on ouvre la modale
-      this.existingInstruments = [];
-      this.showModal = true;
+      // Si pas dans le répertoire, on ouvre la modale via le service global
+      const instruments = await this.modalService.open(this.tuneId, this.tuneName, []);
+      if (instruments) {
+        this.onModalValidate(instruments);
+      }
     }
   }
 
-  editInstruments(event: Event) {
+  async editInstruments(event: Event) {
     event.stopPropagation();
     if (this.currentEntry) {
-      this.existingInstruments = this.currentEntry.instruments || [];
-      this.showModal = true;
+      const initialInstruments = this.currentEntry.instruments || [];
+      const instruments = await this.modalService.open(this.tuneId, this.tuneName, initialInstruments);
+      if (instruments) {
+        this.onModalValidate(instruments);
+      }
     }
   }
 
@@ -97,14 +100,9 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
 
     try {
       await this.db.toggleRepertoire(this.currentUser.uid, this.tuneId, this.tuneName, false, instruments);
-      this.showModal = false;
     } catch (e) {
       console.error(e);
       alert(this.translate.instant('KNOW_TUNE.ERROR_SAVE'));
     }
-  }
-
-  onModalCancel() {
-    this.showModal = false;
   }
 }

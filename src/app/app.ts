@@ -5,11 +5,13 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { WelcomeModalComponent } from './components/welcome-modal/welcome-modal';
+import { InstrumentSelectModalComponent } from './components/instrument-select-modal/instrument-select-modal';
+import { RepertoireModalService, ModalData } from './services/repertoire-modal.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, TranslateModule, WelcomeModalComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, TranslateModule, WelcomeModalComponent, InstrumentSelectModalComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -17,8 +19,10 @@ export class App implements OnInit {
   authService = inject(AuthService);
   private router = inject(Router);
   private translate = inject(TranslateService);
+  private modalService = inject(RepertoireModalService);
   title = "Sally's garden";
   showWelcomeModal = false;
+  repertoireModalData: ModalData | null = null;
 
   constructor() {
     this.translate.addLangs(['fr', 'en']);
@@ -46,6 +50,10 @@ export class App implements OnInit {
         }
       }
     });
+
+    this.modalService.modalState$.subscribe(data => {
+      this.repertoireModalData = data;
+    });
   }
 
   switchLanguage(lang: string) {
@@ -60,5 +68,19 @@ export class App implements OnInit {
   closeWelcomeModal() {
     this.showWelcomeModal = false;
     localStorage.setItem('sallys-garden-welcomed', 'true');
+  }
+
+  handleRepertoireModalValidate(instruments: string[]) {
+    if (this.repertoireModalData) {
+      this.repertoireModalData.resolve(instruments);
+      this.modalService.close(instruments);
+    }
+  }
+
+  handleRepertoireModalCancel() {
+    if (this.repertoireModalData) {
+      this.repertoireModalData.resolve(null);
+      this.modalService.close(null);
+    }
   }
 }

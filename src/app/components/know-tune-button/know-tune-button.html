@@ -20,10 +20,3 @@
     </svg>
   </button>
 </div>
-
-<app-instrument-select-modal
-  *ngIf="showModal"
-  [initialInstruments]="existingInstruments"
-  (validate)="onModalValidate($event)"
-  (cancel)="onModalCancel()"
-></app-instrument-select-modal>
