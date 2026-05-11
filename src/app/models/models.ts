@@ -77,6 +77,7 @@ export interface RepertoireEntry {
   tuneId: string;
   tuneName: string;
   addedAt: any;
+  instruments?: string[];
 }
 
 export interface JamParticipant {

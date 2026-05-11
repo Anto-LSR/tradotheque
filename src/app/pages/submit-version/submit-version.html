@@ -30,7 +30,7 @@
         >
 
         <!-- Suggestions Autocomplete -->
-        <div *ngIf="(tunesSuggestions$ | async) as suggestions" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
+        <div *ngIf="(tunesSuggestions$ | async) as suggestions" class="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
           <button
             type="button"
             *ngFor="let tune of suggestions"
@@ -105,7 +105,7 @@
             autocomplete="off"
           >
           <!-- Suggestions Autocomplete Auteur -->
-          <div *ngIf="(authorsSuggestions$ | async) as suggestions" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
+          <div *ngIf="(authorsSuggestions$ | async) as suggestions" class="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
             <button
               type="button"
               *ngFor="let name of suggestions"

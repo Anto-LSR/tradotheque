@@ -273,6 +273,7 @@ Liste des instruments disponibles (enum fixe dans le code) :
 - Photo + nom d'affichage + bio
 - Liste de toutes ses versions soumises (avec lien vers la fiche du morceau)
 - Nombre total de likes reçus sur l'ensemble de ses contributions
+- **Bouton de déconnexion (visible uniquement sur mobile pour son propre profil)**
 
 ### 7.6 Paramètres (`/settings`)
 - Modifier nom d'affichage, photo, bio

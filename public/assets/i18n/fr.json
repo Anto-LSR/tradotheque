@@ -159,6 +159,23 @@
     "VERSION": "version",
     "VERSIONS": "versions"
   },
+  "REPERTOIRE_MODAL": {
+    "TITLE": "Je connais ce morceau",
+    "SUBTITLE": "Sur quel(s) instrument(s) jouez-vous ce morceau ?",
+    "VALIDATE": "Valider",
+    "CANCEL": "Annuler"
+  },
+  "KNOW_TUNE": {
+    "TO_LEARN": "À apprendre",
+    "LEARNED": "Appris",
+    "ADD_TO_REPERTOIRE": "Ajouter à mon répertoire",
+    "REMOVE_FROM_REPERTOIRE": "Retirer de mon répertoire",
+    "EDIT_INSTRUMENTS": "Modifier les instruments",
+    "LOGIN_REQUIRED": "Connectez-vous pour gérer votre répertoire !",
+    "REMOVE_CONFIRM": "Retirer \"{{ name }}\" de votre répertoire ?",
+    "ERROR_UPDATE": "Une erreur est survenue lors de la mise à jour du répertoire.",
+    "ERROR_SAVE": "Une erreur est survenue lors de l'enregistrement."
+  },
   "TUNE_CARD": {
     "TOTAL_LIKES": "{{ count }} likes au total"
   },

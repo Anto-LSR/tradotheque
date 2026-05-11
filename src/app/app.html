@@ -1,44 +1,52 @@
 <div class="flex flex-col min-h-screen bg-gray-50 text-gray-900 font-sans">
   <!-- Desktop & Tablet Navigation -->
-  <header class="hidden md:flex items-center justify-between px-6 py-4 bg-white shadow-sm sticky top-0 z-50">
-    <a routerLink="/" class="text-2xl font-black text-primary-700 tracking-tight">Sally's garden</a>
-    <nav class="flex items-center space-x-8">
-      <a routerLink="/" routerLinkActive="text-primary-600 font-bold" [routerLinkActiveOptions]="{exact: true}" class="hover:text-primary-600 transition-colors">{{ 'NAV.HOME' | translate }}</a>
-      <a routerLink="/search" routerLinkActive="text-primary-600 font-bold" class="hover:text-primary-600 transition-colors">{{ 'NAV.SEARCH' | translate }}</a>
-      <a routerLink="/jam" routerLinkActive="text-primary-600 font-bold" class="hover:text-primary-600 transition-colors">{{ 'NAV.JAM' | translate }}</a>
-      <a routerLink="/how-it-works" routerLinkActive="bg-primary-50 text-primary-700 ring-2 ring-primary-200" class="flex items-center gap-2 px-4 py-2 rounded-full text-primary-600 font-bold hover:bg-primary-50 transition-all shadow-sm hover:shadow-md group relative overflow-hidden">
+  <header class="hidden md:flex items-center justify-between px-4 lg:px-8 py-4 bg-white shadow-sm sticky top-0 z-30">
+    <a routerLink="/" class="text-xl lg:text-2xl font-black text-primary-700 tracking-tight shrink-0">Sally's garden</a>
+    <nav class="flex items-center gap-3 lg:gap-6 xl:gap-8">
+      <div class="flex items-center gap-4 lg:gap-6">
+        <a routerLink="/" routerLinkActive="text-primary-600 font-bold" [routerLinkActiveOptions]="{exact: true}" class="text-sm lg:text-base hover:text-primary-600 transition-colors">{{ 'NAV.HOME' | translate }}</a>
+        <a routerLink="/search" routerLinkActive="text-primary-600 font-bold" class="text-sm lg:text-base hover:text-primary-600 transition-colors">{{ 'NAV.SEARCH' | translate }}</a>
+        <a routerLink="/jam" routerLinkActive="text-primary-600 font-bold" class="text-sm lg:text-base hover:text-primary-600 transition-colors">{{ 'NAV.JAM' | translate }}</a>
+      </div>
+
+      <a routerLink="/how-it-works" routerLinkActive="bg-primary-50 text-primary-700 ring-2 ring-primary-200" class="flex items-center gap-2 px-3 lg:px-4 py-2 rounded-full text-primary-600 font-bold hover:bg-primary-50 transition-all shadow-sm hover:shadow-md group relative overflow-hidden">
         <div class="absolute inset-0 bg-primary-100/30 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-300"></div>
         <div class="relative flex items-center gap-2">
           <div class="relative">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-500 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 lg:h-5 lg:w-5 text-primary-500 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span class="absolute -top-0.5 -right-0.5 flex h-2 w-2">
+            <span class="absolute -top-0.5 -right-0.5 flex h-1.5 w-1.5 lg:h-2 lg:w-2">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
+              <span class="relative inline-flex rounded-full h-1.5 w-1.5 lg:h-2 lg:w-2 bg-primary-500"></span>
             </span>
           </div>
-          {{ 'NAV.HOW_IT_WORKS' | translate }}
+          <span class="text-xs lg:text-sm">{{ 'NAV.HOW_IT_WORKS' | translate }}</span>
         </div>
       </a>
-      @if (authService.user$ | async; as user) {
-        <a routerLink="/submit" class="bg-primary-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-primary-700 transition shadow-sm hover:shadow-md active:scale-95">{{ 'NAV.SUBMIT' | translate }}</a>
-        <a [routerLink]="['/profile', user.uid]" routerLinkActive="text-primary-600 font-bold" class="hover:text-primary-600 transition-colors">{{ 'NAV.PROFILE' | translate }}</a>
-        <button (click)="authService.logout()" class="text-gray-500 hover:text-red-600 transition font-medium cursor-pointer">{{ 'NAV.LOGOUT' | translate }}</button>
-      } @else {
-        <a routerLink="/auth" class="bg-primary-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-primary-700 transition shadow-sm hover:shadow-md active:scale-95">{{ 'NAV.LOGIN' | translate }}</a>
-      }
+
+      <div class="h-6 w-px bg-gray-200 mx-1 lg:mx-2"></div>
+
+      <div class="flex items-center gap-3 lg:gap-6">
+        @if (authService.user$ | async; as user) {
+          <a routerLink="/submit" class="bg-primary-600 text-white px-4 lg:px-5 py-2 lg:py-2.5 rounded-xl text-sm lg:text-base font-bold hover:bg-primary-700 transition shadow-sm hover:shadow-md active:scale-95 shrink-0">{{ 'NAV.SUBMIT' | translate }}</a>
+          <a [routerLink]="['/profile', user.uid]" routerLinkActive="text-primary-600 font-bold" class="text-sm lg:text-base hover:text-primary-600 transition-colors whitespace-nowrap">{{ 'NAV.PROFILE' | translate }}</a>
+          <button (click)="authService.logout()" class="text-gray-500 hover:text-red-600 transition text-sm lg:text-base font-medium cursor-pointer whitespace-nowrap">{{ 'NAV.LOGOUT' | translate }}</button>
+        } @else {
+          <a routerLink="/auth" class="bg-primary-600 text-white px-4 lg:px-5 py-2 lg:py-2.5 rounded-xl text-sm lg:text-base font-bold hover:bg-primary-700 transition shadow-sm hover:shadow-md active:scale-95 shrink-0">{{ 'NAV.LOGIN' | translate }}</a>
+        }
+      </div>
 
       <!-- Language Switcher -->
-      <div class="flex items-center bg-gray-100 rounded-lg p-1">
-        <button (click)="switchLanguage('fr')" [class.bg-white]="getCurrentLang() === 'fr'" [class.shadow-sm]="getCurrentLang() === 'fr'" class="px-2 py-1 rounded-md text-xs font-bold transition-all">FR</button>
-        <button (click)="switchLanguage('en')" [class.bg-white]="getCurrentLang() === 'en'" [class.shadow-sm]="getCurrentLang() === 'en'" class="px-2 py-1 rounded-md text-xs font-bold transition-all">EN</button>
+      <div class="flex items-center bg-gray-100 rounded-lg p-1 shrink-0">
+        <button (click)="switchLanguage('fr')" [class.bg-white]="getCurrentLang() === 'fr'" [class.shadow-sm]="getCurrentLang() === 'fr'" class="px-1.5 lg:px-2 py-0.5 lg:py-1 rounded-md text-[10px] lg:text-xs font-bold transition-all">FR</button>
+        <button (click)="switchLanguage('en')" [class.bg-white]="getCurrentLang() === 'en'" [class.shadow-sm]="getCurrentLang() === 'en'" class="px-1.5 lg:px-2 py-0.5 lg:py-1 rounded-md text-[10px] lg:text-xs font-bold transition-all">EN</button>
       </div>
     </nav>
   </header>
 
   <!-- Mobile Header -->
-  <header class="md:hidden flex items-center justify-between px-4 py-3 bg-white shadow-sm sticky top-0 z-50">
+  <header class="md:hidden flex items-center justify-between px-4 py-3 bg-white shadow-sm sticky top-0 z-30">
     <a routerLink="/" class="text-xl font-black text-primary-700 tracking-tight">Sally's garden</a>
     <a routerLink="/how-it-works" class="flex items-center gap-1.5 text-primary-700 font-bold text-[10px] uppercase tracking-wider bg-primary-100 px-3 py-1.5 rounded-full border border-primary-200 active:scale-95 transition-transform shadow-sm relative">
       <span class="absolute -top-1 -right-1 flex h-2 w-2">
@@ -69,7 +77,7 @@
   </footer>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around py-2 pb-safe z-50 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around py-2 pb-safe z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
     <a routerLink="/" routerLinkActive="text-primary-600 font-bold" [routerLinkActiveOptions]="{exact: true}" class="flex flex-col items-center flex-1 transition-colors">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
       <span class="text-[9px] mt-1 font-bold uppercase tracking-widest">{{ 'NAV.HOME' | translate }}</span>
@@ -105,7 +113,7 @@
 
   <!-- Floating Action Button (FAB) Mobile -->
   @if (authService.user$ | async) {
-    <a routerLink="/submit" class="md:hidden fixed bottom-24 right-6 bg-primary-600 text-white p-4 rounded-2xl shadow-xl z-50 hover:bg-primary-700 transition-transform active:scale-90 ring-4 ring-white">
+    <a routerLink="/submit" class="md:hidden fixed bottom-24 right-6 bg-primary-600 text-white p-4 rounded-2xl shadow-xl z-30 hover:bg-primary-700 transition-transform active:scale-90 ring-4 ring-white">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
     </a>
   }

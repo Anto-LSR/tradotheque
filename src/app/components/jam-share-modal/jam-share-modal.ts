@@ -8,8 +8,9 @@ import { TranslateModule } from '@ngx-translate/core';
   standalone: true,
   imports: [CommonModule, TranslateModule],
   template: `
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div class="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl animate-in zoom-in duration-300">
+    <div class="fixed inset-0 z-[100] overflow-y-auto bg-black/60 backdrop-blur-sm">
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl animate-in zoom-in duration-300">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-black text-gray-900">{{ 'JAM.SHARE' | translate }}</h2>
           <button (click)="close.emit()" class="text-gray-400 hover:text-gray-600">
@@ -57,6 +58,7 @@ import { TranslateModule } from '@ngx-translate/core';
         </div>
       </div>
     </div>
+  </div>
   `
 })
 export class JamShareModalComponent implements OnInit {

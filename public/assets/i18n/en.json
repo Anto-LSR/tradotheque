@@ -159,6 +159,23 @@
     "VERSION": "version",
     "VERSIONS": "versions"
   },
+  "REPERTOIRE_MODAL": {
+    "TITLE": "I know this tune",
+    "SUBTITLE": "Which instrument(s) do you play this tune on?",
+    "VALIDATE": "Validate",
+    "CANCEL": "Cancel"
+  },
+  "KNOW_TUNE": {
+    "TO_LEARN": "To learn",
+    "LEARNED": "Learned",
+    "ADD_TO_REPERTOIRE": "Add to my repertoire",
+    "REMOVE_FROM_REPERTOIRE": "Remove from my repertoire",
+    "EDIT_INSTRUMENTS": "Edit instruments",
+    "LOGIN_REQUIRED": "Log in to manage your repertoire!",
+    "REMOVE_CONFIRM": "Remove \"{{ name }}\" from your repertoire?",
+    "ERROR_UPDATE": "An error occurred while updating your repertoire.",
+    "ERROR_SAVE": "An error occurred while saving."
+  },
   "TUNE_CARD": {
     "TOTAL_LIKES": "{{ count }} total likes"
   },

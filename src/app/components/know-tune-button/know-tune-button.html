@@ -1,9 +1,29 @@
-<button
-  (click)="toggle($event)"
-  class="know-tune-btn"
-  [ngClass]="{'active': (isInRepertoire$ | async)}"
-  [title]="(isInRepertoire$ | async) ? 'Je connais ce morceau' : 'Ajouter à mon répertoire'"
->
-  <i class="fas" [ngClass]="(isInRepertoire$ | async) ? 'fa-check-circle' : 'fa-circle-plus'"></i>
-  <span>{{ (isInRepertoire$ | async) ? 'Appris' : 'À apprendre' }}</span>
-</button>
+<div class="flex items-center gap-1">
+  <button
+    (click)="toggle($event)"
+    class="know-tune-btn"
+    [ngClass]="{'active': (isInRepertoire$ | async)}"
+    [title]="(isInRepertoire$ | async) ? ('KNOW_TUNE.REMOVE_FROM_REPERTOIRE' | translate) : ('KNOW_TUNE.ADD_TO_REPERTOIRE' | translate)"
+  >
+    <i class="fas" [ngClass]="(isInRepertoire$ | async) ? 'fa-check-circle' : 'fa-circle-plus'"></i>
+    <span>{{ (isInRepertoire$ | async) ? ('KNOW_TUNE.LEARNED' | translate) : ('KNOW_TUNE.TO_LEARN' | translate) }}</span>
+  </button>
+
+  <button
+    *ngIf="(isInRepertoire$ | async)"
+    (click)="editInstruments($event)"
+    class="p-2 text-gray-400 hover:text-indigo-600 transition-colors rounded-xl hover:bg-indigo-50"
+    [title]="'KNOW_TUNE.EDIT_INSTRUMENTS' | translate"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+    </svg>
+  </button>
+</div>
+
+<app-instrument-select-modal
+  *ngIf="showModal"
+  [initialInstruments]="existingInstruments"
+  (validate)="onModalValidate($event)"
+  (cancel)="onModalCancel()"
+></app-instrument-select-modal>

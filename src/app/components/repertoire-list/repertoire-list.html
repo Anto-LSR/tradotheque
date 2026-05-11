@@ -16,7 +16,14 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-3 text-gray-400 group-hover:text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
         </svg>
-        <span class="font-medium">{{ entry.tuneName }}</span>
+        <div class="flex flex-col">
+          <span class="font-medium">{{ entry.tuneName }}</span>
+          <div *ngIf="entry.instruments && entry.instruments.length > 0" class="flex flex-wrap gap-1 mt-1">
+             <span *ngFor="let inst of entry.instruments" class="text-[10px] bg-white px-1.5 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-bold tracking-tight">
+               {{ 'INSTRUMENTS.' + inst | translate }}
+             </span>
+          </div>
+        </div>
       </a>
     </div>
     <ng-template #empty>

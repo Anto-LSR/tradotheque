@@ -22,7 +22,7 @@ import { TranslateModule } from '@ngx-translate/core';
 export class ProfileComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private db = inject(DbService);
-  private auth = inject(AuthService);
+  auth = inject(AuthService);
 
   profile$!: Observable<UserProfile | undefined>;
   versions$!: Observable<Version[]>;

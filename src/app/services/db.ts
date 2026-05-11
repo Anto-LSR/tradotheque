@@ -348,7 +348,7 @@ export class DbService {
   }
 
   // Repertoire
-  async toggleRepertoire(userId: string, tuneId: string, tuneName: string, currentState: boolean) {
+  async toggleRepertoire(userId: string, tuneId: string, tuneName: string, currentState: boolean, instruments: string[] = []) {
     const entryId = `${userId}_${tuneId}`;
     const entryRef = doc(this.firestore, `repertoire/${entryId}`);
     if (currentState) {
@@ -358,15 +358,20 @@ export class DbService {
         userId,
         tuneId,
         tuneName,
-        addedAt: new Date()
+        addedAt: new Date(),
+        instruments
       });
     }
   }
 
   isInRepertoire(userId: string, tuneId: string): Observable<boolean> {
+    return this.getRepertoireEntry(userId, tuneId).pipe(map(data => !!data));
+  }
+
+  getRepertoireEntry(userId: string, tuneId: string): Observable<RepertoireEntry | undefined> {
     const entryId = `${userId}_${tuneId}`;
     const entryRef = doc(this.firestore, `repertoire/${entryId}`);
-    return docData(entryRef).pipe(map(data => !!data));
+    return docData(entryRef, { idField: 'id' }) as Observable<RepertoireEntry | undefined>;
   }
 
   getRepertoire(userId: string): Observable<RepertoireEntry[]> {

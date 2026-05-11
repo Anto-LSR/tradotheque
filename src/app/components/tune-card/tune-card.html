@@ -1,25 +1,28 @@
-<div class="relative group h-full">
+<div class="relative group h-full flex flex-col bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
   <a [routerLink]="['/tune', tune.id]"
-     class="block p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200 h-full">
-    <div class="flex justify-between items-start mb-2">
-      <h3 class="text-xl font-bold text-gray-900">{{ tune.name }}</h3>
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 text-primary-700">
+     class="flex-grow p-6 pb-2">
+    <div class="flex flex-wrap justify-between items-start mb-2 gap-4">
+      <h3 class="text-xl font-bold text-gray-900 leading-tight group-hover:text-primary-600 transition-colors line-clamp-2 flex-grow min-w-[150px]">{{ tune.name }}</h3>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 text-primary-700 whitespace-nowrap">
         {{ tune.versionsCount }} {{ (tune.versionsCount <= 1 ? 'SEARCH_BAR.VERSION' : 'SEARCH_BAR.VERSIONS') | translate }}
       </span>
     </div>
 
-    <p *ngIf="tune.aliases && tune.aliases.length > 0" class="text-sm text-gray-500 italic mb-4">
+    <p *ngIf="tune.aliases && tune.aliases.length > 0" class="text-sm text-gray-500 italic mb-4 line-clamp-2">
       {{ 'TUNE_DETAIL.ALSO_KNOWN_AS' | translate }} {{ tune.aliases.join(', ') }}
     </p>
+  </a>
 
+  <div class="p-6 pt-0 flex flex-wrap items-center justify-between gap-4 mt-auto">
     <div class="flex items-center text-sm text-gray-600">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 text-red-500" viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
       </svg>
-      <span>{{ 'TUNE_CARD.TOTAL_LIKES' | translate:{ count: (tune.totalLikes || 0) } }}</span>
+      <span class="whitespace-nowrap">{{ 'TUNE_CARD.TOTAL_LIKES' | translate:{ count: (tune.totalLikes || 0) } }}</span>
     </div>
-  </a>
-  <div class="absolute bottom-4 right-4">
-    <app-know-tune-button [tuneId]="tune.id" [tuneName]="tune.name"></app-know-tune-button>
+
+    <div class="flex-shrink-0">
+      <app-know-tune-button [tuneId]="tune.id" [tuneName]="tune.name"></app-know-tune-button>
+    </div>
   </div>
 </div>
