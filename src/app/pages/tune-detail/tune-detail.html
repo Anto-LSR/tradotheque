@@ -15,7 +15,7 @@
 
       <div *ngIf="tune.aliases && tune.aliases.length > 0" class="flex flex-wrap items-center gap-2">
         <span class="text-sm font-medium text-gray-500">{{ 'TUNE_DETAIL.ALSO_KNOWN_AS' | translate }}</span>
-        <span *ngFor="let alias of tune.aliases" class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
+        <span *ngFor="let alias of tune.aliases; trackBy: trackByValue" class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
           {{ alias }}
         </span>
       </div>
@@ -30,7 +30,7 @@
             <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">{{ 'SEARCH.FILTER_BY_INSTRUMENT' | translate }}</h2>
             <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 space-x-2">
               <button
-                *ngFor="let instrument of instruments"
+                *ngFor="let instrument of instruments; trackBy: trackByValue"
                 (click)="selectInstrument(instrument.value)"
                 [class.bg-primary-600]="(selectedInstrument$ | async) === instrument.value"
                 [class.text-white]="(selectedInstrument$ | async) === instrument.value"
@@ -60,7 +60,7 @@
             <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">{{ 'COMMON.TUNING' | translate }}</h2>
             <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 space-x-2">
               <button
-                *ngFor="let tuning of tunings"
+                *ngFor="let tuning of tunings; trackBy: trackByValue"
                 (click)="selectTuning(tuning.value)"
                 [class.bg-secondary-600]="(selectedTuning$ | async) === tuning.value"
                 [class.text-white]="(selectedTuning$ | async) === tuning.value"

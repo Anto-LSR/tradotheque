@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject, DestroyRef } from '@angular/core';
+import { Component, Input, OnInit, inject, DestroyRef, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   imports: [CommonModule],
   templateUrl: './like-button.html',
   styleUrl: './like-button.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikeButton implements OnInit {
   @Input({ required: true }) versionId!: string;
@@ -19,6 +20,7 @@ export class LikeButton implements OnInit {
   private db = inject(DbService);
   private auth = inject(AuthService);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   isLiked: boolean = false;
   likesCount: number = 0;
@@ -28,15 +30,18 @@ export class LikeButton implements OnInit {
     this.likesCount = this.initialLikesCount;
     this.auth.user$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
       this.userId = user?.uid || null;
-      if (this.userId) {
-        this.db.isLiked(this.userId, this.versionId)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe(liked => {
-            this.isLiked = liked;
-          });
-      } else {
+      if (!this.userId) {
         this.isLiked = false;
+        this.cdr.markForCheck();
+        return;
       }
+
+      this.db.isLiked(this.userId, this.versionId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(liked => {
+          this.isLiked = liked;
+          this.cdr.markForCheck();
+        });
     });
   }
 

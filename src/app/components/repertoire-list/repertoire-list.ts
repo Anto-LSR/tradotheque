@@ -18,6 +18,11 @@ export class RepertoireListComponent implements OnInit {
   private db = inject(DbService);
 
   ngOnInit() {
+    if (!this.userId) return;
     this.repertoire$ = this.db.getRepertoire(this.userId);
+  }
+
+  trackById(index: number, item: any): string {
+    return item.id || item.tuneId || index.toString();
   }
 }

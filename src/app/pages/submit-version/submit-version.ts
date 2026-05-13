@@ -52,14 +52,14 @@ export class SubmitVersionComponent implements OnInit {
 
   constructor() {
     this.submitForm = this.fb.group({
-      tuneName: ['', [Validators.required]],
+      tuneName: ['', [Validators.required, Validators.maxLength(100)]],
       instrument: ['', [Validators.required]],
       tuning: ['', [Validators.required]],
       key: ['', [Validators.required]],
-      authorName: [''],
-      description: [''],
+      authorName: ['', [Validators.maxLength(100)]],
+      description: ['', [Validators.maxLength(1000)]],
       mediaType: ['youtube' as MediaType, [Validators.required]],
-      youtubeUrl: [''],
+      youtubeUrl: ['', [Validators.pattern(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/)]],
     });
 
     this.tunesSuggestions$ = this.searchTerms.pipe(
@@ -166,6 +166,10 @@ export class SubmitVersionComponent implements OnInit {
         this.error = "Ce fichier est trop lourd (max 25 Mo)";
         return;
       }
+      if (!file.type.startsWith('audio/')) {
+        this.error = "Seuls les fichiers audio sont acceptés";
+        return;
+      }
       this.selectedFile = file;
       this.error = null;
     }
@@ -184,7 +188,7 @@ export class SubmitVersionComponent implements OnInit {
   }
 
   async submit() {
-    if (this.submitForm.invalid) {
+    if (this.submitForm.invalid || this.isUploading) {
       return;
     }
 

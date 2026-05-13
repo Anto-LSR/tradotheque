@@ -398,4 +398,8 @@ export class JamSessionComponent implements OnInit, OnDestroy {
     const safeSessionName = (sessionName || 'setlist').replace(/[^a-z0-9]/gi, '_').toLowerCase();
     doc.save(`setlist-${safeSessionName}-${fileNameDate}.pdf`);
   }
+
+  trackById(index: number, item: any): string {
+    return item.id || index.toString();
+  }
 }

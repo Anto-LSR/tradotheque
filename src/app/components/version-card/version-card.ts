@@ -1,4 +1,4 @@
-import { Component, Input, inject, OnInit } from '@angular/core';
+import { Component, Input, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Version, UserProfile } from '../../models/models';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -18,6 +18,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   imports: [RouterLink, CommonModule, AudioPlayer, YoutubeEmbed, LikeButton, TranslateModule, CommentListComponent],
   templateUrl: './version-card.html',
   styleUrl: './version-card.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VersionCard implements OnInit {
   @Input({ required: true }) version!: Version;

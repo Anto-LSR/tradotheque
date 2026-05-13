@@ -26,7 +26,7 @@
       <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">{{ 'SEARCH.FILTER_BY_INSTRUMENT' | translate }}</h2>
       <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 gap-2">
         <button
-          *ngFor="let instrument of instruments"
+          *ngFor="let instrument of instruments; trackBy: trackByValue"
           (click)="toggleInstrument(instrument)"
           [class]="selectedInstrument === instrument ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-200 hover:border-primary-300'"
           class="whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-95 flex-shrink-0"
@@ -64,7 +64,7 @@
       <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">{{ 'SEARCH.TUNING_FOR' | translate:{ instrument: ('INSTRUMENTS.' + selectedInstrument | translate) } }}</h2>
       <div class="flex overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 gap-2">
         <button
-          *ngFor="let tuning of tuningsForSelectedInstrument"
+          *ngFor="let tuning of tuningsForSelectedInstrument; trackBy: trackByValue"
           (click)="toggleTuning(tuning)"
           [class]="selectedTuning === tuning ? 'bg-primary-500 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-200 hover:border-primary-300'"
           class="whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-95 flex-shrink-0"

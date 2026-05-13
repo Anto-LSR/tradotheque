@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, inject, DestroyRef } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, inject, DestroyRef, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DbService } from '../../services/db';
@@ -14,7 +14,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   standalone: true,
   imports: [CommonModule, TranslateModule],
   templateUrl: './know-tune-button.html',
-  styleUrl: './know-tune-button.css'
+  styleUrl: './know-tune-button.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KnowTuneButtonComponent implements OnInit, OnDestroy {
   @Input() tuneId!: string;
@@ -25,6 +26,7 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
   private translate = inject(TranslateService);
   private modalService = inject(RepertoireModalService);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   private currentUser: any = null;
   public isInRepertoire = false;
@@ -33,18 +35,26 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.auth.user$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
       this.currentUser = user;
-      if (user) {
-        this.db.isInRepertoire(user.uid, this.tuneId)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe(val => this.isInRepertoire = val);
-
-        this.db.getRepertoireEntry(user.uid, this.tuneId)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe(val => this.currentEntry = val);
-      } else {
+      if (!user) {
         this.isInRepertoire = false;
         this.currentEntry = undefined;
+        this.cdr.markForCheck();
+        return;
       }
+
+      this.db.isInRepertoire(user.uid, this.tuneId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(val => {
+          this.isInRepertoire = val;
+          this.cdr.markForCheck();
+        });
+
+      this.db.getRepertoireEntry(user.uid, this.tuneId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(val => {
+          this.currentEntry = val;
+          this.cdr.markForCheck();
+        });
     });
   }
 
@@ -101,9 +111,12 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
       this.isInRepertoire = true;
       await this.db.toggleRepertoire(this.currentUser.uid, this.tuneId, this.tuneName, false, instruments);
       // Re-fetch entry to get updated instruments and correctly sync state
-      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId).subscribe(entry => {
-        this.currentEntry = entry;
-      });
+      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(entry => {
+          this.currentEntry = entry;
+          this.cdr.markForCheck();
+        });
     } catch (e) {
       console.error(e);
       this.isInRepertoire = false;

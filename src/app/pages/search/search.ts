@@ -177,4 +177,8 @@ export class SearchComponent implements OnInit, OnDestroy {
   trackByTuneId(index: number, tune: Tune): string {
     return tune.id;
   }
+
+  trackByValue(index: number, item: any): string {
+    return item;
+  }
 }

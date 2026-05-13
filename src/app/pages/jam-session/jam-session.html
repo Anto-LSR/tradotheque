@@ -83,7 +83,7 @@
 
              <!-- Résultats de recherche -->
              <div *ngIf="(searchResults$ | async) as results" class="absolute z-20 w-full mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-                <div *ngFor="let tune of results"
+                <div *ngFor="let tune of results; trackBy: trackById"
                      (click)="addTune(tune)"
                      class="px-5 py-3 hover:bg-amber-50 cursor-pointer flex justify-between items-center group transition-colors border-b border-gray-50 last:border-0">
                   <div>

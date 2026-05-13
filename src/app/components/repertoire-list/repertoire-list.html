@@ -9,7 +9,7 @@
   <div *ngIf="(repertoire$ | async) as repertoire; else loading">
     <div *ngIf="repertoire.length > 0; else empty" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <a
-        *ngFor="let entry of repertoire"
+        *ngFor="let entry of repertoire; trackBy: trackById"
         [routerLink]="['/tune', entry.tuneId]"
         class="flex items-center p-3 rounded-2xl bg-gray-50 hover:bg-primary-50 hover:text-primary-700 transition-all border border-transparent hover:border-primary-100 group"
       >
@@ -19,7 +19,7 @@
         <div class="flex flex-col">
           <span class="font-medium">{{ entry.tuneName }}</span>
           <div *ngIf="entry.instruments && entry.instruments.length > 0" class="flex flex-wrap gap-1 mt-1">
-             <span *ngFor="let inst of entry.instruments" class="text-[10px] bg-white px-1.5 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-bold tracking-tight">
+             <span *ngFor="let inst of entry.instruments; trackBy: trackById" class="text-[10px] bg-white px-1.5 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-bold tracking-tight">
                {{ 'INSTRUMENTS.' + inst | translate }}
              </span>
           </div>

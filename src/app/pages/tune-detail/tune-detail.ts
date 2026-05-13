@@ -142,6 +142,10 @@ export class TuneDetailComponent implements OnInit, OnDestroy {
     return version.id;
   }
 
+  trackByValue(index: number, item: any): string {
+    return item.value || item;
+  }
+
   ngOnDestroy() {
     this.seo.removeJsonLd();
   }

@@ -81,7 +81,7 @@
       <div *ngIf="(versions$ | async) as versions; else loading">
         <div *ngIf="versions.length > 0; else noVersions" class="grid grid-cols-1 gap-6">
           <app-version-card
-            *ngFor="let version of versions"
+            *ngFor="let version of versions; trackBy: trackByVersionId"
             [version]="version"
             [showTuneName]="true"
           ></app-version-card>

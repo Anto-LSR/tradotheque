@@ -19,7 +19,7 @@ import {
   getDoc,
   getDocs
 } from '@angular/fire/firestore';
-import { Observable, from, of } from 'rxjs';
+import { Observable, from, of, shareReplay } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant } from '../models/models';
 
@@ -33,12 +33,22 @@ export class DbService {
   // USERS
   // ─────────────────────────────────────────────
 
+  private userProfilesCache = new Map<string, Observable<UserProfile | undefined>>();
+
   // Ponctuel — le profil n'a pas besoin d'être live
   getUserProfile(userId: string): Observable<UserProfile | undefined> {
+    if (this.userProfilesCache.has(userId)) {
+      return this.userProfilesCache.get(userId)!;
+    }
+
     const userRef = doc(this.firestore, `users/${userId}`);
-    return from(getDoc(userRef)).pipe(
-      map(snap => snap.exists() ? ({ uid: snap.id, ...snap.data() } as UserProfile) : undefined)
+    const profile$ = from(getDoc(userRef)).pipe(
+      map(snap => snap.exists() ? ({ uid: snap.id, ...snap.data() } as UserProfile) : undefined),
+      shareReplay(1)
     );
+
+    this.userProfilesCache.set(userId, profile$);
+    return profile$;
   }
 
   // ─────────────────────────────────────────────

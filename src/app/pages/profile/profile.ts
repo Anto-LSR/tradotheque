@@ -67,4 +67,8 @@ export class ProfileComponent implements OnInit {
       map(([user, profileId]) => !!user && user.uid === profileId)
     );
   }
+
+  trackByVersionId(index: number, version: Version): string {
+    return version.id;
+  }
 }
