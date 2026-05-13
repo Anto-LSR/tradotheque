@@ -1,8 +1,9 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
 import { Observable, of, switchMap, take } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-like-button',
@@ -17,23 +18,26 @@ export class LikeButton implements OnInit {
 
   private db = inject(DbService);
   private auth = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
 
-  isLiked$!: Observable<boolean>;
+  isLiked: boolean = false;
   likesCount: number = 0;
   userId: string | null = null;
 
   ngOnInit() {
     this.likesCount = this.initialLikesCount;
-    this.auth.user$.subscribe(user => {
+    this.auth.user$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
       this.userId = user?.uid || null;
+      if (this.userId) {
+        this.db.isLiked(this.userId, this.versionId)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(liked => {
+            this.isLiked = liked;
+          });
+      } else {
+        this.isLiked = false;
+      }
     });
-
-    this.isLiked$ = this.auth.user$.pipe(
-      switchMap(user => {
-        if (!user) return of(false);
-        return this.db.isLiked(user.uid, this.versionId);
-      })
-    );
   }
 
   async toggleLike(event: Event) {
@@ -44,9 +48,7 @@ export class LikeButton implements OnInit {
       return;
     }
 
-    const currentLiked = await new Promise<boolean>(resolve => {
-      this.isLiked$.pipe(take(1)).subscribe(resolve);
-    });
+    const currentLiked = this.isLiked;
 
     // Optimistic UI update
     if (currentLiked) {
@@ -54,7 +56,15 @@ export class LikeButton implements OnInit {
     } else {
       this.likesCount++;
     }
+    this.isLiked = !this.isLiked;
 
-    await this.db.toggleLike(this.userId, this.versionId, currentLiked);
+    try {
+      await this.db.toggleLike(this.userId, this.versionId, currentLiked);
+    } catch (e) {
+      // Rollback on error
+      console.error(e);
+      this.isLiked = currentLiked;
+      this.likesCount = currentLiked ? this.likesCount + 1 : this.likesCount - 1;
+    }
   }
 }

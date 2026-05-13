@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DbService } from '../../services/db';
@@ -7,6 +7,7 @@ import { Observable, of, Subscription } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { RepertoireEntry } from '../../models/models';
 import { RepertoireModalService } from '../../services/repertoire-modal.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-know-tune-button',
@@ -23,39 +24,31 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
   private auth = inject(AuthService);
   private translate = inject(TranslateService);
   private modalService = inject(RepertoireModalService);
+  private destroyRef = inject(DestroyRef);
 
-  isInRepertoire$: Observable<boolean> = of(false);
-  currentEntry$: Observable<RepertoireEntry | undefined> = of(undefined);
-
-  private sub = new Subscription();
   private currentUser: any = null;
-  private isInRepertoire = false;
-  private currentEntry: RepertoireEntry | undefined = undefined;
+  public isInRepertoire = false;
+  public currentEntry: RepertoireEntry | undefined = undefined;
 
   ngOnInit() {
-    this.isInRepertoire$ = this.auth.user$.pipe(
-      switchMap(user => {
-        if (!user) return of(false);
-        return this.db.isInRepertoire(user.uid, this.tuneId);
-      })
-    );
+    this.auth.user$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
+      this.currentUser = user;
+      if (user) {
+        this.db.isInRepertoire(user.uid, this.tuneId)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(val => this.isInRepertoire = val);
 
-    this.currentEntry$ = this.auth.user$.pipe(
-      switchMap(user => {
-        if (!user) return of(undefined);
-        return this.db.getRepertoireEntry(user.uid, this.tuneId);
-      })
-    );
-
-    // Maintien de l'état local pour une réponse synchrone aux clics
-    this.sub.add(this.auth.user$.subscribe(user => this.currentUser = user));
-    this.sub.add(this.isInRepertoire$.subscribe(val => this.isInRepertoire = val));
-    this.sub.add(this.currentEntry$.subscribe(val => this.currentEntry = val));
+        this.db.getRepertoireEntry(user.uid, this.tuneId)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(val => this.currentEntry = val);
+      } else {
+        this.isInRepertoire = false;
+        this.currentEntry = undefined;
+      }
+    });
   }
 
-  ngOnDestroy() {
-    this.sub.unsubscribe();
-  }
+  ngOnDestroy() {}
 
   async toggle(event: Event) {
     event.stopPropagation();
@@ -69,9 +62,14 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
       const confirmMsg = this.translate.instant('KNOW_TUNE.REMOVE_CONFIRM', { name: this.tuneName });
       if (confirm(confirmMsg)) {
         try {
+          // Optimistic update
+          const oldStatus = this.isInRepertoire;
+          this.isInRepertoire = false;
           await this.db.toggleRepertoire(this.currentUser.uid, this.tuneId, this.tuneName, true);
         } catch (e) {
           console.error(e);
+          // Rollback
+          this.isInRepertoire = true;
           alert(this.translate.instant('KNOW_TUNE.ERROR_UPDATE'));
         }
       }
@@ -99,9 +97,16 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
     if (!this.currentUser) return;
 
     try {
+      // Optimistic update
+      this.isInRepertoire = true;
       await this.db.toggleRepertoire(this.currentUser.uid, this.tuneId, this.tuneName, false, instruments);
+      // Re-fetch entry to get updated instruments and correctly sync state
+      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId).subscribe(entry => {
+        this.currentEntry = entry;
+      });
     } catch (e) {
       console.error(e);
+      this.isInRepertoire = false;
       alert(this.translate.instant('KNOW_TUNE.ERROR_SAVE'));
     }
   }

@@ -19,7 +19,7 @@ import {
   getDoc,
   getDocs
 } from '@angular/fire/firestore';
-import { Observable, firstValueFrom, of } from 'rxjs';
+import { Observable, from, of } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant } from '../models/models';
 
@@ -29,61 +29,94 @@ import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, Jam
 export class DbService {
   private firestore = inject(Firestore);
 
-  // Users
+  // ─────────────────────────────────────────────
+  // USERS
+  // ─────────────────────────────────────────────
+
+  // Ponctuel — le profil n'a pas besoin d'être live
   getUserProfile(userId: string): Observable<UserProfile | undefined> {
     const userRef = doc(this.firestore, `users/${userId}`);
-    return docData(userRef) as Observable<UserProfile | undefined>;
+    return from(getDoc(userRef)).pipe(
+      map(snap => snap.exists() ? ({ uid: snap.id, ...snap.data() } as UserProfile) : undefined)
+    );
   }
 
-  // Tunes
+  // ─────────────────────────────────────────────
+  // TUNES
+  // ─────────────────────────────────────────────
+
+  // Ponctuel — home page, pas besoin de temps réel
   getRecentTunes(n = 6): Observable<Tune[]> {
     const tunesRef = collection(this.firestore, 'tunes');
     const q = query(tunesRef, orderBy('createdAt', 'desc'), limit(n));
-    return collectionData(q, { idField: 'id' }) as Observable<Tune[]>;
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+    );
   }
 
+  // Ponctuel — home page, pas besoin de temps réel
   getPopularTunes(n = 6): Observable<Tune[]> {
     const tunesRef = collection(this.firestore, 'tunes');
     const q = query(tunesRef, orderBy('totalLikes', 'desc'), limit(n));
-    return collectionData(q, { idField: 'id' }) as Observable<Tune[]>;
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+    );
   }
 
+  // Ponctuel — la fiche tune charge une fois
   getTuneById(id: string): Observable<Tune> {
     const tuneRef = doc(this.firestore, `tunes/${id}`);
-    return docData(tuneRef, { idField: 'id' }) as Observable<Tune>;
+    return from(getDoc(tuneRef)).pipe(
+      map(snap => ({ id: snap.id, ...snap.data() }) as Tune)
+    );
   }
 
+  // Ponctuel
   getVersionById(id: string): Observable<Version> {
     const versionRef = doc(this.firestore, `versions/${id}`);
-    return docData(versionRef, { idField: 'id' }) as Observable<Version>;
+    return from(getDoc(versionRef)).pipe(
+      map(snap => ({ id: snap.id, ...snap.data() }) as Version)
+    );
   }
 
-  // Versions
+  // ─────────────────────────────────────────────
+  // VERSIONS
+  // ─────────────────────────────────────────────
+
+  // Ponctuel — home page
   getRecentVersions(n = 6): Observable<Version[]> {
     const versionsRef = collection(this.firestore, 'versions');
     const q = query(versionsRef, orderBy('createdAt', 'desc'), limit(n));
-    return collectionData(q, { idField: 'id' }) as Observable<Version[]>;
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Version))
+    );
   }
 
+  // TEMPS RÉEL conservé — les likes se mettent à jour live sur la fiche morceau
   getVersionsByTune(tuneId: string): Observable<Version[]> {
     const versionsRef = collection(this.firestore, 'versions');
     const q = query(versionsRef, where('tuneId', '==', tuneId), orderBy('likesCount', 'desc'));
     return collectionData(q, { idField: 'id' }) as Observable<Version[]>;
   }
 
+  // Ponctuel — page profil
   getVersionsByUser(userId: string): Observable<Version[]> {
     const versionsRef = collection(this.firestore, 'versions');
     const q = query(versionsRef, where('createdBy', '==', userId), orderBy('createdAt', 'desc'));
-    return collectionData(q, { idField: 'id' }) as Observable<Version[]>;
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Version))
+    );
   }
 
-  // Likes
+  // ─────────────────────────────────────────────
+  // LIKES
+  // ─────────────────────────────────────────────
+
   async toggleLike(userId: string, versionId: string, currentLikeState: boolean) {
     const likeId = `${userId}_${versionId}`;
     const likeRef = doc(this.firestore, `likes/${likeId}`);
     const versionRef = doc(this.firestore, `versions/${versionId}`);
 
-    // On pourrait utiliser une Cloud Function, mais ici on fait une transaction client pour la v1
     try {
       await runTransaction(this.firestore, async (transaction) => {
         const versionSnap = await transaction.get(versionRef);
@@ -107,11 +140,15 @@ export class DbService {
     }
   }
 
+  // Ponctuel — PAS besoin de temps réel, 1 lecture au lieu d'un listener permanent par version
   isLiked(userId: string, versionId: string): Observable<boolean> {
-    const likeId = `${userId}_${versionId}`;
-    const likeRef = doc(this.firestore, `likes/${likeId}`);
-    return docData(likeRef).pipe(map(data => !!data));
+    const likeRef = doc(this.firestore, `likes/${userId}_${versionId}`);
+    return from(getDoc(likeRef)).pipe(map(snap => snap.exists()));
   }
+
+  // ─────────────────────────────────────────────
+  // VERSIONS — CRUD
+  // ─────────────────────────────────────────────
 
   async deleteVersion(versionId: string, tuneId: string) {
     const versionRef = doc(this.firestore, `versions/${versionId}`);
@@ -135,123 +172,6 @@ export class DbService {
     }
   }
 
-  async reportVersion(reportData: any) {
-    const reportsRef = collection(this.firestore, 'reports');
-    await addDoc(reportsRef, {
-      ...reportData,
-      createdAt: new Date(),
-      resolved: false
-    });
-  }
-
-  // Comments
-  getCommentsByVersion(versionId: string): Observable<Comment[]> {
-    const commentsRef = collection(this.firestore, 'comments');
-    const q = query(commentsRef, where('versionId', '==', versionId), orderBy('createdAt', 'asc'));
-    return collectionData(q, { idField: 'id' }) as Observable<Comment[]>;
-  }
-
-  async addComment(commentData: Partial<Comment>): Promise<string> {
-    const commentsRef = collection(this.firestore, 'comments');
-    const docRef = await addDoc(commentsRef, {
-      ...commentData,
-      createdAt: new Date()
-    });
-
-    if (commentData.versionId) {
-      const versionRef = doc(this.firestore, `versions/${commentData.versionId}`);
-      try {
-        await updateDoc(versionRef, {
-          commentsCount: increment(1)
-        });
-      } catch (e) {
-        console.warn("Could not update commentsCount on version, probably permission issue", e);
-      }
-    }
-
-    return docRef.id;
-  }
-
-
-  async deleteComment(commentId: string) {
-    const commentRef = doc(this.firestore, `comments/${commentId}`);
-    try {
-      const commentSnap = await getDoc(commentRef);
-
-      if (commentSnap.exists()) {
-        const commentData = commentSnap.data() as Comment;
-        const versionId = commentData.versionId;
-
-        // Vérifier s'il y a des réponses
-        const commentsRef = collection(this.firestore, 'comments');
-        const q = query(commentsRef, where('parentId', '==', commentId), limit(1));
-        const repliesSnap = await getDocs(q);
-
-        if (!repliesSnap.empty) {
-          // S'il y a des réponses, on marque comme supprimé au lieu de supprimer physiquement
-          await updateDoc(commentRef, {
-            content: '[supprimé]',
-            authorDisplayName: '[supprimé]',
-            isDeleted: true
-          });
-        } else {
-          // Suppression physique
-          await deleteDoc(commentRef);
-
-          if (versionId) {
-            const versionRef = doc(this.firestore, `versions/${versionId}`);
-            try {
-              await updateDoc(versionRef, {
-                commentsCount: increment(-1)
-              });
-            } catch (e) {
-              // On log l'erreur de permission mais on ne fait pas planter l'appel
-              console.warn("Could not update commentsCount, probably permission issue", e);
-            }
-          }
-        }
-      }
-    } catch (e) {
-      console.error("Erreur lors de la suppression du commentaire", e);
-      throw e;
-    }
-  }
-
-  // Search tunes for autocomplete
-  searchTunes(searchTerm: string, maxResults = 5): Observable<Tune[]> {
-    const tunesRef = collection(this.firestore, 'tunes');
-    const q = query(
-      tunesRef,
-      where('nameLower', '>=', searchTerm.toLowerCase()),
-      where('nameLower', '<=', searchTerm.toLowerCase() + '\uf8ff'),
-      limit(maxResults)
-    );
-    return collectionData(q, { idField: 'id' }) as Observable<Tune[]>;
-  }
-
-  // Search authors for autocomplete
-  searchAuthors(searchTerm: string, maxResults = 5): Observable<string[]> {
-    const term = searchTerm.toLowerCase().trim();
-    if (!term) return of([]);
-
-    const versionsRef = collection(this.firestore, 'versions');
-    const q = query(
-      versionsRef,
-      where('authorName', '>=', searchTerm),
-      where('authorName', '<=', searchTerm + '\uf8ff'),
-      limit(50)
-    );
-
-    return collectionData(q).pipe(
-      map((versions: any[]) => {
-        const authors = versions
-          .map(v => v.authorName)
-          .filter((name, index, self) => name && self.indexOf(name) === index);
-        return authors.slice(0, maxResults);
-      })
-    );
-  }
-
   async createVersion(versionData: any): Promise<string> {
     const versionsRef = collection(this.firestore, 'versions');
     const docRef = await addDoc(versionsRef, {
@@ -261,7 +181,6 @@ export class DbService {
       commentsCount: 0
     });
 
-    // Increment versionsCount on tune and update instruments/tunings/authors
     const tuneRef = doc(this.firestore, `tunes/${versionData.tuneId}`);
     const updateData: any = {
       versionsCount: increment(1),
@@ -274,7 +193,6 @@ export class DbService {
     }
 
     await updateDoc(tuneRef, updateData);
-
     return docRef.id;
   }
 
@@ -303,6 +221,158 @@ export class DbService {
     }
   }
 
+  // ─────────────────────────────────────────────
+  // REPORTS
+  // ─────────────────────────────────────────────
+
+  async reportVersion(reportData: any) {
+    const reportsRef = collection(this.firestore, 'reports');
+    await addDoc(reportsRef, {
+      ...reportData,
+      createdAt: new Date(),
+      resolved: false
+    });
+  }
+
+  // ─────────────────────────────────────────────
+  // COMMENTS
+  // ─────────────────────────────────────────────
+
+  // Ponctuel — les commentaires n'ont pas besoin d'être live
+  getCommentsByVersion(versionId: string): Observable<Comment[]> {
+    const commentsRef = collection(this.firestore, 'comments');
+    const q = query(commentsRef, where('versionId', '==', versionId), orderBy('createdAt', 'asc'));
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Comment))
+    );
+  }
+
+  async addComment(commentData: Partial<Comment>): Promise<string> {
+    const commentsRef = collection(this.firestore, 'comments');
+    const docRef = await addDoc(commentsRef, {
+      ...commentData,
+      createdAt: new Date()
+    });
+
+    if (commentData.versionId) {
+      const versionRef = doc(this.firestore, `versions/${commentData.versionId}`);
+      try {
+        await updateDoc(versionRef, { commentsCount: increment(1) });
+      } catch (e) {
+        console.warn("Could not update commentsCount on version", e);
+      }
+    }
+
+    return docRef.id;
+  }
+
+  async deleteComment(commentId: string) {
+    const commentRef = doc(this.firestore, `comments/${commentId}`);
+    try {
+      const commentSnap = await getDoc(commentRef);
+
+      if (commentSnap.exists()) {
+        const commentData = commentSnap.data() as Comment;
+        const versionId = commentData.versionId;
+
+        const commentsRef = collection(this.firestore, 'comments');
+        const q = query(commentsRef, where('parentId', '==', commentId), limit(1));
+        const repliesSnap = await getDocs(q);
+
+        if (!repliesSnap.empty) {
+          await updateDoc(commentRef, {
+            content: '[supprimé]',
+            authorDisplayName: '[supprimé]',
+            isDeleted: true
+          });
+        } else {
+          await deleteDoc(commentRef);
+
+          if (versionId) {
+            const versionRef = doc(this.firestore, `versions/${versionId}`);
+            try {
+              await updateDoc(versionRef, { commentsCount: increment(-1) });
+            } catch (e) {
+              console.warn("Could not update commentsCount", e);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Erreur lors de la suppression du commentaire", e);
+      throw e;
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // SEARCH
+  // ─────────────────────────────────────────────
+
+  // Ponctuel — recherche à la demande
+  searchTunes(searchTerm: string, maxResults = 5): Observable<Tune[]> {
+    const tunesRef = collection(this.firestore, 'tunes');
+    const q = query(
+      tunesRef,
+      where('nameLower', '>=', searchTerm.toLowerCase()),
+      where('nameLower', '<=', searchTerm.toLowerCase() + '\uf8ff'),
+      limit(maxResults)
+    );
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+    );
+  }
+
+  // Ponctuel — autocomplete à la demande
+  // Note: limite à 10 (au lieu de 50) pour réduire les lectures
+  searchAuthors(searchTerm: string, maxResults = 5): Observable<string[]> {
+    const term = searchTerm.toLowerCase().trim();
+    if (!term) return of([]);
+
+    const versionsRef = collection(this.firestore, 'versions');
+    const q = query(
+      versionsRef,
+      where('authorName', '>=', searchTerm),
+      where('authorName', '<=', searchTerm + '\uf8ff'),
+      limit(10) // réduit de 50 à 10
+    );
+
+    return from(getDocs(q)).pipe(
+      map(snap => {
+        const versions = snap.docs.map(d => d.data() as any);
+        const authors = versions
+          .map((v: any) => v.authorName)
+          .filter((name: string, index: number, self: string[]) => name && self.indexOf(name) === index);
+        return authors.slice(0, maxResults);
+      })
+    );
+  }
+
+  // Ponctuel
+  getTunesByFilters(instrument: string, maxResults = 50): Observable<Tune[]> {
+    const tunesRef = collection(this.firestore, 'tunes');
+    const q = query(
+      tunesRef,
+      where('instruments', 'array-contains', instrument),
+      limit(maxResults)
+    );
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+    );
+  }
+
+  // Ponctuel
+  getAllTunes(maxResults = 50): Observable<Tune[]> {
+    const tunesRef = collection(this.firestore, 'tunes');
+    const q = query(tunesRef, orderBy('nameLower', 'asc'), limit(maxResults));
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+    );
+  }
+
+  // ─────────────────────────────────────────────
+  // TUNES — CRUD
+  // ─────────────────────────────────────────────
+
   async createTune(tuneData: any): Promise<string> {
     const tunesRef = collection(this.firestore, 'tunes');
     const docRef = await addDoc(tunesRef, {
@@ -321,66 +391,65 @@ export class DbService {
   async getTuneByName(name: string): Promise<Tune | null> {
     const tunesRef = collection(this.firestore, 'tunes');
     const q = query(tunesRef, where('nameLower', '==', name.toLowerCase()), limit(1));
-    const querySnapshot = await firstValueFrom(collectionData(q, { idField: 'id' }).pipe(take(1)));
-    return querySnapshot && querySnapshot.length > 0 ? querySnapshot[0] as Tune : null;
+    const snap = await getDocs(q);
+    if (snap.empty) return null;
+    const d = snap.docs[0];
+    return { id: d.id, ...d.data() } as Tune;
   }
 
-  getTunesByFilters(instrument: string, maxResults = 50): Observable<Tune[]> {
-    const tunesRef = collection(this.firestore, 'tunes');
-    const q = query(
-      tunesRef,
-      where('instruments', 'array-contains', instrument),
-      limit(maxResults)
-    );
-    // Note: On pourrait ajouter un orderBy('totalLikes', 'desc') mais cela nécessiterait un index composite
-    return collectionData(q, { idField: 'id' }) as Observable<Tune[]>;
-  }
+  // ─────────────────────────────────────────────
+  // RÉPERTOIRE
+  // ─────────────────────────────────────────────
 
-  // Get all tunes alphabetically
-  getAllTunes(maxResults = 50): Observable<Tune[]> {
-    const tunesRef = collection(this.firestore, 'tunes');
-    const q = query(
-      tunesRef,
-      orderBy('nameLower', 'asc'),
-      limit(maxResults)
-    );
-    return collectionData(q, { idField: 'id' }) as Observable<Tune[]>;
-  }
-
-  // Repertoire
   async toggleRepertoire(userId: string, tuneId: string, tuneName: string, currentState: boolean, instruments: string[] = []) {
     const entryId = `${userId}_${tuneId}`;
     const entryRef = doc(this.firestore, `repertoire/${entryId}`);
     if (currentState) {
       await deleteDoc(entryRef);
     } else {
-      await setDoc(entryRef, {
-        userId,
-        tuneId,
-        tuneName,
-        addedAt: new Date(),
-        instruments
-      });
+      await setDoc(entryRef, { userId, tuneId, tuneName, addedAt: new Date(), instruments });
     }
   }
 
+  // Ponctuel — PAS besoin de temps réel, 1 lecture au lieu d'un listener permanent par tune
   isInRepertoire(userId: string, tuneId: string): Observable<boolean> {
-    return this.getRepertoireEntry(userId, tuneId).pipe(map(data => !!data));
+    const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
+    return from(getDoc(entryRef)).pipe(map(snap => snap.exists()));
   }
 
+  // Ponctuel
   getRepertoireEntry(userId: string, tuneId: string): Observable<RepertoireEntry | undefined> {
-    const entryId = `${userId}_${tuneId}`;
-    const entryRef = doc(this.firestore, `repertoire/${entryId}`);
-    return docData(entryRef, { idField: 'id' }) as Observable<RepertoireEntry | undefined>;
+    const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
+    return from(getDoc(entryRef)).pipe(
+      map(snap => snap.exists() ? ({ id: snap.id, ...snap.data() } as RepertoireEntry) : undefined)
+    );
   }
 
+  // Ponctuel — page profil
   getRepertoire(userId: string): Observable<RepertoireEntry[]> {
     const repertoireRef = collection(this.firestore, 'repertoire');
     const q = query(repertoireRef, where('userId', '==', userId), orderBy('addedAt', 'desc'));
-    return collectionData(q, { idField: 'id' }) as Observable<RepertoireEntry[]>;
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as RepertoireEntry))
+    );
   }
 
-  // Jam Sessions
+  async getRepertoiresForUsers(userIds: string[]): Promise<RepertoireEntry[][]> {
+    const results: RepertoireEntry[][] = [];
+    for (const userId of userIds) {
+      if (!userId) continue;
+      const repertoireRef = collection(this.firestore, 'repertoire');
+      const q = query(repertoireRef, where('userId', '==', userId));
+      const snap = await getDocs(q);
+      results.push(snap.docs.map(d => d.data() as RepertoireEntry));
+    }
+    return results;
+  }
+
+  // ─────────────────────────────────────────────
+  // JAM SESSIONS
+  // ─────────────────────────────────────────────
+
   async createJamSession(userId: string, sessionName?: string, isClosed = false, initialTunes: { id: string, name: string }[] = []): Promise<string> {
     const jamSessionsRef = collection(this.firestore, 'jamSessions');
     const now = new Date();
@@ -396,6 +465,8 @@ export class DbService {
       savedByCreator: false,
       isClosed,
       sessionName: sessionName || '',
+      // Champ dénormalisé pour les requêtes efficaces
+      participantIds: [userId],
       participants: [{
         userId,
         displayName: userData?.displayName || 'Anonyme',
@@ -406,6 +477,7 @@ export class DbService {
     return docRef.id;
   }
 
+  // TEMPS RÉEL conservé — la page de jam a besoin d'updates live
   getJamSession(sessionId: string): Observable<JamSession | undefined> {
     const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
     return docData(jamRef, { idField: 'id' }) as Observable<JamSession | undefined>;
@@ -414,17 +486,18 @@ export class DbService {
   async joinJamSession(sessionId: string, participant: JamParticipant) {
     const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
     await updateDoc(jamRef, {
-      participants: arrayUnion(participant)
+      participants: arrayUnion(participant),
+      // Mise à jour du champ dénormalisé participantIds
+      participantIds: arrayUnion(participant.userId)
     });
   }
 
   async toggleSaveJamSession(sessionId: string, saved: boolean) {
     const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
-    await updateDoc(jamRef, {
-      savedByCreator: saved
-    });
+    await updateDoc(jamRef, { savedByCreator: saved });
   }
 
+  // Ponctuel — utilise participantIds (dénormalisé) pour éviter de charger toutes les sessions
   getSavedJamSessions(userId: string): Observable<JamSession[]> {
     const jamSessionsRef = collection(this.firestore, 'jamSessions');
     const q = query(
@@ -433,14 +506,14 @@ export class DbService {
       where('savedByCreator', '==', true),
       orderBy('createdAt', 'desc')
     );
-    return collectionData(q, { idField: 'id' }) as Observable<JamSession[]>;
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as JamSession))
+    );
   }
 
   async addTuneToJamSession(sessionId: string, tune: { id: string, name: string }) {
     const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
-    await updateDoc(jamRef, {
-      fixedTunes: arrayUnion(tune)
-    });
+    await updateDoc(jamRef, { fixedTunes: arrayUnion(tune) });
   }
 
   async removeTuneFromJamSession(sessionId: string, tuneId: string) {
@@ -450,17 +523,12 @@ export class DbService {
 
     const session = jamSnap.data() as JamSession;
     const updatedTunes = (session.fixedTunes || []).filter(t => t.id !== tuneId);
-
-    await updateDoc(jamRef, {
-      fixedTunes: updatedTunes
-    });
+    await updateDoc(jamRef, { fixedTunes: updatedTunes });
   }
 
   async addModerator(sessionId: string, userId: string) {
     const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
-    await updateDoc(jamRef, {
-      moderators: arrayUnion(userId)
-    });
+    await updateDoc(jamRef, { moderators: arrayUnion(userId) });
   }
 
   async removeModerator(sessionId: string, userId: string) {
@@ -469,9 +537,7 @@ export class DbService {
     if (!jamSnap.exists()) return;
     const session = jamSnap.data() as JamSession;
     const updatedModerators = (session.moderators || []).filter(id => id !== userId);
-    await updateDoc(jamRef, {
-      moderators: updatedModerators
-    });
+    await updateDoc(jamRef, { moderators: updatedModerators });
   }
 
   async banUser(sessionId: string, userId: string) {
@@ -480,50 +546,26 @@ export class DbService {
     if (!jamSnap.exists()) return;
     const session = jamSnap.data() as JamSession;
     const updatedParticipants = session.participants.filter(p => p.userId !== userId);
+    const updatedParticipantIds = (session as any).participantIds?.filter((id: string) => id !== userId) || [];
     await updateDoc(jamRef, {
       participants: updatedParticipants,
+      participantIds: updatedParticipantIds,
       bannedUsers: arrayUnion(userId)
     });
   }
 
+  // Ponctuel — utilise le champ dénormalisé participantIds au lieu de charger tout
   getJamSessionsByUser(userId: string): Observable<JamSession[]> {
     const jamSessionsRef = collection(this.firestore, 'jamSessions');
     const now = new Date();
-    // On ne peut pas facilement faire un "array-contains" sur un tableau d'objets avec une propriété spécifique dans Firestore
-    // Sauf si on dénormalise. Mais on peut déjà filtrer par participants si on avait un tableau de IDs.
-    // Ici participants est un tableau de JamParticipant { userId, displayName, joinedAt }.
-    // Comme on n'a pas de champ dénormalisé participantIds, on va devoir filtrer côté client ou changer le modèle.
-    // Vu les contraintes Firestore, on va chercher toutes les sessions non expirées et filtrer.
-    // Ou alors on ajoute participantIds au modèle.
-    // Pour rester simple sans changer trop le modèle, on va tenter une requête large et filtrer.
     const q = query(
       jamSessionsRef,
+      where('participantIds', 'array-contains', userId),
       where('expiresAt', '>', now),
       orderBy('expiresAt', 'asc')
     );
-
-    return (collectionData(q, { idField: 'id' }) as Observable<JamSession[]>).pipe(
-      map(sessions => sessions.filter(s => s.participants.some(p => p.userId === userId) || s.savedByCreator && s.createdBy === userId)),
-      map(sessions => sessions.sort((a, b) => {
-        const dateA = a.createdAt?.seconds ? a.createdAt.seconds : new Date(a.createdAt).getTime() / 1000;
-        const dateB = b.createdAt?.seconds ? b.createdAt.seconds : new Date(b.createdAt).getTime() / 1000;
-        return dateB - dateA;
-      }))
+    return from(getDocs(q)).pipe(
+      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as JamSession))
     );
   }
-
-  async getRepertoiresForUsers(userIds: string[]): Promise<RepertoireEntry[][]> {
-    const results: RepertoireEntry[][] = [];
-    // Firestore limit for 'in' query is 10, but here we query per user to avoid complex logic if more than 10
-    // and because we want the full repertoire of each.
-    for (const userId of userIds) {
-      if (!userId) continue;
-      const repertoireRef = collection(this.firestore, 'repertoire');
-      const q = query(repertoireRef, where('userId', '==', userId));
-      const snap = await getDocs(q);
-      results.push(snap.docs.map(d => d.data() as RepertoireEntry));
-    }
-    return results;
-  }
 }
-
