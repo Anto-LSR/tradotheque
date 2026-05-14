@@ -1,0 +1,32 @@
+<div *ngIf="isVisible" class="fixed bottom-40 right-4 z-50 max-w-[calc(100vw-2rem)] animate-fade-in-up sm:bottom-8 sm:right-8 sm:max-w-xs">
+  <div class="bg-white rounded-2xl shadow-2xl border border-primary-100 p-5 flex flex-col gap-4 relative overflow-hidden">
+    <!-- Petit accent de couleur -->
+    <div class="absolute top-0 left-0 w-full h-1 bg-primary-600"></div>
+
+    <button (click)="dismiss()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition-colors p-1" aria-label="Fermer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="flex items-start gap-4 pr-6">
+      <div class="bg-primary-50 p-2.5 rounded-xl text-primary-600 shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+      </div>
+      <p class="text-sm font-medium text-gray-800 leading-relaxed">
+        {{ 'SEARCH.ADD_VERSION_PROMPT.MESSAGE' | translate }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between gap-4 mt-1">
+      <button (click)="dismiss()" class="text-xs text-gray-400 hover:text-gray-600 underline decoration-gray-300 underline-offset-2">
+        {{ 'SEARCH.ADD_VERSION_PROMPT.DISMISS' | translate }}
+      </button>
+      <a routerLink="/submit" (click)="dismiss()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg active:scale-95">
+        {{ 'SEARCH.ADD_VERSION_PROMPT.ACTION' | translate }}
+      </a>
+    </div>
+  </div>
+</div>

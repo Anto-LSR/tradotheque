@@ -107,6 +107,7 @@ export enum Instrument {
   Guitar = 'Guitare',
   Dobro = 'Dobro / Résonateur',
   Mandolin = 'Mandoline',
+  Mountain_Dulcimer = "Dulcimer des montagnes",
   Other = 'Autre'
 }
 
@@ -156,5 +157,10 @@ export const TUNINGS: Record<string, string[]> = {
     'Open-D (DADf#)',
     'autre',
   ],
-  [Instrument.Other]: [],
+  [Instrument.Mountain_Dulcimer]: [
+    'DAA',
+    'DAD',
+    'DGD'
+  ],
+  [Instrument.Other]: []
 };

@@ -8,6 +8,7 @@ import { Observable, switchMap, map, of, combineLatest, BehaviorSubject, tap } f
 import { VersionCard } from '../../components/version-card/version-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 import { KnowTuneButtonComponent } from '../../components/know-tune-button/know-tune-button';
+import { AddVersionActionComponent } from '../../components/add-version-banner/add-version-action';
 
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -19,7 +20,7 @@ export interface FilterOption {
 @Component({
   selector: 'app-tune-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, KnowTuneButtonComponent],
+  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, KnowTuneButtonComponent, AddVersionActionComponent],
   templateUrl: './tune-detail.html',
   styleUrl: './tune-detail.css',
 })

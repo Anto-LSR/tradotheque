@@ -37,7 +37,7 @@
                 [class.bg-white]="(selectedInstrument$ | async) !== instrument.value"
                 [class.text-gray-600]="(selectedInstrument$ | async) !== instrument.value"
                 [class.border-primary-600]="(selectedInstrument$ | async) === instrument.value"
-                class="flex items-center space-x-2 whitespace-nowrap px-4 py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
+                class="flex items-center space-x-2 whitespace-nowrap px-4 py-3 md:py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
               >
                 <span>{{ 'INSTRUMENTS.' + instrument.value | translate }}</span>
                 <span
@@ -67,7 +67,7 @@
                 [class.bg-white]="(selectedTuning$ | async) !== tuning.value"
                 [class.text-gray-600]="(selectedTuning$ | async) !== tuning.value"
                 [class.border-secondary-600]="(selectedTuning$ | async) === tuning.value"
-                class="flex items-center space-x-2 whitespace-nowrap px-4 py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
+                class="flex items-center space-x-2 whitespace-nowrap px-4 py-3 md:py-2 rounded-full border text-sm font-medium transition-all active:scale-95"
               >
                 <span>{{ tuning.value === 'autre' ? ('TUNINGS.autre' | translate) : tuning.value }}</span>
                 <span
@@ -115,10 +115,17 @@
           [title]="'TUNE_DETAIL.NO_VERSIONS_TITLE' | translate"
           [message]="'TUNE_DETAIL.NO_VERSIONS_MESSAGE' | translate"
           icon="music"
-        ></app-empty-state>
+        >
+          <a routerLink="/submit" [queryParams]="{ tuneId: tune.id, tuneName: tune.name }"
+             class="mt-4 inline-flex items-center px-6 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-all active:scale-95 shadow-md">
+            {{ 'TUNE_DETAIL.ADD_MY_VERSION' | translate }}
+          </a>
+        </app-empty-state>
       </ng-template>
     </section>
   </ng-container>
+
+  <app-add-version-action></app-add-version-action>
 
   <ng-template #loading>
     <div class="flex flex-col items-center justify-center py-20">

@@ -41,6 +41,7 @@
     "SAVE": "Save",
     "DELETE": "Delete",
     "EDIT": "Edit",
+    "ACTIONS": "Actions",
     "LOADING": "Loading...",
     "ERROR": "An error occurred",
     "SUCCESS": "Success",
@@ -66,15 +67,21 @@
     "NO_RESULTS_MESSAGE": "We couldn't find any tunes matching your search. Try other keywords or filters.",
     "RESET_FILTERS": "Reset filters",
     "START_SEARCH_TITLE": "Start your search",
-    "START_SEARCH_MESSAGE": "Enter a tune name above or select an instrument to explore the database."
+    "START_SEARCH_MESSAGE": "Enter a tune name above or select an instrument to explore the database.",
+    "ADD_VERSION_PROMPT": {
+      "MESSAGE": "Having trouble finding the tune? Add the version you know to power the community database!",
+      "ACTION": "Add a version",
+      "DISMISS": "Don't show this again"
+    }
   },
   "INSTRUMENTS": {
-    "Fiddle": "Fiddle",
+    "Fiddle": "Violon (Fiddle)",
     "Banjo": "Banjo",
-    "Guitare": "Guitar",
-    "Dobro / Résonateur": "Dobro / Resonator",
-    "Mandoline": "Mandolin",
-    "Autre": "Other"
+    "Guitare": "Guitare",
+    "Dobro / Résonateur": "Dobro / Résonateur",
+    "Mandoline": "Mandoline",
+    "Dulcimer des montagnes": "Mountain Dulcimer",
+    "Autre": "Autre"
   },
   "TUNINGS": {
     "autre": "other"
@@ -220,10 +227,12 @@
     "EDIT": "Edit",
     "DELETE": "Delete",
     "REPORT": "Report",
-    "DELETE_CONFIRM": "Are you sure you want to delete this version?"
+    "DELETE_CONFIRM_TITLE": "Delete version?",
+    "DELETE_CONFIRM": "Are you sure you want to delete this version? This action cannot be undone."
   },
   "REPORT": {
     "REASON_PROMPT": "Reason for report:",
+    "PLACEHOLDER": "Describe the issue (e.g., wrong tune, inappropriate content...)",
     "LOGIN_REQUIRED": "You must be logged in to report a version.",
     "SUCCESS": "Thank you, your report has been taken into account."
   },

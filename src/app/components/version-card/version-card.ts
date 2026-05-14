@@ -6,6 +6,7 @@ import { AudioPlayer } from '../audio-player/audio-player';
 import { YoutubeEmbed } from '../youtube-embed/youtube-embed';
 import { LikeButton } from '../like-button/like-button';
 import { CommentListComponent } from '../comments/comment-list';
+import { VersionActions } from '../version-actions/version-actions';
 import { AuthService } from '../../services/auth';
 import { DbService } from '../../services/db';
 import { Observable, map, of, switchMap, firstValueFrom } from 'rxjs';
@@ -15,7 +16,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-version-card',
   standalone: true,
-  imports: [RouterLink, CommonModule, AudioPlayer, YoutubeEmbed, LikeButton, TranslateModule, CommentListComponent],
+  imports: [RouterLink, CommonModule, AudioPlayer, YoutubeEmbed, LikeButton, TranslateModule, CommentListComponent, VersionActions],
   templateUrl: './version-card.html',
   styleUrl: './version-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,33 +39,5 @@ export class VersionCard implements OnInit {
     );
 
     this.authorProfile$ = this.db.getUserProfile(this.version.createdBy);
-  }
-
-  async deleteVersion() {
-    const confirmMsg = await firstValueFrom(this.translate.get('VERSION_CARD.DELETE_CONFIRM'));
-    if (confirm(confirmMsg)) {
-      await this.db.deleteVersion(this.version.id, this.version.tuneId);
-    }
-  }
-
-  async reportVersion() {
-    const reasonMsg = await firstValueFrom(this.translate.get('REPORT.REASON_PROMPT'));
-    const reason = prompt(reasonMsg);
-    if (reason) {
-      const uid = await firstValueFrom(this.auth.user$.pipe(map(u => u?.uid)));
-      if (!uid) {
-        const loginReqMsg = await firstValueFrom(this.translate.get('REPORT.LOGIN_REQUIRED'));
-        alert(loginReqMsg);
-        return;
-      }
-      this.db.reportVersion({
-        targetId: this.version.id,
-        targetType: 'version',
-        reportedBy: uid,
-        reason: reason
-      });
-      const successMsg = await firstValueFrom(this.translate.get('REPORT.SUCCESS'));
-      alert(successMsg);
-    }
   }
 }

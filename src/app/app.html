@@ -124,11 +124,9 @@
   </nav>
 
   <!-- Floating Action Button (FAB) Mobile -->
-  @if (authService.user$ | async) {
-    <a routerLink="/submit" class="md:hidden fixed bottom-24 right-6 bg-primary-600 text-white p-4 rounded-2xl shadow-xl z-30 hover:bg-primary-700 transition-transform active:scale-90 ring-4 ring-white">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-    </a>
-  }
+  <a routerLink="/submit" class="md:hidden fixed bottom-24 right-6 bg-primary-600 text-white p-4 rounded-2xl shadow-xl z-30 hover:bg-primary-700 transition-transform active:scale-90 ring-4 ring-white">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+  </a>
 
   @if (showWelcomeModal) {
     <app-welcome-modal (close)="closeWelcomeModal()" />

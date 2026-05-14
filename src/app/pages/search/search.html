@@ -29,7 +29,7 @@
           *ngFor="let instrument of instruments; trackBy: trackByValue"
           (click)="toggleInstrument(instrument)"
           [class]="selectedInstrument === instrument ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-200 hover:border-primary-300'"
-          class="whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-95 flex-shrink-0"
+          class="whitespace-nowrap px-4 py-3 md:py-2 rounded-full text-sm font-medium transition-all active:scale-95 flex-shrink-0"
         >
           {{ 'INSTRUMENTS.' + instrument | translate }}
         </button>
@@ -45,7 +45,7 @@
           [value]="selectedAuthor"
           (input)="setAuthor($any($event.target).value)"
           [placeholder]="'SEARCH.AUTHOR_PLACEHOLDER' | translate"
-          class="w-full px-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all text-sm"
+          class="w-full px-4 py-3 md:py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all text-base md:text-sm"
         >
         <button
           *ngIf="selectedAuthor"
@@ -67,7 +67,7 @@
           *ngFor="let tuning of tuningsForSelectedInstrument; trackBy: trackByValue"
           (click)="toggleTuning(tuning)"
           [class]="selectedTuning === tuning ? 'bg-primary-500 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-200 hover:border-primary-300'"
-          class="whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-95 flex-shrink-0"
+          class="whitespace-nowrap px-4 py-3 md:py-2 rounded-full text-sm font-medium transition-all active:scale-95 flex-shrink-0"
         >
           {{ tuning === 'autre' ? ('TUNINGS.autre' | translate) : tuning }}
         </button>
@@ -104,4 +104,7 @@
       </app-empty-state>
     </div>
   </div>
+
+  <!-- Call to action pour ajouter une version -->
+  <app-add-version-action></app-add-version-action>
 </div>

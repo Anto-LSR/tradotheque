@@ -6,6 +6,7 @@ import { Tune, Version } from '../../models/models';
 import { SearchBar } from '../../components/search-bar/search-bar';
 import { TuneCard } from '../../components/tune-card/tune-card';
 import { VersionCard } from '../../components/version-card/version-card';
+import { AddVersionActionComponent } from '../../components/add-version-banner/add-version-action';
 import { Observable } from 'rxjs';
 import { RouterModule } from '@angular/router';
 
@@ -14,7 +15,7 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, SearchBar, TuneCard, VersionCard, TranslateModule, RouterModule],
+  imports: [CommonModule, SearchBar, TuneCard, VersionCard, TranslateModule, RouterModule, AddVersionActionComponent],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

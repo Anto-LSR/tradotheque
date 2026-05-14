@@ -7,6 +7,7 @@ import { Tune, Instrument, TUNINGS } from '../../models/models';
 import { SearchBar } from '../../components/search-bar/search-bar';
 import { TuneCard } from '../../components/tune-card/tune-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
+import { AddVersionActionComponent } from '../../components/add-version-banner/add-version-action';
 import { Subscription, of, catchError } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
@@ -15,7 +16,7 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [CommonModule, SearchBar, TuneCard, EmptyStateComponent, TranslateModule],
+  imports: [CommonModule, SearchBar, TuneCard, EmptyStateComponent, TranslateModule, AddVersionActionComponent],
   templateUrl: './search.html',
   styleUrl: './search.css',
 })

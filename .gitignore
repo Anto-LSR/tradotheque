@@ -46,3 +46,4 @@ Thumbs.db
 # Environments
 .env
 /src/environments/environment.ts
+CLAUDE.md
