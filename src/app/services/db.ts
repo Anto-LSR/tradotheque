@@ -17,7 +17,9 @@ import {
   runTransaction,
   arrayUnion,
   getDoc,
-  getDocs
+  getDocs,
+  startAfter,
+  Timestamp
 } from '@angular/fire/firestore';
 import { Observable, from, of, shareReplay } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -34,6 +36,69 @@ export class DbService {
   // ─────────────────────────────────────────────
 
   private userProfilesCache = new Map<string, Observable<UserProfile | undefined>>();
+  private readonly CACHE_EXPIRATION = 24 * 60 * 60 * 1000; // 24 heures
+
+  private getFromCache<T>(key: string): T | null {
+    try {
+      const cached = localStorage.getItem(key);
+      if (!cached) return null;
+
+      const { data, timestamp } = JSON.parse(cached);
+      const now = new Date().getTime();
+
+      if (now - timestamp < this.CACHE_EXPIRATION) {
+        return this.restoreTimestamps(data) as T;
+      }
+      localStorage.removeItem(key);
+    } catch (e) {
+      console.error(`Error reading cache for ${key}`, e);
+      localStorage.removeItem(key);
+    }
+    return null;
+  }
+
+  private restoreTimestamps(data: any): any {
+    if (data === null || typeof data !== 'object') {
+      return data;
+    }
+
+    if (data instanceof Timestamp) {
+      return data;
+    }
+
+    if (Array.isArray(data)) {
+      return data.map(item => this.restoreTimestamps(item));
+    }
+
+    // Détecter un Timestamp Firebase sérialisé (objet avec seconds et nanoseconds)
+    if (
+      typeof data.seconds === 'number' &&
+      typeof data.nanoseconds === 'number' &&
+      typeof data.toDate !== 'function'
+    ) {
+      return new Timestamp(data.seconds, data.nanoseconds);
+    }
+
+    const restored: any = {};
+    for (const key in data) {
+      if (Object.prototype.hasOwnProperty.call(data, key)) {
+        restored[key] = this.restoreTimestamps(data[key]);
+      }
+    }
+    return restored;
+  }
+
+  private saveToCache(key: string, data: any): void {
+    try {
+      const cacheEntry = {
+        data,
+        timestamp: new Date().getTime()
+      };
+      localStorage.setItem(key, JSON.stringify(cacheEntry));
+    } catch (e) {
+      console.error(`Error saving to cache for ${key}`, e);
+    }
+  }
 
   // Ponctuel — le profil n'a pas besoin d'être live
   getUserProfile(userId: string): Observable<UserProfile | undefined> {
@@ -66,10 +131,20 @@ export class DbService {
 
   // Ponctuel — home page, pas besoin de temps réel
   getPopularTunes(n = 6): Observable<Tune[]> {
+    const cacheKey = `popular_tunes_${n}`;
+    const cachedData = this.getFromCache<Tune[]>(cacheKey);
+    if (cachedData) {
+      return of(cachedData);
+    }
+
     const tunesRef = collection(this.firestore, 'tunes');
     const q = query(tunesRef, orderBy('totalLikes', 'desc'), limit(n));
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+      map(snap => {
+        const data = snap.docs.map(d => ({ id: d.id, ...d.data() } as Tune));
+        this.saveToCache(cacheKey, data);
+        return data;
+      })
     );
   }
 
@@ -95,10 +170,20 @@ export class DbService {
 
   // Ponctuel — home page
   getRecentVersions(n = 6): Observable<Version[]> {
+    const cacheKey = `recent_versions_${n}`;
+    const cachedData = this.getFromCache<Version[]>(cacheKey);
+    if (cachedData) {
+      return of(cachedData);
+    }
+
     const versionsRef = collection(this.firestore, 'versions');
     const q = query(versionsRef, orderBy('createdAt', 'desc'), limit(n));
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Version))
+      map(snap => {
+        const data = snap.docs.map(d => ({ id: d.id, ...d.data() } as Version));
+        this.saveToCache(cacheKey, data);
+        return data;
+      })
     );
   }
 
@@ -332,6 +417,28 @@ export class DbService {
     );
   }
 
+  searchTunesPaginated(searchTerm: string, pageSize = 20, lastVisible?: any): Observable<{results: Tune[], lastVisible: any}> {
+    const tunesRef = collection(this.firestore, 'tunes');
+    let q = query(
+      tunesRef,
+      where('nameLower', '>=', searchTerm.toLowerCase()),
+      where('nameLower', '<=', searchTerm.toLowerCase() + '\uf8ff'),
+      orderBy('nameLower', 'asc'),
+      limit(pageSize)
+    );
+
+    if (lastVisible) {
+      q = query(q, startAfter(lastVisible));
+    }
+
+    return from(getDocs(q)).pipe(
+      map(snap => ({
+        results: snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune),
+        lastVisible: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
+      }))
+    );
+  }
+
   // Ponctuel — autocomplete à la demande
   // Note: limite à 10 (au lieu de 50) pour réduire les lectures
   searchAuthors(searchTerm: string, maxResults = 5): Observable<string[]> {
@@ -370,12 +477,49 @@ export class DbService {
     );
   }
 
+  getTunesByFiltersPaginated(instrument: string, pageSize = 20, lastVisible?: any): Observable<{results: Tune[], lastVisible: any}> {
+    const tunesRef = collection(this.firestore, 'tunes');
+    let q = query(
+      tunesRef,
+      where('instruments', 'array-contains', instrument),
+      orderBy('nameLower', 'asc'),
+      limit(pageSize)
+    );
+
+    if (lastVisible) {
+      q = query(q, startAfter(lastVisible));
+    }
+
+    return from(getDocs(q)).pipe(
+      map(snap => ({
+        results: snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune),
+        lastVisible: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
+      }))
+    );
+  }
+
   // Ponctuel
   getAllTunes(maxResults = 50): Observable<Tune[]> {
     const tunesRef = collection(this.firestore, 'tunes');
     const q = query(tunesRef, orderBy('nameLower', 'asc'), limit(maxResults));
     return from(getDocs(q)).pipe(
       map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+    );
+  }
+
+  getAllTunesPaginated(pageSize = 20, lastVisible?: any): Observable<{results: Tune[], lastVisible: any}> {
+    const tunesRef = collection(this.firestore, 'tunes');
+    let q = query(tunesRef, orderBy('nameLower', 'asc'), limit(pageSize));
+
+    if (lastVisible) {
+      q = query(q, startAfter(lastVisible));
+    }
+
+    return from(getDocs(q)).pipe(
+      map(snap => ({
+        results: snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune),
+        lastVisible: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
+      }))
     );
   }
 

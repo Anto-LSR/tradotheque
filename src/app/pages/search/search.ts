@@ -8,7 +8,7 @@ import { SearchBar } from '../../components/search-bar/search-bar';
 import { TuneCard } from '../../components/tune-card/tune-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 import { AddVersionActionComponent } from '../../components/add-version-banner/add-version-action';
-import { Subscription, of, catchError } from 'rxjs';
+import { Observable, Subscription, of, catchError } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -32,7 +32,12 @@ export class SearchComponent implements OnInit, OnDestroy {
   results: Tune[] = [];
   filteredResults: Tune[] = [];
   loading = false;
+  loadingMore = false;
   hasSearched = false;
+
+  lastVisible: any = null;
+  canLoadMore = false;
+  pageSize = 20;
 
   instruments = Object.values(Instrument);
   selectedInstrument: Instrument | null = null;
@@ -55,53 +60,76 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.selectedAuthor = (params['author'] as string) || '';
           this.selectedInstrument = (params['instrument'] as Instrument) || null;
           this.selectedTuning = (params['tuning'] as string) || null;
+
+          // Reset pour nouvelle recherche
+          this.results = [];
+          this.filteredResults = [];
+          this.lastVisible = null;
+          this.canLoadMore = false;
         }),
-        switchMap((params: any) => {
-          if (this.searchTerm) {
-            // Recherche par nom (Firestore)
-            return this.dbService.searchTunes(this.searchTerm, 50).pipe(
-              catchError(err => {
-                console.error("Erreur recherche nom:", err);
-                return of([]);
-              })
-            );
-          } else if (this.selectedInstrument) {
-            // Recherche par instrument (Firestore)
-            return this.dbService.getTunesByFilters(this.selectedInstrument, 50).pipe(
-              catchError(err => {
-                console.error("Erreur recherche instrument:", err);
-                return of([]);
-              })
-            );
-          } else {
-            // Par défaut, afficher tous les morceaux par ordre alphabétique
-            return this.dbService.getAllTunes(100).pipe(
-              catchError(err => {
-                console.error("Erreur récupération tous les morceaux:", err);
-                return of([]);
-              })
-            );
-          }
-        })
+        switchMap(() => this.performSearch())
       ).subscribe({
-        next: (results: Tune[]) => {
-          this.results = results || [];
+        next: () => {
           this.loading = false;
-          try {
-            this.applyFilters();
-            this.cdr.detectChanges();
-          } catch (e) {
-            this.filteredResults = [];
-          }
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error("Erreur globale recherche:", err);
           this.results = [];
           this.filteredResults = [];
           this.loading = false;
+          this.loadingMore = false;
         }
       })
     );
+  }
+
+  performSearch(loadMore = false): Observable<any> {
+    if (loadMore) {
+      this.loadingMore = true;
+    } else {
+      this.loading = true;
+    }
+
+    let obs: Observable<{ results: Tune[], lastVisible: any }>;
+
+    if (this.searchTerm) {
+      obs = this.dbService.searchTunesPaginated(this.searchTerm, this.pageSize, this.lastVisible);
+    } else if (this.selectedInstrument) {
+      obs = this.dbService.getTunesByFiltersPaginated(this.selectedInstrument, this.pageSize, this.lastVisible);
+    } else {
+      obs = this.dbService.getAllTunesPaginated(this.pageSize, this.lastVisible);
+    }
+
+    return obs.pipe(
+      tap(res => {
+        if (loadMore) {
+          this.results = [...this.results, ...res.results];
+        } else {
+          this.results = res.results;
+        }
+        this.lastVisible = res.lastVisible;
+        // Si on a moins de résultats que la pageSize, c'est qu'il n'y en a plus
+        this.canLoadMore = res.results.length === this.pageSize;
+
+        this.applyFilters();
+        this.loading = false;
+        this.loadingMore = false;
+        this.cdr.detectChanges();
+      }),
+      catchError(err => {
+        console.error("Erreur recherche:", err);
+        this.loading = false;
+        this.loadingMore = false;
+        return of({ results: [], lastVisible: null });
+      })
+    );
+  }
+
+  loadMore() {
+    if (this.canLoadMore && !this.loadingMore) {
+      this.performSearch(true).subscribe();
+    }
   }
 
   ngOnDestroy() {

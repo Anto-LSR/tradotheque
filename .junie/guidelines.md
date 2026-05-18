@@ -231,6 +231,7 @@ Liste des instruments disponibles (enum fixe dans le code) :
 - Barre de recherche centrale (recherche sur `name` et `aliases`)
 - Section "Morceaux populaires" : top 6 tunes triés par `totalLikes`
 - Section "Ajouts récents" : 6 dernières versions ajoutées (triées par `createdAt` desc)
+- **Optimisation lectures** : pour réduire la consommation de lectures Firestore, les résultats des sections "Morceaux populaires" et "Ajouts récents" sont mis en cache localement (localStorage) et rafraîchis toutes les 24 heures.
 
 ### 7.2 Recherche
 - Recherche en temps réel sur le champ `name` et le tableau `aliases`

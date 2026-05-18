@@ -49,7 +49,8 @@
     "INSTRUMENT": "Instrument",
     "TUNING": "Accordage",
     "KEY": "Tonalité",
-    "DESCRIPTION": "Description"
+    "DESCRIPTION": "Description",
+    "LOAD_MORE": "Charger plus"
   },
   "SEARCH": {
     "TITLE": "Rechercher un morceau",

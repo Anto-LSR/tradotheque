@@ -49,7 +49,8 @@
     "INSTRUMENT": "Instrument",
     "TUNING": "Tuning",
     "KEY": "Key",
-    "DESCRIPTION": "Description"
+    "DESCRIPTION": "Description",
+    "LOAD_MORE": "Load more"
   },
   "SEARCH": {
     "TITLE": "Search for a tune",
