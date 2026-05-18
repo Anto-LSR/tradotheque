@@ -121,17 +121,17 @@
                     <!-- Date dernière pratique sur mobile -->
                     <div class="sm:hidden mt-1">
                       @if (isOwner) {
-                        <button (click)="dateInputToLearnMobile.showPicker()" class="flex items-center gap-1.5 text-gray-500 text-[11px] bg-gray-50/80 px-2 py-1 rounded-lg border border-gray-100 active:bg-gray-100 transition-colors">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div class="relative inline-flex items-center gap-1.5 text-gray-500 text-[11px] bg-gray-50/80 px-2 py-1 rounded-lg border border-gray-100 active:bg-gray-100 transition-colors">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                           @if (entry.lastPracticedAt) {
-                            <span>{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
+                            <span class="pointer-events-none">{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
                           } @else {
-                            <span class="italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                            <span class="italic pointer-events-none">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
                           }
-                          <input #dateInputToLearnMobile type="date" class="sr-only" (change)="onDateChange($event, entry)">
-                        </button>
+                          <input type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" (change)="onDateChange($event, entry)">
+                        </div>
                       } @else {
                         <div class="flex items-center gap-1.5 text-gray-500 text-[11px]">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -149,19 +149,19 @@
                 </td>
                 <td class="py-3 px-4 hidden sm:table-cell">
                   @if (isOwner) {
-                    <button (click)="dateInputToLearn.showPicker()" class="group/date flex items-center gap-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-lg transition-colors text-left w-full">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 group-hover/date:text-primary-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="relative group/date flex items-center gap-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-lg transition-colors text-left w-full">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 pointer-events-none group-hover/date:text-primary-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                       @if (entry.lastPracticedAt) {
-                        <span class="text-gray-500 text-xs">
+                        <span class="text-gray-500 text-xs pointer-events-none">
                           {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
                         </span>
                       } @else {
-                        <span class="text-gray-400 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                        <span class="text-gray-400 text-xs italic pointer-events-none">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
                       }
-                      <input #dateInputToLearn type="date" class="sr-only" (change)="onDateChange($event, entry)">
-                    </button>
+                      <input type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" (change)="onDateChange($event, entry)">
+                    </div>
                   } @else {
                     @if (entry.lastPracticedAt) {
                       <span class="text-gray-500 text-xs">
@@ -177,16 +177,15 @@
                 </td>
                 @if (isOwner) {
                   <td class="py-3 px-4 text-right flex items-center justify-end gap-2 sm:gap-1">
-                    <button
-                      (click)="dateInputActionToLearn.showPicker()"
-                      class="text-primary-600 bg-primary-50 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl inline-flex items-center justify-center gap-1 flex-shrink-0"
+                    <div
+                      class="relative text-primary-600 bg-primary-50 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl inline-flex items-center justify-center gap-1 flex-shrink-0"
                       [title]="'REPERTOIRE.CHOOSE_DATE' | translate">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      <span class="hidden sm:inline">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
-                      <input #dateInputActionToLearn type="date" class="sr-only" (change)="onDateChange($event, entry)">
-                    </button>
+                      <span class="hidden sm:inline pointer-events-none">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
+                      <input type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" (change)="onDateChange($event, entry)">
+                    </div>
 
                     <button
                       (click)="markAsPracticed(entry)"
@@ -292,17 +291,17 @@
                       <!-- Date dernière pratique sur mobile -->
                       <div class="sm:hidden">
                         @if (isOwner) {
-                          <button (click)="dateInputLearnedMobile.showPicker()" class="flex items-center gap-1.5 text-gray-500 text-[11px] bg-gray-50/80 px-2 py-1 rounded-lg border border-gray-100 active:bg-gray-100 transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <div class="relative inline-flex items-center gap-1.5 text-gray-500 text-[11px] bg-gray-50/80 px-2 py-1 rounded-lg border border-gray-100 active:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                             @if (entry.lastPracticedAt) {
-                              <span>{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
+                              <span class="pointer-events-none">{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
                             } @else {
-                              <span class="italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                              <span class="italic pointer-events-none">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
                             }
-                            <input #dateInputLearnedMobile type="date" class="sr-only" (change)="onDateChange($event, entry)">
-                          </button>
+                            <input type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" (change)="onDateChange($event, entry)">
+                          </div>
                         } @else {
                           <div class="flex items-center gap-1.5 text-gray-500 text-[11px]">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -338,19 +337,19 @@
                 <!-- Dernière pratique -->
                 <td class="py-3 px-4 hidden sm:table-cell">
                   @if (isOwner) {
-                    <button (click)="dateInputLearned.showPicker()" class="group/date flex items-center gap-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-lg transition-colors text-left w-full">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 group-hover/date:text-primary-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="relative group/date flex items-center gap-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-lg transition-colors text-left w-full">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 pointer-events-none group-hover/date:text-primary-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                       @if (entry.lastPracticedAt) {
-                        <span class="text-gray-500 text-xs">
+                        <span class="text-gray-500 text-xs pointer-events-none">
                           {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
                         </span>
                       } @else {
-                        <span class="text-gray-400 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                        <span class="text-gray-400 text-xs italic pointer-events-none">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
                       }
-                      <input #dateInputLearned type="date" class="sr-only" (change)="onDateChange($event, entry)">
-                    </button>
+                      <input type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" (change)="onDateChange($event, entry)">
+                    </div>
                   } @else {
                     @if (entry.lastPracticedAt) {
                       <span class="text-gray-500 text-xs">
@@ -364,16 +363,15 @@
 
                 @if (isOwner) {
                   <td class="py-3 px-4 text-right flex items-center justify-end gap-2 sm:gap-1">
-                    <button
-                      (click)="dateInputActionLearned.showPicker()"
-                      class="text-primary-600 bg-primary-50 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl inline-flex items-center justify-center gap-1 flex-shrink-0"
+                    <div
+                      class="relative text-primary-600 bg-primary-50 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl inline-flex items-center justify-center gap-1 flex-shrink-0"
                       [title]="'REPERTOIRE.CHOOSE_DATE' | translate">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      <span class="hidden sm:inline">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
-                      <input #dateInputActionLearned type="date" class="sr-only" (change)="onDateChange($event, entry)">
-                    </button>
+                      <span class="hidden sm:inline pointer-events-none">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
+                      <input type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" (change)="onDateChange($event, entry)">
+                    </div>
 
                     <button
                       (click)="markAsPracticed(entry)"
