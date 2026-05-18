@@ -5,9 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
+import { RepertoireModalService } from '../../services/repertoire-modal.service';
 import { RepertoireEntry, UserProfile } from '../../models/models';
 import { Observable, of, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-repertoire',
@@ -34,6 +35,7 @@ export class RepertoireComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private db = inject(DbService);
   private auth = inject(AuthService);
+  private modalService = inject(RepertoireModalService);
   private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
@@ -64,6 +66,18 @@ export class RepertoireComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Utilisé par le template pour forcer un rafraîchissement si nécessaire
+  // Bien que l'abonnement ci-dessus devrait suffire si DbService émet les nouvelles données
+  refreshData(): void {
+    const userId = this.route.snapshot.paramMap.get('userId')!;
+    this.db.getRepertoire(userId).pipe(take(1)).subscribe(entries => {
+      this.learnedTunes = entries.filter(e => (e.status ?? 'learned') === 'learned');
+      this.toLearnTunes = entries.filter(e => e.status === 'to_learn');
+      this.onSearch();
+      this.cdr.markForCheck();
+    });
+  }
+
   onSearch(): void {
     const q = this.searchQuery.toLowerCase().trim();
     if (!q) {
@@ -82,6 +96,30 @@ export class RepertoireComponent implements OnInit, OnDestroy {
   clearSearch(): void {
     this.searchQuery = '';
     this.onSearch();
+  }
+
+  async markAsLearned(entry: RepertoireEntry): Promise<void> {
+    if (!this.currentUser || this.practicingId) return;
+
+    const instruments = await this.modalService.open(entry.tuneId, entry.tuneName, entry.instruments ?? []);
+    if (instruments === null) return; // Annulé
+
+    this.practicingId = entry.id;
+    this.cdr.markForCheck();
+    try {
+      await this.db.setRepertoireStatus(
+        this.currentUser.uid,
+        entry.tuneId,
+        entry.tuneName,
+        'learned',
+        instruments
+      );
+      // Forcer le rafraîchissement car getRepertoire (from getRepertoireDoc) n'est pas forcément temps réel
+      this.refreshData();
+    } finally {
+      this.practicingId = null;
+      this.cdr.markForCheck();
+    }
   }
 
   async markAsPracticed(entry: RepertoireEntry, date: Date = new Date()): Promise<void> {

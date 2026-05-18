@@ -51,7 +51,10 @@
     "TUNING": "Tuning",
     "KEY": "Key",
     "DESCRIPTION": "Description",
-    "LOAD_MORE": "Load more"
+    "LOAD_MORE": "Load more",
+    "JOIN_US_MESSAGE": "Join the community and create your own repertoire too!",
+    "DISCOVER_TUNES": "Discover tunes",
+    "BACK_HOME": "Back to home"
   },
   "SEARCH": {
     "TITLE": "Search for a tune",

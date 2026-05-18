@@ -5,7 +5,9 @@
     <button (click)="openPicker($event)"
       class="know-tune-btn know-tune-btn--neutral"
       [disabled]="!currentUser">
-      <i class="fas fa-plus"></i>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
       <span>{{ 'KNOW_TUNE.ADD' | translate }}</span>
     </button>
   }
@@ -13,7 +15,9 @@
   <!-- État to_learn -->
   @if (entry?.status === 'to_learn') {
     <button (click)="openPicker($event)" class="know-tune-btn know-tune-btn--to-learn">
-      <i class="fas fa-bookmark"></i>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+      </svg>
       <span>{{ 'KNOW_TUNE.TO_PRACTICE' | translate }}</span>
     </button>
   }
@@ -22,7 +26,9 @@
   @if (entry?.status === 'learned') {
     <div class="flex items-center gap-1">
       <button (click)="openPicker($event)" class="know-tune-btn know-tune-btn--learned">
-        <i class="fas fa-check-circle"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
         <span>{{ 'KNOW_TUNE.LEARNED' | translate }}</span>
       </button>
     </div>
@@ -34,31 +40,52 @@
       <div class="know-tune-picker" role="menu" (click)="$event.stopPropagation()">
         @if (!entry) {
           <button (click)="handleSetToLearn($event)" class="picker-option picker-option--to-learn">
-            <i class="fas fa-bookmark"></i> {{ 'KNOW_TUNE.TO_PRACTICE' | translate }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            {{ 'KNOW_TUNE.TO_PRACTICE' | translate }}
           </button>
           <button (click)="handleSetLearned($event)" class="picker-option picker-option--learned">
-            <i class="fas fa-check-circle"></i> {{ 'KNOW_TUNE.LEARNED' | translate }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {{ 'KNOW_TUNE.LEARNED' | translate }}
           </button>
         }
 
         @if (entry?.status === 'to_learn') {
           <button (click)="handleSetLearned($event)" class="picker-option picker-option--learned">
-            <i class="fas fa-check-circle"></i> {{ 'KNOW_TUNE.MARK_LEARNED' | translate }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {{ 'KNOW_TUNE.MARK_LEARNED' | translate }}
           </button>
           <button (click)="handleRemove($event)" class="picker-option picker-option--remove">
-            <i class="fas fa-times"></i> {{ 'KNOW_TUNE.REMOVE' | translate }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            {{ 'KNOW_TUNE.REMOVE' | translate }}
           </button>
         }
 
         @if (entry?.status === 'learned') {
           <button (click)="handleSetToLearn($event)" class="picker-option picker-option--to-learn">
-            <i class="fas fa-bookmark"></i> {{ 'KNOW_TUNE.MOVE_TO_PRACTICE' | translate }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            {{ 'KNOW_TUNE.MOVE_TO_PRACTICE' | translate }}
           </button>
           <button (click)="handleEditInstruments($event)" class="picker-option picker-option--neutral">
-            <i class="fas fa-guitar"></i> {{ 'KNOW_TUNE.EDIT_INSTRUMENTS' | translate }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+            {{ 'KNOW_TUNE.EDIT_INSTRUMENTS' | translate }}
           </button>
           <button (click)="handleRemove($event)" class="picker-option picker-option--remove">
-            <i class="fas fa-times"></i> {{ 'KNOW_TUNE.REMOVE' | translate }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            {{ 'KNOW_TUNE.REMOVE' | translate }}
           </button>
         }
       </div>

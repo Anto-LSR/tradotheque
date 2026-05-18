@@ -16,8 +16,10 @@
 
     <!-- Bouton partage (owner uniquement) -->
     @if (isOwner) {
-      <button (click)="openSharePanel()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
-        <i class="fas fa-share-alt"></i>
+      <button (click)="openSharePanel()" class="inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2 rounded-xl text-sm font-bold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+        </svg>
         {{ 'REPERTOIRE.SHARE' | translate }}
       </button>
     }
@@ -27,26 +29,31 @@
   @if (isOwner && sharePanelOpen) {
     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-8 animate-in fade-in slide-in-from-top-4 duration-200">
       <h3 class="font-bold text-amber-800 mb-2 flex items-center gap-2">
-        <i class="fas fa-link"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.826a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
         {{ 'REPERTOIRE.SHARE_TITLE' | translate }}
       </h3>
 
       @if (!profile?.repertoirePublic) {
         <p class="text-sm text-amber-700 mb-4">{{ 'REPERTOIRE.SHARE_DESCRIPTION' | translate }}</p>
         <button (click)="generateLink()" [disabled]="generatingLink"
-          class="inline-flex items-center justify-center px-6 py-2 rounded-xl text-sm font-bold bg-amber-600 text-white hover:bg-amber-700 transition-colors shadow-sm disabled:opacity-50">
+          class="inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-xl text-sm font-bold bg-amber-600 text-white hover:bg-amber-700 transition-colors shadow-sm disabled:opacity-50">
           {{ 'REPERTOIRE.GENERATE_LINK' | translate }}
         </button>
       } @else {
         <div class="flex items-center gap-2 mb-3">
           <input [value]="shareUrl" readonly
             class="flex-1 text-sm bg-white border border-amber-200 rounded-xl px-3 py-2 font-mono text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
-          <button (click)="copyLink()" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-amber-200 text-amber-600 hover:bg-amber-100 transition-colors">
-            <i class="fas" [class.fa-copy]="!copied" [class.fa-check]="copied"></i>
-          </button>
+          <button (click)="copyLink()" class="inline-flex items-center justify-center w-12 h-12 sm:w-10 sm:h-10 rounded-xl bg-white border border-amber-200 text-amber-600 hover:bg-amber-100 transition-colors">
+            <svg width="50%" height="50%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 8V5.2C8 4.0799 8 3.51984 8.21799 3.09202C8.40973 2.71569 8.71569 2.40973 9.09202 2.21799C9.51984 2 10.0799 2 11.2 2H18.8C19.9201 2 20.4802 2 20.908 2.21799C21.2843 2.40973 21.5903 2.71569 21.782 3.09202C22 3.51984 22 4.0799 22 5.2V12.8C22 13.9201 22 14.4802 21.782 14.908C21.5903 15.2843 21.2843 15.5903 20.908 15.782C20.4802 16 19.9201 16 18.8 16H16M5.2 22H12.8C13.9201 22 14.4802 22 14.908 21.782C15.2843 21.5903 15.5903 21.2843 15.782 20.908C16 20.4802 16 19.9201 16 18.8V11.2C16 10.0799 16 9.51984 15.782 9.09202C15.5903 8.71569 15.2843 8.40973 14.908 8.21799C14.4802 8 13.9201 8 12.8 8H5.2C4.0799 8 3.51984 8 3.09202 8.21799C2.71569 8.40973 2.40973 8.71569 2.21799 9.09202C2 9.51984 2 10.0799 2 11.2V18.8C2 19.9201 2 20.4802 2.21799 20.908C2.40973 21.2843 2.71569 21.5903 3.09202 21.782C3.51984 22 4.07989 22 5.2 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>          </button>
         </div>
-        <button (click)="revokeLink()" class="text-xs text-red-500 font-medium hover:underline">
-          <i class="fas fa-trash-alt mr-1"></i>
+        <button (click)="revokeLink()" class="text-xs text-red-500 font-medium hover:underline flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
           {{ 'REPERTOIRE.REVOKE_LINK' | translate }}
         </button>
       }
@@ -56,18 +63,22 @@
   <!-- Barre de recherche -->
   <div class="mb-6">
     <div class="relative">
-      <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm"></i>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
       <input
         type="text"
         [(ngModel)]="searchQuery"
         (ngModelChange)="onSearch()"
         [placeholder]="'REPERTOIRE.SEARCH_PLACEHOLDER' | translate"
-        class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400 transition-all bg-white"
+        class="w-full pl-10 pr-4 py-3 sm:py-2.5 rounded-xl border border-gray-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400 transition-all bg-white"
       />
       @if (searchQuery) {
         <button (click)="clearSearch()"
-          class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
-          <i class="fas fa-times text-sm"></i>
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       }
     </div>
@@ -76,7 +87,9 @@
   <!-- Section À travailler -->
   <section class="mb-10">
     <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
-      <i class="fas fa-bookmark text-amber-500"></i>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+      </svg>
       {{ 'REPERTOIRE.TO_PRACTICE_TITLE' | translate }}
       <span class="text-gray-400 font-normal text-base ml-1">
         ({{ filteredToLearn.length }}{{ searchQuery ? '/' + toLearnTunes.length : '' }})
@@ -87,7 +100,7 @@
       <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b border-gray-100 text-left text-xs text-gray-400 uppercase tracking-wide">
+            <tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
               <th class="px-4 pb-3 pt-4 font-semibold">{{ 'REPERTOIRE.COL_TUNE' | translate }}</th>
               <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_LAST_PRACTICE' | translate }}</th>
               <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_ADDED' | translate }}</th>
@@ -100,21 +113,52 @@
             @for (entry of filteredToLearn; track entry.id) {
               <tr class="border-b border-gray-50 last:border-0 hover:bg-amber-50/30 transition-colors group">
                 <td class="py-3 px-4">
-                  <a [routerLink]="['/tune', entry.tuneId]"
-                    class="font-medium text-gray-900 hover:text-primary-600 transition-colors">
-                    {{ entry.tuneName }}
-                  </a>
+                  <div class="flex flex-col">
+                    <a [routerLink]="['/tune', entry.tuneId]"
+                      class="font-medium text-gray-900 hover:text-primary-600 transition-colors">
+                      {{ entry.tuneName }}
+                    </a>
+                    <!-- Date dernière pratique sur mobile -->
+                    <div class="sm:hidden mt-1">
+                      @if (isOwner) {
+                        <button (click)="dateInputToLearnMobile.showPicker()" class="flex items-center gap-1.5 text-gray-500 text-[11px] bg-gray-50/80 px-2 py-1 rounded-lg border border-gray-100 active:bg-gray-100 transition-colors">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          @if (entry.lastPracticedAt) {
+                            <span>{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
+                          } @else {
+                            <span class="italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                          }
+                          <input #dateInputToLearnMobile type="date" class="sr-only" (change)="onDateChange($event, entry)">
+                        </button>
+                      } @else {
+                        <div class="flex items-center gap-1.5 text-gray-500 text-[11px]">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          @if (entry.lastPracticedAt) {
+                            <span>{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
+                          } @else {
+                            <span class="italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
                 </td>
                 <td class="py-3 px-4 hidden sm:table-cell">
                   @if (isOwner) {
                     <button (click)="dateInputToLearn.showPicker()" class="group/date flex items-center gap-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-lg transition-colors text-left w-full">
-                      <i class="fas fa-calendar-alt text-gray-300 group-hover/date:text-primary-500 transition-colors"></i>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 group-hover/date:text-primary-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
                       @if (entry.lastPracticedAt) {
                         <span class="text-gray-500 text-xs">
                           {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
                         </span>
                       } @else {
-                        <span class="text-gray-300 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                        <span class="text-gray-400 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
                       }
                       <input #dateInputToLearn type="date" class="sr-only" (change)="onDateChange($event, entry)">
                     </button>
@@ -124,20 +168,22 @@
                         {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
                       </span>
                     } @else {
-                      <span class="text-gray-300 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                      <span class="text-gray-400 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
                     }
                   }
                 </td>
                 <td class="py-3 px-4 hidden sm:table-cell">
-                  <span class="text-gray-400 text-xs">{{ entry.addedAt | date:'dd MMM yyyy' }}</span>
+                  <span class="text-gray-500 text-xs">{{ entry.addedAt | date:'dd MMM yyyy' }}</span>
                 </td>
                 @if (isOwner) {
-                  <td class="py-3 px-4 text-right flex items-center justify-end gap-1">
+                  <td class="py-3 px-4 text-right flex items-center justify-end gap-2 sm:gap-1">
                     <button
                       (click)="dateInputActionToLearn.showPicker()"
-                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-xs text-primary-600 hover:text-primary-700 font-medium px-2 py-1 rounded-lg hover:bg-primary-50 inline-flex items-center gap-1"
+                      class="text-primary-600 bg-primary-50 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl inline-flex items-center justify-center gap-1 flex-shrink-0"
                       [title]="'REPERTOIRE.CHOOSE_DATE' | translate">
-                      <i class="fas fa-calendar-plus"></i>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
                       <span class="hidden sm:inline">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
                       <input #dateInputActionToLearn type="date" class="sr-only" (change)="onDateChange($event, entry)">
                     </button>
@@ -145,21 +191,35 @@
                     <button
                       (click)="markAsPracticed(entry)"
                       [disabled]="practicingId === entry.id"
-                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-xs text-gray-400 hover:text-gray-600 font-medium px-2 py-1 rounded-lg hover:bg-gray-100 inline-flex items-center"
+                      class="hidden sm:inline-flex text-gray-500 bg-gray-100 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl items-center justify-center flex-shrink-0"
                       [title]="'REPERTOIRE.PRACTICED_TODAY' | translate">
                       @if (practicingId === entry.id) {
-                        <i class="fas fa-spinner fa-spin"></i>
+                        <svg class="animate-spin h-5 w-5 sm:h-4 sm:w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
                       } @else {
-                        <i class="fas fa-check"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
                       }
                     </button>
 
-                    <a [routerLink]="['/tune', entry.tuneId]"
-                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-[10px] uppercase tracking-wider text-green-600 hover:text-green-700 font-bold px-2 py-1 rounded-lg hover:bg-green-50 inline-flex items-center"
+                    <button (click)="markAsLearned(entry)"
+                      [disabled]="practicingId === entry.id"
+                      class="text-green-600 bg-green-50 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl inline-flex items-center justify-center gap-1 flex-shrink-0 disabled:opacity-30"
                       [title]="'REPERTOIRE.MARK_LEARNED_SHORT' | translate">
-                      <i class="fas fa-graduation-cap sm:mr-1"></i>
+                      @if (practicingId === entry.id) {
+                        <div class="h-4 w-4 border-2 border-green-600/30 border-t-green-600 rounded-full animate-spin"></div>
+                      } @else {
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                          <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+                        </svg>
+                      }
                       <span class="hidden sm:inline">{{ 'REPERTOIRE.MARK_LEARNED_SHORT' | translate }}</span>
-                    </a>
+                    </button>
                   </td>
                 }
               </tr>
@@ -169,7 +229,11 @@
       </div>
     } @else {
       <div class="bg-gray-50 rounded-2xl p-8 text-center border border-dashed border-gray-200">
-        <i class="fas fa-graduation-cap text-gray-300 text-3xl mb-3"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-400 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path d="M12 14l9-5-9-5-9 5 9 5z" />
+          <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+        </svg>
         <p class="text-gray-500 font-medium">
           {{ searchQuery ? ('COMMON.NO_RESULTS' | translate) : ('REPERTOIRE.EMPTY_TO_PRACTICE' | translate) }}
         </p>
@@ -180,7 +244,9 @@
   <!-- Section Appris -->
   <section>
     <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
-      <i class="fas fa-check-circle text-green-500"></i>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
       {{ 'REPERTOIRE.LEARNED_TITLE' | translate }}
       <span class="text-gray-400 font-normal text-base ml-1">
         ({{ filteredLearned.length }}{{ searchQuery ? '/' + learnedTunes.length : '' }})
@@ -191,7 +257,7 @@
       <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b border-gray-100 text-left text-xs text-gray-400 uppercase tracking-wide">
+            <tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
               <th class="px-4 pb-3 pt-4 font-semibold">{{ 'REPERTOIRE.COL_TUNE' | translate }}</th>
               <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_INSTRUMENTS' | translate }}</th>
               <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_LAST_PRACTICE' | translate }}</th>
@@ -205,10 +271,53 @@
               <tr class="border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors group">
                 <!-- Nom du morceau -->
                 <td class="py-3 px-4">
-                  <a [routerLink]="['/tune', entry.tuneId]"
-                    class="font-medium text-gray-900 hover:text-primary-600 transition-colors">
-                    {{ entry.tuneName }}
-                  </a>
+                  <div class="flex flex-col gap-1">
+                    <a [routerLink]="['/tune', entry.tuneId]"
+                      class="font-medium text-gray-900 hover:text-primary-600 transition-colors">
+                      {{ entry.tuneName }}
+                    </a>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                      <!-- Instruments sur mobile -->
+                      @if (entry.instruments && entry.instruments.length > 0) {
+                        <div class="flex sm:hidden flex-wrap gap-1">
+                          @for (inst of entry.instruments; track inst) {
+                            <span class="text-[9px] bg-gray-50 px-1 py-0.5 rounded border border-gray-100 text-gray-400 uppercase font-bold tracking-tight">
+                              {{ 'INSTRUMENTS.' + inst | translate }}
+                            </span>
+                          }
+                        </div>
+                      }
+
+                      <!-- Date dernière pratique sur mobile -->
+                      <div class="sm:hidden">
+                        @if (isOwner) {
+                          <button (click)="dateInputLearnedMobile.showPicker()" class="flex items-center gap-1.5 text-gray-500 text-[11px] bg-gray-50/80 px-2 py-1 rounded-lg border border-gray-100 active:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            @if (entry.lastPracticedAt) {
+                              <span>{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
+                            } @else {
+                              <span class="italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                            }
+                            <input #dateInputLearnedMobile type="date" class="sr-only" (change)="onDateChange($event, entry)">
+                          </button>
+                        } @else {
+                          <div class="flex items-center gap-1.5 text-gray-500 text-[11px]">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            @if (entry.lastPracticedAt) {
+                              <span>{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
+                            } @else {
+                              <span class="italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
                 </td>
 
                 <!-- Instruments -->
@@ -222,7 +331,7 @@
                       }
                     </div>
                   } @else {
-                    <span class="text-gray-300 text-xs italic">—</span>
+                    <span class="text-gray-400 text-xs italic">—</span>
                   }
                 </td>
 
@@ -230,13 +339,15 @@
                 <td class="py-3 px-4 hidden sm:table-cell">
                   @if (isOwner) {
                     <button (click)="dateInputLearned.showPicker()" class="group/date flex items-center gap-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-lg transition-colors text-left w-full">
-                      <i class="fas fa-calendar-alt text-gray-300 group-hover/date:text-primary-500 transition-colors"></i>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 group-hover/date:text-primary-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
                       @if (entry.lastPracticedAt) {
                         <span class="text-gray-500 text-xs">
                           {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
                         </span>
                       } @else {
-                        <span class="text-gray-300 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                        <span class="text-gray-400 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
                       }
                       <input #dateInputLearned type="date" class="sr-only" (change)="onDateChange($event, entry)">
                     </button>
@@ -246,19 +357,20 @@
                         {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
                       </span>
                     } @else {
-                      <span class="text-gray-300 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                      <span class="text-gray-400 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
                     }
                   }
                 </td>
 
-                <!-- Actions (owner uniquement) -->
                 @if (isOwner) {
-                  <td class="py-3 px-4 text-right flex items-center justify-end gap-1">
+                  <td class="py-3 px-4 text-right flex items-center justify-end gap-2 sm:gap-1">
                     <button
                       (click)="dateInputActionLearned.showPicker()"
-                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-xs text-primary-600 hover:text-primary-700 font-medium px-2 py-1 rounded-lg hover:bg-primary-50 inline-flex items-center gap-1"
+                      class="text-primary-600 bg-primary-50 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl inline-flex items-center justify-center gap-1 flex-shrink-0"
                       [title]="'REPERTOIRE.CHOOSE_DATE' | translate">
-                      <i class="fas fa-calendar-plus"></i>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
                       <span class="hidden sm:inline">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
                       <input #dateInputActionLearned type="date" class="sr-only" (change)="onDateChange($event, entry)">
                     </button>
@@ -266,12 +378,17 @@
                     <button
                       (click)="markAsPracticed(entry)"
                       [disabled]="practicingId === entry.id"
-                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-xs text-gray-400 hover:text-gray-600 font-medium px-2 py-1 rounded-lg hover:bg-gray-100 inline-flex items-center"
+                      class="hidden sm:inline-flex text-gray-500 bg-gray-100 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl items-center justify-center flex-shrink-0"
                       [title]="'REPERTOIRE.PRACTICED_TODAY' | translate">
                       @if (practicingId === entry.id) {
-                        <i class="fas fa-spinner fa-spin"></i>
+                        <svg class="animate-spin h-5 w-5 sm:h-4 sm:w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
                       } @else {
-                        <i class="fas fa-check"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
                       }
                     </button>
                   </td>
@@ -283,7 +400,9 @@
       </div>
     } @else {
       <div class="bg-gray-50 rounded-2xl p-8 text-center border border-dashed border-gray-200">
-        <i class="fas fa-book-open text-gray-300 text-3xl mb-3"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-400 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
         <p class="text-gray-500 font-medium">
           {{ searchQuery ? ('COMMON.NO_RESULTS' | translate) : ('REPERTOIRE.EMPTY_LEARNED' | translate) }}
         </p>

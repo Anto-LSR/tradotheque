@@ -2,12 +2,17 @@
 
   @if (loading) {
     <div class="flex flex-col items-center justify-center py-20 text-gray-400">
-      <i class="fas fa-circle-notch fa-spin text-4xl mb-4"></i>
+      <svg class="animate-spin h-10 w-10 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
       <p>{{ 'COMMON.LOADING' | translate }}</p>
     </div>
   } @else if (error) {
     <div class="bg-red-50 border border-red-200 rounded-2xl p-8 text-center">
-      <i class="fas fa-exclamation-triangle text-red-500 text-3xl mb-4"></i>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
       <h1 class="text-xl font-black text-red-900 mb-2">{{ 'REPERTOIRE.INVALID_TOKEN' | translate }}</h1>
       <a routerLink="/" class="text-red-600 font-bold hover:underline">
         {{ 'COMMON.BACK_HOME' | translate }}
@@ -30,7 +35,9 @@
     <!-- Section Appris -->
     <section>
       <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
-        <i class="fas fa-check-circle text-green-500"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
         {{ 'REPERTOIRE.LEARNED_TITLE' | translate }}
         <span class="text-gray-400 font-normal text-base ml-1">({{ learnedTunes.length }})</span>
       </h2>
@@ -41,21 +48,35 @@
             <a [routerLink]="['/tune', entry.tuneId]"
               class="flex items-center p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:border-green-200 hover:bg-green-50/30 transition-all group">
               <div class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center mr-4 group-hover:bg-green-100 transition-colors">
-                <i class="fas fa-music text-gray-400 group-hover:text-green-500"></i>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 group-hover:text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                </svg>
               </div>
               <div class="flex flex-col flex-1 min-w-0">
                 <span class="font-bold text-gray-900 truncate">{{ entry.tuneName }}</span>
-                @if (entry.instruments && entry.instruments.length > 0) {
-                  <div class="flex flex-wrap gap-1 mt-1.5">
+
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
+                  @if (entry.instruments && entry.instruments.length > 0) {
                     @for (inst of entry.instruments; track inst) {
-                      <span class="text-[10px] bg-white px-2 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-black tracking-wider">
+                      <span class="text-[9px] bg-white px-1.5 py-0.5 rounded border border-gray-100 text-gray-400 uppercase font-black tracking-wider">
                         {{ 'INSTRUMENTS.' + inst | translate }}
                       </span>
                     }
-                  </div>
-                }
+                  }
+
+                  @if (entry.lastPracticedAt) {
+                    <div class="flex items-center gap-1 text-gray-400 text-[10px]">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <span>{{ entry.lastPracticedAt | date:'dd MMM yyyy' }}</span>
+                    </div>
+                  }
+                </div>
               </div>
-              <i class="fas fa-chevron-right text-gray-300 group-hover:text-green-500 text-xs ml-2"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-300 group-hover:text-green-500 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
             </a>
           }
         </div>

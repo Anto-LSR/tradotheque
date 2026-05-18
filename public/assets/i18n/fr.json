@@ -51,7 +51,10 @@
     "TUNING": "Accordage",
     "KEY": "Tonalité",
     "DESCRIPTION": "Description",
-    "LOAD_MORE": "Charger plus"
+    "LOAD_MORE": "Charger plus",
+    "JOIN_US_MESSAGE": "Vous aussi, rejoignez la communauté et créez votre propre répertoire !",
+    "DISCOVER_TUNES": "Découvrir les morceaux",
+    "BACK_HOME": "Retour à l'accueil"
   },
   "SEARCH": {
     "TITLE": "Rechercher un morceau",
