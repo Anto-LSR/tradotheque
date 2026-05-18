@@ -29,8 +29,10 @@ export class CommonTunesComponent implements OnInit {
           this.db.getRepertoire(this.userId)
         ]).pipe(
           map(([myRep, theirRep]) => {
-            const myTuneIds = new Set(myRep.map(e => e.tuneId));
-            return theirRep.filter(e => myTuneIds.has(e.tuneId));
+            const myLearned = myRep.filter(e => (e.status ?? 'learned') === 'learned');
+            const theirLearned = theirRep.filter(e => (e.status ?? 'learned') === 'learned');
+            const myTuneIds = new Set(myLearned.map(e => e.tuneId));
+            return theirLearned.filter(e => myTuneIds.has(e.tuneId));
           })
         );
       })

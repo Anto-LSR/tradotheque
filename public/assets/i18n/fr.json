@@ -6,6 +6,7 @@
     "MOBILE_SUBMIT": "Ajouter",
     "JAM": "Jam",
     "HOW_IT_WORKS": "Comment ça marche ?",
+    "REPERTOIRE": "Répertoire",
     "PROFILE": "Mon Profil",
     "LOGOUT": "Déconnexion",
     "LOGIN": "Connexion"
@@ -195,7 +196,8 @@
     "NO_CONTRIBUTIONS_MESSAGE": "Cet utilisateur n'a pas encore partagé de version.",
     "REPERTOIRE": "Répertoire",
     "EMPTY_REPERTOIRE": "Répertoire vide pour le moment.",
-    "COMMON_TUNES": "Morceaux en commun"
+    "COMMON_TUNES": "Morceaux en commun",
+    "VIEW_FULL_REPERTOIRE": "Voir le répertoire complet"
   },
   "SEARCH_BAR": {
     "PLACEHOLDER": "Rechercher un morceau (ex: Arkansas Traveler...)",
@@ -209,15 +211,30 @@
     "CANCEL": "Annuler"
   },
   "KNOW_TUNE": {
-    "TO_LEARN": "À apprendre",
+    "ADD": "Ajouter au répertoire",
+    "TO_PRACTICE": "À travailler",
     "LEARNED": "Appris",
-    "ADD_TO_REPERTOIRE": "Ajouter à mon répertoire",
-    "REMOVE_FROM_REPERTOIRE": "Retirer de mon répertoire",
+    "MARK_LEARNED": "Marquer comme appris",
+    "MOVE_TO_PRACTICE": "Mettre en pratique",
     "EDIT_INSTRUMENTS": "Modifier les instruments",
-    "LOGIN_REQUIRED": "Connectez-vous pour gérer votre répertoire !",
-    "REMOVE_CONFIRM": "Retirer \"{{ name }}\" de votre répertoire ?",
-    "ERROR_UPDATE": "Une erreur est survenue lors de la mise à jour du répertoire.",
-    "ERROR_SAVE": "Une erreur est survenue lors de l'enregistrement."
+    "REMOVE": "Retirer du répertoire",
+    "CHANGE_STATUS": "Modifier le statut"
+  },
+  "REPERTOIRE": {
+    "PAGE_TITLE": "Répertoire de {{name}}",
+    "LEARNED_COUNT": "appris",
+    "TO_PRACTICE_COUNT": "à travailler",
+    "LEARNED_TITLE": "Morceaux appris",
+    "TO_PRACTICE_TITLE": "À travailler",
+    "EMPTY_LEARNED": "Aucun morceau appris pour l'instant.",
+    "EMPTY_TO_PRACTICE": "Aucun morceau en liste d'entraînement.",
+    "SHARE": "Partager",
+    "SHARE_TITLE": "Partager mon répertoire",
+    "SHARE_DESCRIPTION": "Génère un lien unique pour que n'importe qui puisse consulter tes morceaux appris.",
+    "GENERATE_LINK": "Générer un lien de partage",
+    "REVOKE_LINK": "Révoquer ce lien",
+    "SHARED_BY": "Répertoire partagé par {{name}}",
+    "INVALID_TOKEN": "Ce lien de partage n'est pas valide ou a été révoqué."
   },
   "TUNE_CARD": {
     "TOTAL_LIKES": "{{ count }} likes au total"

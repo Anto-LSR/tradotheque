@@ -12,6 +12,8 @@ export const routes: Routes = [
   { path: 'jam/:sessionId', loadComponent: () => import('./pages/jam-session/jam-session').then(m => m.JamSessionComponent) },
   { path: 'submit', loadComponent: () => import('./pages/submit-version/submit-version').then(m => m.SubmitVersionComponent), canActivate: [authGuard] },
   { path: 'edit/:versionId', loadComponent: () => import('./pages/submit-version/submit-version').then(m => m.SubmitVersionComponent), canActivate: [authGuard] },
+  { path: 'repertoire/share/:token', loadComponent: () => import('./pages/repertoire-shared/repertoire-shared.component').then(m => m.RepertoireSharedComponent) },
+  { path: 'repertoire/:userId', loadComponent: () => import('./pages/repertoire/repertoire.component').then(m => m.RepertoireComponent) },
   { path: 'profile/:userId', loadComponent: () => import('./pages/profile/profile').then(m => m.ProfileComponent) },
   { path: 'settings', loadComponent: () => import('./pages/settings/settings').then(m => m.SettingsComponent), canActivate: [authGuard] },
   { path: 'auth', loadComponent: () => import('./pages/auth/auth').then(m => m.AuthComponent) },

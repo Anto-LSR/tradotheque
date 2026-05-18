@@ -1,13 +1,12 @@
-import { Component, Input, OnInit, OnDestroy, inject, DestroyRef, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, HostListener, ViewChild, ElementRef, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { Subject, of } from 'rxjs';
+import { takeUntil, switchMap } from 'rxjs/operators';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
-import { Observable, of, Subscription } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
 import { RepertoireEntry } from '../../models/models';
 import { RepertoireModalService } from '../../services/repertoire-modal.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-know-tune-button',
@@ -18,109 +17,141 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KnowTuneButtonComponent implements OnInit, OnDestroy {
-  @Input() tuneId!: string;
-  @Input() tuneName!: string;
+  @Input({ required: true }) tuneId!: string;
+  @Input({ required: true }) tuneName!: string;
 
-  private db = inject(DbService);
+  @ViewChild('buttonContainer') buttonContainer!: ElementRef;
+
+  currentUser: any = null;
+  entry: RepertoireEntry | undefined = undefined;
+  pickerOpen = false;
+  loading = false;
+  private destroy$ = new Subject<void>();
+
   private auth = inject(AuthService);
-  private translate = inject(TranslateService);
+  private db = inject(DbService);
   private modalService = inject(RepertoireModalService);
-  private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
 
-  private currentUser: any = null;
-  public isInRepertoire = false;
-  public currentEntry: RepertoireEntry | undefined = undefined;
-
-  ngOnInit() {
-    this.auth.user$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
-      this.currentUser = user;
-      if (!user) {
-        this.isInRepertoire = false;
-        this.currentEntry = undefined;
-        this.cdr.markForCheck();
-        return;
-      }
-
-      this.db.isInRepertoire(user.uid, this.tuneId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(val => {
-          this.isInRepertoire = val;
+  ngOnInit(): void {
+    this.auth.user$.pipe(
+      takeUntil(this.destroy$),
+      switchMap(user => {
+        this.currentUser = user;
+        if (!user) {
+          this.entry = undefined;
           this.cdr.markForCheck();
-        });
-
-      this.db.getRepertoireEntry(user.uid, this.tuneId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(val => {
-          this.currentEntry = val;
-          this.cdr.markForCheck();
-        });
+          return of(undefined);
+        }
+        return this.db.getRepertoireEntry(user.uid, this.tuneId);
+      })
+    ).subscribe(entry => {
+      this.entry = entry;
+      this.cdr.markForCheck();
     });
   }
 
-  ngOnDestroy() {}
-
-  async toggle(event: Event) {
+  openPicker(event: Event): void {
     event.stopPropagation();
-    if (!this.currentUser) {
-      alert(this.translate.instant('KNOW_TUNE.LOGIN_REQUIRED'));
-      return;
-    }
-
-    if (this.isInRepertoire) {
-      // Si déjà dans le répertoire, on supprime directement
-      const confirmMsg = this.translate.instant('KNOW_TUNE.REMOVE_CONFIRM', { name: this.tuneName });
-      if (confirm(confirmMsg)) {
-        try {
-          // Optimistic update
-          const oldStatus = this.isInRepertoire;
-          this.isInRepertoire = false;
-          await this.db.toggleRepertoire(this.currentUser.uid, this.tuneId, this.tuneName, true);
-        } catch (e) {
-          console.error(e);
-          // Rollback
-          this.isInRepertoire = true;
-          alert(this.translate.instant('KNOW_TUNE.ERROR_UPDATE'));
-        }
-      }
-    } else {
-      // Si pas dans le répertoire, on ouvre la modale via le service global
-      const instruments = await this.modalService.open(this.tuneId, this.tuneName, []);
-      if (instruments) {
-        this.onModalValidate(instruments);
-      }
-    }
+    if (!this.currentUser) return; // bouton disabled, cas de sécurité
+    this.pickerOpen = !this.pickerOpen;
+    this.cdr.markForCheck();
   }
 
-  async editInstruments(event: Event) {
+  // Marquer "À travailler" — pas de modale instruments
+  async handleSetToLearn(event: Event): Promise<void> {
     event.stopPropagation();
-    if (this.currentEntry) {
-      const initialInstruments = this.currentEntry.instruments || [];
-      const instruments = await this.modalService.open(this.tuneId, this.tuneName, initialInstruments);
-      if (instruments) {
-        this.onModalValidate(instruments);
-      }
-    }
-  }
-
-  async onModalValidate(instruments: string[]) {
-    if (!this.currentUser) return;
-
+    this.pickerOpen = false;
+    if (!this.currentUser || this.loading) return;
+    this.loading = true;
+    this.cdr.markForCheck();
     try {
-      // Optimistic update
-      this.isInRepertoire = true;
-      await this.db.toggleRepertoire(this.currentUser.uid, this.tuneId, this.tuneName, false, instruments);
-      // Re-fetch entry to get updated instruments and correctly sync state
-      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(entry => {
-          this.currentEntry = entry;
-          this.cdr.markForCheck();
-        });
-    } catch (e) {
-      console.error(e);
-      this.isInRepertoire = false;
-      alert(this.translate.instant('KNOW_TUNE.ERROR_SAVE'));
+      await this.db.setRepertoireStatus(this.currentUser.uid, this.tuneId, this.tuneName, 'to_learn');
+      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId).subscribe(e => {
+        this.entry = e;
+        this.cdr.markForCheck();
+      });
+    } finally {
+      this.loading = false;
+      this.cdr.markForCheck();
     }
+  }
+
+  // Marquer "Appris" — ouvrir modale instruments
+  async handleSetLearned(event: Event): Promise<void> {
+    event.stopPropagation();
+    this.pickerOpen = false;
+    if (!this.currentUser || this.loading) return;
+
+    const currentInstruments = this.entry?.instruments ?? [];
+    const instruments = await this.modalService.open(this.tuneId, this.tuneName, currentInstruments);
+    if (instruments === null) return; // annulé
+
+    this.loading = true;
+    this.cdr.markForCheck();
+    try {
+      await this.db.setRepertoireStatus(
+        this.currentUser.uid, this.tuneId, this.tuneName, 'learned', instruments
+      );
+      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId).subscribe(e => {
+        this.entry = e;
+        this.cdr.markForCheck();
+      });
+    } finally {
+      this.loading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  // Modifier les instruments (état learned uniquement)
+  async handleEditInstruments(event: Event): Promise<void> {
+    event.stopPropagation();
+    this.pickerOpen = false;
+    if (!this.currentUser || this.loading) return;
+
+    const currentInstruments = this.entry?.instruments ?? [];
+    const instruments = await this.modalService.open(this.tuneId, this.tuneName, currentInstruments);
+    if (instruments === null) return;
+
+    this.loading = true;
+    this.cdr.markForCheck();
+    try {
+      await this.db.updateRepertoireInstruments(this.currentUser.uid, this.tuneId, instruments);
+      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId).subscribe(e => {
+        this.entry = e;
+        this.cdr.markForCheck();
+      });
+    } finally {
+      this.loading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async handleRemove(event: Event): Promise<void> {
+    event.stopPropagation();
+    this.pickerOpen = false;
+    if (!this.currentUser || this.loading) return;
+    this.loading = true;
+    this.cdr.markForCheck();
+    try {
+      await this.db.removeFromRepertoire(this.currentUser.uid, this.tuneId);
+      this.entry = undefined;
+    } finally {
+      this.loading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (this.buttonContainer && !this.buttonContainer.nativeElement.contains(event.target)) {
+      this.pickerOpen = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

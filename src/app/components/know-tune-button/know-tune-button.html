@@ -1,22 +1,68 @@
-<div class="flex items-center gap-1">
-  <button
-    (click)="toggle($event)"
-    class="know-tune-btn"
-    [ngClass]="{'active': isInRepertoire}"
-    [title]="isInRepertoire ? ('KNOW_TUNE.REMOVE_FROM_REPERTOIRE' | translate) : ('KNOW_TUNE.ADD_TO_REPERTOIRE' | translate)"
-  >
-    <i class="fas" [ngClass]="isInRepertoire ? 'fa-check-circle' : 'fa-circle-plus'"></i>
-    <span>{{ isInRepertoire ? ('KNOW_TUNE.LEARNED' | translate) : ('KNOW_TUNE.TO_LEARN' | translate) }}</span>
-  </button>
+<div class="relative inline-block" #buttonContainer>
 
-  <button
-    *ngIf="isInRepertoire"
-    (click)="editInstruments($event)"
-    class="p-2 text-gray-400 hover:text-indigo-600 transition-colors rounded-xl hover:bg-indigo-50"
-    [title]="'KNOW_TUNE.EDIT_INSTRUMENTS' | translate"
-  >
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-    </svg>
-  </button>
+  <!-- État neutre -->
+  @if (!entry) {
+    <button (click)="openPicker($event)"
+      class="know-tune-btn know-tune-btn--neutral"
+      [disabled]="!currentUser">
+      <i class="fas fa-plus"></i>
+      <span>{{ 'KNOW_TUNE.ADD' | translate }}</span>
+    </button>
+  }
+
+  <!-- État to_learn -->
+  @if (entry?.status === 'to_learn') {
+    <button (click)="openPicker($event)" class="know-tune-btn know-tune-btn--to-learn">
+      <i class="fas fa-bookmark"></i>
+      <span>{{ 'KNOW_TUNE.TO_PRACTICE' | translate }}</span>
+    </button>
+  }
+
+  <!-- État learned -->
+  @if (entry?.status === 'learned') {
+    <div class="flex items-center gap-1">
+      <button (click)="openPicker($event)" class="know-tune-btn know-tune-btn--learned">
+        <i class="fas fa-check-circle"></i>
+        <span>{{ 'KNOW_TUNE.LEARNED' | translate }}</span>
+      </button>
+    </div>
+  }
+
+  <!-- Picker inline -->
+  @if (pickerOpen) {
+    <div class="know-tune-picker" role="menu" (click)="$event.stopPropagation()">
+
+      @if (!entry) {
+        <button (click)="handleSetToLearn($event)" class="picker-option picker-option--to-learn">
+          <i class="fas fa-bookmark"></i> {{ 'KNOW_TUNE.TO_PRACTICE' | translate }}
+        </button>
+        <button (click)="handleSetLearned($event)" class="picker-option picker-option--learned">
+          <i class="fas fa-check-circle"></i> {{ 'KNOW_TUNE.LEARNED' | translate }}
+        </button>
+      }
+
+      @if (entry?.status === 'to_learn') {
+        <button (click)="handleSetLearned($event)" class="picker-option picker-option--learned">
+          <i class="fas fa-check-circle"></i> {{ 'KNOW_TUNE.MARK_LEARNED' | translate }}
+        </button>
+        <button (click)="handleRemove($event)" class="picker-option picker-option--remove">
+          <i class="fas fa-times"></i> {{ 'KNOW_TUNE.REMOVE' | translate }}
+        </button>
+      }
+
+      @if (entry?.status === 'learned') {
+        <button (click)="handleSetToLearn($event)" class="picker-option picker-option--to-learn">
+          <i class="fas fa-bookmark"></i> {{ 'KNOW_TUNE.MOVE_TO_PRACTICE' | translate }}
+        </button>
+        <button (click)="handleEditInstruments($event)" class="picker-option picker-option--neutral">
+          <i class="fas fa-guitar"></i> {{ 'KNOW_TUNE.EDIT_INSTRUMENTS' | translate }}
+        </button>
+        <button (click)="handleRemove($event)" class="picker-option picker-option--remove">
+          <i class="fas fa-times"></i> {{ 'KNOW_TUNE.REMOVE' | translate }}
+        </button>
+      }
+
+    </div>
+  }
+
 </div>

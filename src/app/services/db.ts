@@ -23,7 +23,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable, from, of, shareReplay } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant } from '../models/models';
+import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -559,17 +559,82 @@ export class DbService {
   }
 
   // ─────────────────────────────────────────────
+  // PARTAGE
+  // ─────────────────────────────────────────────
+
+  // Générer et sauvegarder un shareToken sur le profil utilisateur
+  async generateShareToken(userId: string): Promise<string> {
+    const token = crypto.randomUUID();
+    const userRef = doc(this.firestore, `users/${userId}`);
+    await updateDoc(userRef, { shareToken: token, repertoirePublic: true });
+    return token;
+  }
+
+  // Désactiver le partage (supprimer le token)
+  async revokeShareToken(userId: string): Promise<void> {
+    const userRef = doc(this.firestore, `users/${userId}`);
+    await updateDoc(userRef, { shareToken: null, repertoirePublic: false });
+  }
+
+  // Trouver un utilisateur par son shareToken
+  async getUserByShareToken(token: string): Promise<UserProfile | null> {
+    const q = query(
+      collection(this.firestore, 'users'),
+      where('shareToken', '==', token),
+      limit(1)
+    );
+    const snap = await getDocs(q);
+    if (snap.empty) return null;
+    return { uid: snap.docs[0].id, ...snap.docs[0].data() } as UserProfile;
+  }
+
+  // ─────────────────────────────────────────────
   // RÉPERTOIRE
   // ─────────────────────────────────────────────
 
-  async toggleRepertoire(userId: string, tuneId: string, tuneName: string, currentState: boolean, instruments: string[] = []) {
+  // Créer ou mettre à jour le statut d'un morceau dans le répertoire
+  async setRepertoireStatus(
+    userId: string,
+    tuneId: string,
+    tuneName: string,
+    status: RepertoireStatus,
+    instruments: string[] = []
+  ): Promise<void> {
     const entryId = `${userId}_${tuneId}`;
     const entryRef = doc(this.firestore, `repertoire/${entryId}`);
-    if (currentState) {
-      await deleteDoc(entryRef);
+    const snap = await getDoc(entryRef);
+    if (snap.exists()) {
+      const updateData: any = { status };
+      if (status === 'learned' && instruments.length > 0) {
+        updateData.instruments = instruments;
+      }
+      await updateDoc(entryRef, updateData);
+      // Ne pas écraser les instruments existants lors d'un changement de statut seul
     } else {
-      await setDoc(entryRef, { userId, tuneId, tuneName, addedAt: new Date(), instruments });
+      await setDoc(entryRef, {
+        userId,
+        tuneId,
+        tuneName,
+        addedAt: new Date(),
+        status,
+        instruments,
+      });
     }
+  }
+
+  // Mettre à jour les instruments d'une entrée existante
+  async updateRepertoireInstruments(
+    userId: string,
+    tuneId: string,
+    instruments: string[]
+  ): Promise<void> {
+    const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
+    await updateDoc(entryRef, { instruments });
+  }
+
+  // Retirer du répertoire (état neutre)
+  async removeFromRepertoire(userId: string, tuneId: string): Promise<void> {
+    await deleteDoc(doc(this.firestore, `repertoire/${userId}_${tuneId}`));
   }
 
   // Ponctuel — PAS besoin de temps réel, 1 lecture au lieu d'un listener permanent par tune
@@ -582,16 +647,29 @@ export class DbService {
   getRepertoireEntry(userId: string, tuneId: string): Observable<RepertoireEntry | undefined> {
     const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
     return from(getDoc(entryRef)).pipe(
-      map(snap => snap.exists() ? ({ id: snap.id, ...snap.data() } as RepertoireEntry) : undefined)
+      map(snap => {
+        if (!snap.exists()) return undefined;
+        const entry = { id: snap.id, ...snap.data() } as RepertoireEntry;
+        if (!entry.status) entry.status = 'learned'; // fallback documents legacy
+        return entry;
+      })
     );
   }
 
   // Ponctuel — page profil
   getRepertoire(userId: string): Observable<RepertoireEntry[]> {
     const repertoireRef = collection(this.firestore, 'repertoire');
-    const q = query(repertoireRef, where('userId', '==', userId), orderBy('addedAt', 'desc'));
+    const q = query(repertoireRef, where('userId', '==', userId));
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as RepertoireEntry))
+      map(snap => snap.docs.map(d => {
+        const entry = { id: d.id, ...d.data() } as RepertoireEntry;
+        if (!entry.status) entry.status = 'learned'; // fallback documents legacy
+        return entry;
+      }).sort((a, b) => {
+        const timeA = a.addedAt?.seconds || 0;
+        const timeB = b.addedAt?.seconds || 0;
+        return timeB - timeA;
+      }))
     );
   }
 
@@ -615,8 +693,10 @@ export class DbService {
           where('userId', 'in', chunk)
         );
         const snap = await getDocs(q);
-        snap.docs.forEach(doc => {
-          const data = doc.data() as RepertoireEntry;
+        snap.docs.forEach(docSnap => {
+          const data = { ...docSnap.data() } as RepertoireEntry;
+          if (!data.status) data.status = 'learned'; // fallback legacy
+          if (data.status !== 'learned') return;     // ← ignorer les 'to_learn' en jam
           const userId = data.userId;
           const existing = result.get(userId) ?? [];
           result.set(userId, [...existing, data]);

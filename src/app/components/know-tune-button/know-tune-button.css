@@ -1,15 +1,22 @@
 .know-tune-btn {
-  @apply flex items-center gap-1 px-3 py-1 rounded-full transition-all duration-200 text-sm font-medium border;
+  @apply inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-150;
 }
-
-.know-tune-btn:not(.active) {
-  @apply bg-white border-gray-300 text-gray-600 hover:border-primary-600 hover:text-primary-600 hover:bg-primary-600/5;
+.know-tune-btn--neutral {
+  @apply text-gray-400 border border-dashed border-gray-300 hover:border-gray-400 hover:text-gray-600 disabled:opacity-40 disabled:cursor-not-allowed;
 }
-
-.know-tune-btn.active {
-  @apply bg-primary-600 border-primary-600 text-white shadow-sm;
+.know-tune-btn--to-learn {
+  @apply text-amber-600 bg-amber-50 border border-amber-200 hover:bg-amber-100;
 }
-
-.know-tune-btn i {
-  @apply text-base;
+.know-tune-btn--learned {
+  @apply text-green-600 bg-green-50 border border-green-200 hover:bg-green-100;
 }
+.know-tune-picker {
+  @apply absolute top-full left-0 mt-1 z-50 bg-white border border-gray-200 rounded-xl shadow-lg p-1 flex flex-col gap-0.5 min-w-max;
+}
+.picker-option {
+  @apply inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors w-full text-left whitespace-nowrap;
+}
+.picker-option--neutral  { @apply text-gray-600 hover:bg-gray-50; }
+.picker-option--to-learn { @apply text-amber-600 hover:bg-amber-50; }
+.picker-option--learned  { @apply text-green-600 hover:bg-green-50; }
+.picker-option--remove   { @apply text-red-400 hover:bg-red-50 border-t border-gray-100 mt-1 pt-2; }

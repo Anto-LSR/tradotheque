@@ -41,6 +41,8 @@ export interface UserProfile {
   photoURL?: string;
   bio?: string;
   createdAt: any;
+  shareToken?: string;
+  repertoirePublic?: boolean;
 }
 
 export interface Like {
@@ -71,12 +73,15 @@ export interface Comment {
   isDeleted?: boolean;
 }
 
+export type RepertoireStatus = 'to_learn' | 'learned';
+
 export interface RepertoireEntry {
   id: string; // userId_tuneId
   userId: string;
   tuneId: string;
   tuneName: string;
   addedAt: any;
+  status: RepertoireStatus;
   instruments?: string[];
 }
 

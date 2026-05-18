@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
 import { RepertoireEntry } from '../../models/models';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -19,7 +19,9 @@ export class RepertoireListComponent implements OnInit {
 
   ngOnInit() {
     if (!this.userId) return;
-    this.repertoire$ = this.db.getRepertoire(this.userId);
+    this.repertoire$ = this.db.getRepertoire(this.userId).pipe(
+      map(entries => entries.filter(e => (e.status ?? 'learned') === 'learned'))
+    );
   }
 
   trackById(index: number, item: any): string {

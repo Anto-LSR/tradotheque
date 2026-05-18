@@ -1,0 +1,77 @@
+<div class="max-w-3xl mx-auto px-4 py-8">
+
+  @if (loading) {
+    <div class="flex flex-col items-center justify-center py-20 text-gray-400">
+      <i class="fas fa-circle-notch fa-spin text-4xl mb-4"></i>
+      <p>{{ 'COMMON.LOADING' | translate }}</p>
+    </div>
+  } @else if (error) {
+    <div class="bg-red-50 border border-red-200 rounded-2xl p-8 text-center">
+      <i class="fas fa-exclamation-triangle text-red-500 text-3xl mb-4"></i>
+      <h1 class="text-xl font-black text-red-900 mb-2">{{ 'REPERTOIRE.INVALID_TOKEN' | translate }}</h1>
+      <a routerLink="/" class="text-red-600 font-bold hover:underline">
+        {{ 'COMMON.BACK_HOME' | translate }}
+      </a>
+    </div>
+  } @else {
+    <!-- Header -->
+    <div class="flex items-center gap-4 mb-8">
+      <img [src]="profile?.photoURL || 'https://ui-avatars.com/api/?name=' + (profile?.pseudonym || profile?.displayName || 'A') + '&background=random'" class="w-14 h-14 rounded-full border-2 border-green-100 p-0.5" alt="">
+      <div>
+        <h1 class="text-2xl font-black text-gray-900 leading-tight">
+          {{ 'REPERTOIRE.SHARED_BY' | translate : { name: profile?.pseudonym || profile?.displayName } }}
+        </h1>
+        <p class="text-sm text-gray-500">
+          <span class="font-bold text-green-600">{{ learnedTunes.length }}</span> {{ 'REPERTOIRE.LEARNED_COUNT' | translate }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Section Appris -->
+    <section>
+      <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fas fa-check-circle text-green-500"></i>
+        {{ 'REPERTOIRE.LEARNED_TITLE' | translate }}
+        <span class="text-gray-400 font-normal text-base ml-1">({{ learnedTunes.length }})</span>
+      </h2>
+
+      @if (learnedTunes.length > 0) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          @for (entry of learnedTunes; track entry.id) {
+            <a [routerLink]="['/tune', entry.tuneId]"
+              class="flex items-center p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:border-green-200 hover:bg-green-50/30 transition-all group">
+              <div class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center mr-4 group-hover:bg-green-100 transition-colors">
+                <i class="fas fa-music text-gray-400 group-hover:text-green-500"></i>
+              </div>
+              <div class="flex flex-col flex-1 min-w-0">
+                <span class="font-bold text-gray-900 truncate">{{ entry.tuneName }}</span>
+                @if (entry.instruments && entry.instruments.length > 0) {
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    @for (inst of entry.instruments; track inst) {
+                      <span class="text-[10px] bg-white px-2 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-black tracking-wider">
+                        {{ 'INSTRUMENTS.' + inst | translate }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+              <i class="fas fa-chevron-right text-gray-300 group-hover:text-green-500 text-xs ml-2"></i>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="bg-gray-50 rounded-2xl p-8 text-center border border-dashed border-gray-200">
+          <p class="text-gray-500 font-medium">{{ 'REPERTOIRE.EMPTY_LEARNED' | translate }}</p>
+        </div>
+      }
+    </section>
+
+    <div class="mt-12 pt-8 border-t border-gray-100 text-center">
+      <p class="text-sm text-gray-400 mb-4">{{ 'COMMON.JOIN_US_MESSAGE' | translate }}</p>
+      <a routerLink="/" class="inline-flex items-center justify-center px-6 py-2 rounded-xl text-sm font-bold bg-primary-600 text-white hover:bg-primary-700 transition-colors shadow-sm">
+        {{ 'COMMON.DISCOVER_TUNES' | translate }}
+      </a>
+    </div>
+  }
+
+</div>

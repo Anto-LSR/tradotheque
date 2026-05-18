@@ -6,6 +6,7 @@
     "MOBILE_SUBMIT": "Add",
     "JAM": "Jam",
     "HOW_IT_WORKS": "How it works",
+    "REPERTOIRE": "Repertoire",
     "PROFILE": "My Profile",
     "LOGOUT": "Logout",
     "LOGIN": "Login"
@@ -195,7 +196,8 @@
     "NO_CONTRIBUTIONS_MESSAGE": "This user hasn't shared any versions yet.",
     "REPERTOIRE": "Repertoire",
     "EMPTY_REPERTOIRE": "Empty repertoire for now.",
-    "COMMON_TUNES": "Common tunes"
+    "COMMON_TUNES": "Common tunes",
+    "VIEW_FULL_REPERTOIRE": "View full repertoire"
   },
   "SEARCH_BAR": {
     "PLACEHOLDER": "Search for a tune (ex: Arkansas Traveler...)",
@@ -209,15 +211,30 @@
     "CANCEL": "Cancel"
   },
   "KNOW_TUNE": {
-    "TO_LEARN": "To learn",
+    "ADD": "Add to repertoire",
+    "TO_PRACTICE": "To practice",
     "LEARNED": "Learned",
-    "ADD_TO_REPERTOIRE": "Add to my repertoire",
-    "REMOVE_FROM_REPERTOIRE": "Remove from my repertoire",
+    "MARK_LEARNED": "Mark as learned",
+    "MOVE_TO_PRACTICE": "Move to practice list",
     "EDIT_INSTRUMENTS": "Edit instruments",
-    "LOGIN_REQUIRED": "Log in to manage your repertoire!",
-    "REMOVE_CONFIRM": "Remove \"{{ name }}\" from your repertoire?",
-    "ERROR_UPDATE": "An error occurred while updating your repertoire.",
-    "ERROR_SAVE": "An error occurred while saving."
+    "REMOVE": "Remove from repertoire",
+    "CHANGE_STATUS": "Change status"
+  },
+  "REPERTOIRE": {
+    "PAGE_TITLE": "{{name}}'s Repertoire",
+    "LEARNED_COUNT": "learned",
+    "TO_PRACTICE_COUNT": "to practice",
+    "LEARNED_TITLE": "Learned tunes",
+    "TO_PRACTICE_TITLE": "To practice",
+    "EMPTY_LEARNED": "No learned tunes yet.",
+    "EMPTY_TO_PRACTICE": "No tunes in the practice list.",
+    "SHARE": "Share",
+    "SHARE_TITLE": "Share my repertoire",
+    "SHARE_DESCRIPTION": "Generate a unique link so anyone can view your learned tunes.",
+    "GENERATE_LINK": "Generate a share link",
+    "REVOKE_LINK": "Revoke this link",
+    "SHARED_BY": "Repertoire shared by {{name}}",
+    "INVALID_TOKEN": "This share link is invalid or has been revoked."
   },
   "TUNE_CARD": {
     "TOTAL_LIKES": "{{ count }} total likes"
