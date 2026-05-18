@@ -19,7 +19,7 @@ import { firstValueFrom } from 'rxjs';
           <span class="font-bold text-sm">
             {{ comment.isDeleted ? ('COMMENTS.DELETED_MESSAGE' | translate) : comment.authorDisplayName }}
           </span>
-          <span class="text-xs text-gray-400">{{ comment.createdAt?.toDate() | date:'short' }}</span>
+          <span class="text-xs text-gray-400">{{ (comment.createdAt?.seconds ? (comment.createdAt.seconds * 1000) : comment.createdAt) | date:'short' }}</span>
         </div>
         <div class="flex items-center gap-2" *ngIf="!comment.isDeleted">
           <button

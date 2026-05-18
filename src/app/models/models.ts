@@ -83,6 +83,7 @@ export interface RepertoireEntry {
   addedAt: any;
   status: RepertoireStatus;
   instruments?: string[];
+  lastPracticedAt?: any;
 }
 
 export interface JamParticipant {

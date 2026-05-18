@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
@@ -11,14 +12,19 @@ import { takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'app-repertoire',
   standalone: true,
-  imports: [CommonModule, TranslateModule, RouterLink],
+  imports: [CommonModule, TranslateModule, RouterLink, FormsModule],
   templateUrl: './repertoire.component.html'
 })
 export class RepertoireComponent implements OnInit, OnDestroy {
   profile$: Observable<UserProfile | undefined> = of(undefined);
   learnedTunes: RepertoireEntry[] = [];
   toLearnTunes: RepertoireEntry[] = [];
+  filteredLearned: RepertoireEntry[] = [];
+  filteredToLearn: RepertoireEntry[] = [];
+  searchQuery = '';
+  practicingId: string | null = null;
   isOwner = false;
+  currentUser: any = null;
   sharePanelOpen = false;
   generatingLink = false;
   copied = false;
@@ -34,6 +40,7 @@ export class RepertoireComponent implements OnInit, OnDestroy {
     const userId = this.route.snapshot.paramMap.get('userId')!;
 
     this.auth.user$.pipe(takeUntil(this.destroy$)).subscribe(user => {
+      this.currentUser = user;
       this.isOwner = user?.uid === userId;
       this.cdr.markForCheck();
     });
@@ -52,8 +59,64 @@ export class RepertoireComponent implements OnInit, OnDestroy {
     this.db.getRepertoire(userId).pipe(takeUntil(this.destroy$)).subscribe(entries => {
       this.learnedTunes = entries.filter(e => (e.status ?? 'learned') === 'learned');
       this.toLearnTunes = entries.filter(e => e.status === 'to_learn');
+      this.onSearch();
       this.cdr.markForCheck();
     });
+  }
+
+  onSearch(): void {
+    const q = this.searchQuery.toLowerCase().trim();
+    if (!q) {
+      this.filteredLearned = this.learnedTunes;
+      this.filteredToLearn = this.toLearnTunes;
+      return;
+    }
+    this.filteredLearned = this.learnedTunes.filter(e =>
+      e.tuneName.toLowerCase().includes(q)
+    );
+    this.filteredToLearn = this.toLearnTunes.filter(e =>
+      e.tuneName.toLowerCase().includes(q)
+    );
+  }
+
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.onSearch();
+  }
+
+  async markAsPracticed(entry: RepertoireEntry, date: Date = new Date()): Promise<void> {
+    if (!this.currentUser || this.practicingId) return;
+    this.practicingId = entry.id;
+    try {
+      await this.db.markAsPracticed(this.currentUser.uid, entry.tuneId, date);
+
+      // Mettre à jour localement dans les deux listes possibles
+      const learnedIdx = this.learnedTunes.findIndex(e => e.id === entry.id);
+      if (learnedIdx !== -1) {
+        this.learnedTunes[learnedIdx] = { ...this.learnedTunes[learnedIdx], lastPracticedAt: date };
+      }
+
+      const toLearnIdx = this.toLearnTunes.findIndex(e => e.id === entry.id);
+      if (toLearnIdx !== -1) {
+        this.toLearnTunes[toLearnIdx] = { ...this.toLearnTunes[toLearnIdx], lastPracticedAt: date };
+      }
+
+      this.onSearch(); // rafraîchir les listes filtrées
+    } finally {
+      this.practicingId = null;
+      this.cdr.markForCheck();
+    }
+  }
+
+  onDateChange(event: any, entry: RepertoireEntry): void {
+    const dateStr = event.target.value;
+    if (dateStr) {
+      // S'assurer que la date est traitée à midi pour éviter les problèmes de fuseau horaire
+      const date = new Date(dateStr + 'T12:00:00');
+      this.markAsPracticed(entry, date);
+    }
+    // Reset l'input pour permettre de re-sélectionner la même date si besoin
+    event.target.value = '';
   }
 
   ngOnDestroy(): void {

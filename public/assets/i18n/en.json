@@ -234,7 +234,17 @@
     "GENERATE_LINK": "Generate a share link",
     "REVOKE_LINK": "Revoke this link",
     "SHARED_BY": "Repertoire shared by {{name}}",
-    "INVALID_TOKEN": "This share link is invalid or has been revoked."
+    "INVALID_TOKEN": "This share link is invalid or has been revoked.",
+    "COL_TUNE": "Tune",
+    "COL_INSTRUMENTS": "Instruments",
+    "COL_LAST_PRACTICE": "Last practice",
+    "COL_ADDED": "Added on",
+    "COL_ACTIONS": "Actions",
+    "PRACTICED_TODAY": "Practiced today",
+    "NEVER_PRACTICED": "Never practiced",
+    "MARK_LEARNED_SHORT": "Mark as learned",
+    "CHOOSE_DATE": "Choose a date",
+    "SEARCH_PLACEHOLDER": "Search my repertoire..."
   },
   "TUNE_CARD": {
     "TOTAL_LIKES": "{{ count }} total likes"

@@ -76,7 +76,7 @@ export class DbService {
       typeof data.nanoseconds === 'number' &&
       typeof data.toDate !== 'function'
     ) {
-      return new Timestamp(data.seconds, data.nanoseconds);
+      return new Timestamp(data.seconds, data.nanoseconds).toDate();
     }
 
     const restored: any = {};
@@ -108,7 +108,7 @@ export class DbService {
 
     const userRef = doc(this.firestore, `users/${userId}`);
     const profile$ = from(getDoc(userRef)).pipe(
-      map(snap => snap.exists() ? ({ uid: snap.id, ...snap.data() } as UserProfile) : undefined),
+      map(snap => snap.exists() ? this.mapData<UserProfile>(snap.data(), snap.id) : undefined),
       shareReplay(1)
     );
 
@@ -125,7 +125,7 @@ export class DbService {
     const tunesRef = collection(this.firestore, 'tunes');
     const q = query(tunesRef, orderBy('createdAt', 'desc'), limit(n));
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+      map(snap => snap.docs.map(d => this.mapData<Tune>(d.data(), d.id)))
     );
   }
 
@@ -141,7 +141,7 @@ export class DbService {
     const q = query(tunesRef, orderBy('totalLikes', 'desc'), limit(n));
     return from(getDocs(q)).pipe(
       map(snap => {
-        const data = snap.docs.map(d => ({ id: d.id, ...d.data() } as Tune));
+        const data = snap.docs.map(d => this.mapData<Tune>(d.data(), d.id));
         this.saveToCache(cacheKey, data);
         return data;
       })
@@ -152,7 +152,7 @@ export class DbService {
   getTuneById(id: string): Observable<Tune> {
     const tuneRef = doc(this.firestore, `tunes/${id}`);
     return from(getDoc(tuneRef)).pipe(
-      map(snap => ({ id: snap.id, ...snap.data() }) as Tune)
+      map(snap => this.mapData<Tune>(snap.data(), snap.id))
     );
   }
 
@@ -160,7 +160,7 @@ export class DbService {
   getVersionById(id: string): Observable<Version> {
     const versionRef = doc(this.firestore, `versions/${id}`);
     return from(getDoc(versionRef)).pipe(
-      map(snap => ({ id: snap.id, ...snap.data() }) as Version)
+      map(snap => this.mapData<Version>(snap.data(), snap.id))
     );
   }
 
@@ -180,7 +180,7 @@ export class DbService {
     const q = query(versionsRef, orderBy('createdAt', 'desc'), limit(n));
     return from(getDocs(q)).pipe(
       map(snap => {
-        const data = snap.docs.map(d => ({ id: d.id, ...d.data() } as Version));
+        const data = snap.docs.map(d => this.mapData<Version>(d.data(), d.id));
         this.saveToCache(cacheKey, data);
         return data;
       })
@@ -197,6 +197,7 @@ export class DbService {
       limit(50)
     );
     return (collectionData(q, { idField: 'id' }) as Observable<Version[]>).pipe(
+      map(versions => this.deepConvertTimestamps(versions)),
       shareReplay(1)
     );
   }
@@ -206,7 +207,7 @@ export class DbService {
     const versionsRef = collection(this.firestore, 'versions');
     const q = query(versionsRef, where('createdBy', '==', userId), orderBy('createdAt', 'desc'));
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Version))
+      map(snap => snap.docs.map(d => this.mapData<Version>(d.data(), d.id)))
     );
   }
 
@@ -345,7 +346,7 @@ export class DbService {
     const commentsRef = collection(this.firestore, 'comments');
     const q = query(commentsRef, where('versionId', '==', versionId), orderBy('createdAt', 'asc'));
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Comment))
+      map(snap => snap.docs.map(d => this.mapData<Comment>(d.data(), d.id)))
     );
   }
 
@@ -420,7 +421,7 @@ export class DbService {
       limit(maxResults)
     );
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+      map(snap => snap.docs.map(d => this.mapData<Tune>(d.data(), d.id)))
     );
   }
 
@@ -440,7 +441,7 @@ export class DbService {
 
     return from(getDocs(q)).pipe(
       map(snap => ({
-        results: snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune),
+        results: snap.docs.map(d => this.mapData<Tune>(d.data(), d.id)),
         lastVisible: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
       }))
     );
@@ -480,7 +481,7 @@ export class DbService {
       limit(maxResults)
     );
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+      map(snap => snap.docs.map(d => this.mapData<Tune>(d.data(), d.id)))
     );
   }
 
@@ -499,7 +500,7 @@ export class DbService {
 
     return from(getDocs(q)).pipe(
       map(snap => ({
-        results: snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune),
+        results: snap.docs.map(d => this.mapData<Tune>(d.data(), d.id)),
         lastVisible: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
       }))
     );
@@ -510,7 +511,7 @@ export class DbService {
     const tunesRef = collection(this.firestore, 'tunes');
     const q = query(tunesRef, orderBy('nameLower', 'asc'), limit(maxResults));
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune))
+      map(snap => snap.docs.map(d => this.mapData<Tune>(d.data(), d.id)))
     );
   }
 
@@ -524,7 +525,7 @@ export class DbService {
 
     return from(getDocs(q)).pipe(
       map(snap => ({
-        results: snap.docs.map(d => ({ id: d.id, ...d.data() }) as Tune),
+        results: snap.docs.map(d => this.mapData<Tune>(d.data(), d.id)),
         lastVisible: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
       }))
     );
@@ -555,7 +556,7 @@ export class DbService {
     const snap = await getDocs(q);
     if (snap.empty) return null;
     const d = snap.docs[0];
-    return { id: d.id, ...d.data() } as Tune;
+    return this.mapData<Tune>(d.data(), d.id);
   }
 
   // ─────────────────────────────────────────────
@@ -585,7 +586,7 @@ export class DbService {
     );
     const snap = await getDocs(q);
     if (snap.empty) return null;
-    return { uid: snap.docs[0].id, ...snap.docs[0].data() } as UserProfile;
+    return this.mapData<UserProfile>(snap.docs[0].data(), snap.docs[0].id);
   }
 
   // ─────────────────────────────────────────────
@@ -637,6 +638,11 @@ export class DbService {
     await deleteDoc(doc(this.firestore, `repertoire/${userId}_${tuneId}`));
   }
 
+  async markAsPracticed(userId: string, tuneId: string, date: Date = new Date()): Promise<void> {
+    const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
+    await updateDoc(entryRef, { lastPracticedAt: date });
+  }
+
   // Ponctuel — PAS besoin de temps réel, 1 lecture au lieu d'un listener permanent par tune
   isInRepertoire(userId: string, tuneId: string): Observable<boolean> {
     const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
@@ -649,7 +655,7 @@ export class DbService {
     return from(getDoc(entryRef)).pipe(
       map(snap => {
         if (!snap.exists()) return undefined;
-        const entry = { id: snap.id, ...snap.data() } as RepertoireEntry;
+        const entry = this.mapData<RepertoireEntry>(snap.data(), snap.id);
         if (!entry.status) entry.status = 'learned'; // fallback documents legacy
         return entry;
       })
@@ -662,12 +668,12 @@ export class DbService {
     const q = query(repertoireRef, where('userId', '==', userId));
     return from(getDocs(q)).pipe(
       map(snap => snap.docs.map(d => {
-        const entry = { id: d.id, ...d.data() } as RepertoireEntry;
+        const entry = this.mapData<RepertoireEntry>(d.data(), d.id);
         if (!entry.status) entry.status = 'learned'; // fallback documents legacy
         return entry;
       }).sort((a, b) => {
-        const timeA = a.addedAt?.seconds || 0;
-        const timeB = b.addedAt?.seconds || 0;
+        const timeA = a.addedAt instanceof Date ? a.addedAt.getTime() : 0;
+        const timeB = b.addedAt instanceof Date ? b.addedAt.getTime() : 0;
         return timeB - timeA;
       }))
     );
@@ -694,7 +700,7 @@ export class DbService {
         );
         const snap = await getDocs(q);
         snap.docs.forEach(docSnap => {
-          const data = { ...docSnap.data() } as RepertoireEntry;
+          const data = this.mapData<RepertoireEntry>(docSnap.data(), docSnap.id);
           if (!data.status) data.status = 'learned'; // fallback legacy
           if (data.status !== 'learned') return;     // ← ignorer les 'to_learn' en jam
           const userId = data.userId;
@@ -741,7 +747,9 @@ export class DbService {
   // TEMPS RÉEL conservé — la page de jam a besoin d'updates live
   getJamSession(sessionId: string): Observable<JamSession | undefined> {
     const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
-    return docData(jamRef, { idField: 'id' }) as Observable<JamSession | undefined>;
+    return (docData(jamRef, { idField: 'id' }) as Observable<JamSession | undefined>).pipe(
+      map(data => this.deepConvertTimestamps(data))
+    );
   }
 
   async joinJamSession(sessionId: string, participant: JamParticipant) {
@@ -768,7 +776,7 @@ export class DbService {
       orderBy('createdAt', 'desc')
     );
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as JamSession))
+      map(snap => snap.docs.map(d => this.mapData<JamSession>(d.data(), d.id)))
     );
   }
 
@@ -826,7 +834,39 @@ export class DbService {
       orderBy('expiresAt', 'asc')
     );
     return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }) as JamSession))
+      map(snap => snap.docs.map(d => this.mapData<JamSession>(d.data(), d.id)))
     );
+  }
+
+  private mapData<T>(data: any, id?: string): T {
+    const res = id ? { ...data, id } : { ...data };
+    return this.deepConvertTimestamps(res) as T;
+  }
+
+  private deepConvertTimestamps(obj: any): any {
+    if (obj === null || obj === undefined || typeof obj !== 'object') {
+      return obj;
+    }
+
+    // Check if it's a Firestore Timestamp (has toDate method)
+    if (typeof obj.toDate === 'function') {
+      return obj.toDate();
+    }
+
+    // Check if it's a serialized Timestamp (plain object with seconds and nanoseconds)
+    // This happens when data is retrieved from localStorage cache
+    if (typeof obj.seconds === 'number' && typeof obj.nanoseconds === 'number') {
+      return new Date(obj.seconds * 1000 + obj.nanoseconds / 1000000);
+    }
+
+    if (Array.isArray(obj)) {
+      return obj.map(item => this.deepConvertTimestamps(item));
+    }
+
+    const newObj: any = {};
+    for (const key of Object.keys(obj)) {
+      newObj[key] = this.deepConvertTimestamps(obj[key]);
+    }
+    return newObj;
   }
 }

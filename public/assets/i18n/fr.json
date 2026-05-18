@@ -234,7 +234,17 @@
     "GENERATE_LINK": "Générer un lien de partage",
     "REVOKE_LINK": "Révoquer ce lien",
     "SHARED_BY": "Répertoire partagé par {{name}}",
-    "INVALID_TOKEN": "Ce lien de partage n'est pas valide ou a été révoqué."
+    "INVALID_TOKEN": "Ce lien de partage n'est pas valide ou a été révoqué.",
+    "COL_TUNE": "Morceau",
+    "COL_INSTRUMENTS": "Instruments",
+    "COL_LAST_PRACTICE": "Dernière pratique",
+    "COL_ADDED": "Ajouté le",
+    "COL_ACTIONS": "Actions",
+    "PRACTICED_TODAY": "Pratiqué aujourd'hui",
+    "NEVER_PRACTICED": "Jamais pratiqué",
+    "MARK_LEARNED_SHORT": "Marquer appris",
+    "CHOOSE_DATE": "Choisir une date",
+    "SEARCH_PLACEHOLDER": "Rechercher dans mon répertoire..."
   },
   "TUNE_CARD": {
     "TOTAL_LIKES": "{{ count }} likes au total"

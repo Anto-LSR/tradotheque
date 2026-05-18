@@ -1,4 +1,4 @@
-<div class="relative inline-block" #buttonContainer>
+<div class="relative z-0 inline-block" #buttonContainer>
 
   <!-- État neutre -->
   @if (!entry) {
@@ -28,41 +28,41 @@
     </div>
   }
 
-  <!-- Picker inline -->
-  @if (pickerOpen) {
-    <div class="know-tune-picker" role="menu" (click)="$event.stopPropagation()">
+  <!-- Picker via CDK Overlay -->
+  <ng-template #pickerTemplate>
+    <div [style.width.px]="buttonWidth" [style.height.px]="buttonHeight" class="relative">
+      <div class="know-tune-picker" role="menu" (click)="$event.stopPropagation()">
+        @if (!entry) {
+          <button (click)="handleSetToLearn($event)" class="picker-option picker-option--to-learn">
+            <i class="fas fa-bookmark"></i> {{ 'KNOW_TUNE.TO_PRACTICE' | translate }}
+          </button>
+          <button (click)="handleSetLearned($event)" class="picker-option picker-option--learned">
+            <i class="fas fa-check-circle"></i> {{ 'KNOW_TUNE.LEARNED' | translate }}
+          </button>
+        }
 
-      @if (!entry) {
-        <button (click)="handleSetToLearn($event)" class="picker-option picker-option--to-learn">
-          <i class="fas fa-bookmark"></i> {{ 'KNOW_TUNE.TO_PRACTICE' | translate }}
-        </button>
-        <button (click)="handleSetLearned($event)" class="picker-option picker-option--learned">
-          <i class="fas fa-check-circle"></i> {{ 'KNOW_TUNE.LEARNED' | translate }}
-        </button>
-      }
+        @if (entry?.status === 'to_learn') {
+          <button (click)="handleSetLearned($event)" class="picker-option picker-option--learned">
+            <i class="fas fa-check-circle"></i> {{ 'KNOW_TUNE.MARK_LEARNED' | translate }}
+          </button>
+          <button (click)="handleRemove($event)" class="picker-option picker-option--remove">
+            <i class="fas fa-times"></i> {{ 'KNOW_TUNE.REMOVE' | translate }}
+          </button>
+        }
 
-      @if (entry?.status === 'to_learn') {
-        <button (click)="handleSetLearned($event)" class="picker-option picker-option--learned">
-          <i class="fas fa-check-circle"></i> {{ 'KNOW_TUNE.MARK_LEARNED' | translate }}
-        </button>
-        <button (click)="handleRemove($event)" class="picker-option picker-option--remove">
-          <i class="fas fa-times"></i> {{ 'KNOW_TUNE.REMOVE' | translate }}
-        </button>
-      }
-
-      @if (entry?.status === 'learned') {
-        <button (click)="handleSetToLearn($event)" class="picker-option picker-option--to-learn">
-          <i class="fas fa-bookmark"></i> {{ 'KNOW_TUNE.MOVE_TO_PRACTICE' | translate }}
-        </button>
-        <button (click)="handleEditInstruments($event)" class="picker-option picker-option--neutral">
-          <i class="fas fa-guitar"></i> {{ 'KNOW_TUNE.EDIT_INSTRUMENTS' | translate }}
-        </button>
-        <button (click)="handleRemove($event)" class="picker-option picker-option--remove">
-          <i class="fas fa-times"></i> {{ 'KNOW_TUNE.REMOVE' | translate }}
-        </button>
-      }
-
+        @if (entry?.status === 'learned') {
+          <button (click)="handleSetToLearn($event)" class="picker-option picker-option--to-learn">
+            <i class="fas fa-bookmark"></i> {{ 'KNOW_TUNE.MOVE_TO_PRACTICE' | translate }}
+          </button>
+          <button (click)="handleEditInstruments($event)" class="picker-option picker-option--neutral">
+            <i class="fas fa-guitar"></i> {{ 'KNOW_TUNE.EDIT_INSTRUMENTS' | translate }}
+          </button>
+          <button (click)="handleRemove($event)" class="picker-option picker-option--remove">
+            <i class="fas fa-times"></i> {{ 'KNOW_TUNE.REMOVE' | translate }}
+          </button>
+        }
+      </div>
     </div>
-  }
+  </ng-template>
 
 </div>

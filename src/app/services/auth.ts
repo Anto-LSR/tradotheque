@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Auth, user, GoogleAuthProvider, signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from '@angular/fire/auth';
-import { Firestore, doc, setDoc, getDoc, docData } from '@angular/fire/firestore';
-import { Observable, switchMap, of, tap, catchError, shareReplay, distinctUntilChanged } from 'rxjs';
+import { Firestore, doc, setDoc, getDoc, docData, Timestamp } from '@angular/fire/firestore';
+import { Observable, switchMap, of, tap, catchError, shareReplay, distinctUntilChanged, map } from 'rxjs';
 import { UserProfile } from '../models/models';
 
 @Injectable({
@@ -21,6 +21,17 @@ export class AuthService {
       if (!u) return of(null);
       const userRef = doc(this.firestore, `users/${u.uid}`);
       return (docData(userRef) as Observable<UserProfile>).pipe(
+        map(profile => {
+          if (!profile) return profile;
+          // Convert potential Timestamps
+          const converted = { ...profile };
+          if (converted.createdAt && typeof (converted.createdAt as any).toDate === 'function') {
+            converted.createdAt = (converted.createdAt as any).toDate();
+          } else if (converted.createdAt && (converted.createdAt as any).seconds !== undefined) {
+            converted.createdAt = new Date((converted.createdAt as any).seconds * 1000);
+          }
+          return converted;
+        }),
         catchError(() => of(null))
       );
     }),

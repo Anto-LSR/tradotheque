@@ -16,7 +16,7 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, RepertoireListComponent, CommonTunesComponent],
+  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, CommonTunesComponent],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

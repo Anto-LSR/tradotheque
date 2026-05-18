@@ -1,6 +1,8 @@
-import { Component, Input, OnInit, OnDestroy, HostListener, ViewChild, ElementRef, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, HostListener, ViewChild, ElementRef, inject, ChangeDetectorRef, ChangeDetectionStrategy, Output, EventEmitter, TemplateRef, ViewContainerRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
+import { Overlay, OverlayRef, OverlayModule, FlexibleConnectedPositionStrategy } from '@angular/cdk/overlay';
+import { TemplatePortal } from '@angular/cdk/portal';
 import { Subject, of } from 'rxjs';
 import { takeUntil, switchMap } from 'rxjs/operators';
 import { DbService } from '../../services/db';
@@ -11,7 +13,7 @@ import { RepertoireModalService } from '../../services/repertoire-modal.service'
 @Component({
   selector: 'app-know-tune-button',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, OverlayModule],
   templateUrl: './know-tune-button.html',
   styleUrl: './know-tune-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,19 +21,26 @@ import { RepertoireModalService } from '../../services/repertoire-modal.service'
 export class KnowTuneButtonComponent implements OnInit, OnDestroy {
   @Input({ required: true }) tuneId!: string;
   @Input({ required: true }) tuneName!: string;
+  @Output() pickerToggle = new EventEmitter<boolean>();
 
   @ViewChild('buttonContainer') buttonContainer!: ElementRef;
+  @ViewChild('pickerTemplate') pickerTemplate!: TemplateRef<any>;
 
   currentUser: any = null;
   entry: RepertoireEntry | undefined = undefined;
   pickerOpen = false;
   loading = false;
+  buttonWidth = 0;
+  buttonHeight = 0;
   private destroy$ = new Subject<void>();
+  private overlayRef: OverlayRef | null = null;
 
   private auth = inject(AuthService);
   private db = inject(DbService);
   private modalService = inject(RepertoireModalService);
   private cdr = inject(ChangeDetectorRef);
+  private overlay = inject(Overlay);
+  private viewContainerRef = inject(ViewContainerRef);
 
   ngOnInit(): void {
     this.auth.user$.pipe(
@@ -53,15 +62,62 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
 
   openPicker(event: Event): void {
     event.stopPropagation();
-    if (!this.currentUser) return; // bouton disabled, cas de sécurité
-    this.pickerOpen = !this.pickerOpen;
+    if (!this.currentUser) return;
+
+    if (this.pickerOpen) {
+      this.closePicker();
+    } else {
+      this.openOverlay();
+    }
+  }
+
+  private openOverlay(): void {
+    const rect = this.buttonContainer.nativeElement.getBoundingClientRect();
+    this.buttonWidth = rect.width;
+    this.buttonHeight = rect.height;
+
+    const positionStrategy = this.overlay.position()
+      .flexibleConnectedTo(this.buttonContainer)
+      .withPositions([
+        {
+          originX: 'start',
+          originY: 'top',
+          overlayX: 'start',
+          overlayY: 'top',
+        }
+      ]);
+
+    this.overlayRef = this.overlay.create({
+      positionStrategy,
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-transparent-backdrop',
+      scrollStrategy: this.overlay.scrollStrategies.reposition()
+    });
+
+    this.overlayRef.backdropClick().subscribe(() => this.closePicker());
+
+    const portal = new TemplatePortal(this.pickerTemplate, this.viewContainerRef);
+    this.overlayRef.attach(portal);
+
+    this.pickerOpen = true;
+    this.pickerToggle.emit(true);
+    this.cdr.markForCheck();
+  }
+
+  private closePicker(): void {
+    if (this.overlayRef) {
+      this.overlayRef.dispose();
+      this.overlayRef = null;
+    }
+    this.pickerOpen = false;
+    this.pickerToggle.emit(false);
     this.cdr.markForCheck();
   }
 
   // Marquer "À travailler" — pas de modale instruments
   async handleSetToLearn(event: Event): Promise<void> {
     event.stopPropagation();
-    this.pickerOpen = false;
+    this.closePicker();
     if (!this.currentUser || this.loading) return;
     this.loading = true;
     this.cdr.markForCheck();
@@ -80,7 +136,7 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
   // Marquer "Appris" — ouvrir modale instruments
   async handleSetLearned(event: Event): Promise<void> {
     event.stopPropagation();
-    this.pickerOpen = false;
+    this.closePicker();
     if (!this.currentUser || this.loading) return;
 
     const currentInstruments = this.entry?.instruments ?? [];
@@ -106,7 +162,7 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
   // Modifier les instruments (état learned uniquement)
   async handleEditInstruments(event: Event): Promise<void> {
     event.stopPropagation();
-    this.pickerOpen = false;
+    this.closePicker();
     if (!this.currentUser || this.loading) return;
 
     const currentInstruments = this.entry?.instruments ?? [];
@@ -129,7 +185,7 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
 
   async handleRemove(event: Event): Promise<void> {
     event.stopPropagation();
-    this.pickerOpen = false;
+    this.closePicker();
     if (!this.currentUser || this.loading) return;
     this.loading = true;
     this.cdr.markForCheck();
@@ -142,15 +198,10 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
     }
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: Event): void {
-    if (this.buttonContainer && !this.buttonContainer.nativeElement.contains(event.target)) {
-      this.pickerOpen = false;
-      this.cdr.markForCheck();
-    }
-  }
-
   ngOnDestroy(): void {
+    if (this.overlayRef) {
+      this.overlayRef.dispose();
+    }
     this.destroy$.next();
     this.destroy$.complete();
   }

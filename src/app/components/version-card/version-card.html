@@ -1,4 +1,4 @@
-<div class="relative p-4 md:p-6 bg-white rounded-2xl shadow-sm border border-gray-100 transition-all hover:shadow-md">
+<div class="relative z-0 p-4 md:p-6 bg-white rounded-2xl shadow-sm border border-gray-100 transition-all hover:shadow-md" [class.z-50]="pickerOpen">
   <!-- Like Button - Absolute top right -->
   <div class="absolute top-4 right-4 md:top-6 md:right-6 z-10">
     <app-like-button [versionId]="version.id" [initialLikesCount]="version.likesCount"></app-like-button>
@@ -41,7 +41,7 @@
           {{ version.authorDisplayName }}
         </a>
         <span class="text-xs text-gray-400">
-          {{ version.createdAt?.toDate() | date:'longDate':'':(translate.currentLang === 'fr' ? 'fr' : 'en') }}
+          {{ (version.createdAt?.seconds ? (version.createdAt.seconds * 1000) : version.createdAt) | date:'longDate':'':(translate.currentLang === 'fr' ? 'fr' : 'en') }}
         </span>
       </div>
 
@@ -63,6 +63,7 @@
     </div>
 
     <div class="flex items-center space-x-1 ml-auto sm:ml-0">
+      <app-know-tune-button [tuneId]="version.tuneId" [tuneName]="version.tuneName" (pickerToggle)="pickerOpen = $event"></app-know-tune-button>
       <app-version-actions [version]="version"></app-version-actions>
     </div>
   </div>

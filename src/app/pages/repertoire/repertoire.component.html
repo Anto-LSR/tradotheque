@@ -1,4 +1,4 @@
-<div class="max-w-3xl mx-auto px-4 py-8" *ngIf="profile$ | async as profile">
+<div class="max-w-4xl mx-auto px-4 py-8" *ngIf="profile$ | async as profile">
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
     <div class="flex items-center gap-3">
@@ -53,71 +53,240 @@
     </div>
   }
 
-  <!-- Section Appris -->
-  <section class="mb-10">
-    <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
-      <i class="fas fa-check-circle text-green-500"></i>
-      {{ 'REPERTOIRE.LEARNED_TITLE' | translate }}
-      <span class="text-gray-400 font-normal text-base ml-1">({{ learnedTunes.length }})</span>
-    </h2>
-
-    @if (learnedTunes.length > 0) {
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        @for (entry of learnedTunes; track entry.id) {
-          <a [routerLink]="['/tune', entry.tuneId]"
-            class="flex items-center p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:border-green-200 hover:bg-green-50/30 transition-all group">
-            <div class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center mr-4 group-hover:bg-green-100 transition-colors">
-              <i class="fas fa-music text-gray-400 group-hover:text-green-500"></i>
-            </div>
-            <div class="flex flex-col flex-1 min-w-0">
-              <span class="font-bold text-gray-900 truncate">{{ entry.tuneName }}</span>
-              @if (entry.instruments && entry.instruments.length > 0) {
-                <div class="flex flex-wrap gap-1 mt-1.5">
-                  @for (inst of entry.instruments; track inst) {
-                    <span class="text-[10px] bg-white px-2 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-black tracking-wider">
-                      {{ 'INSTRUMENTS.' + inst | translate }}
-                    </span>
-                  }
-                </div>
-              }
-            </div>
-            <i class="fas fa-chevron-right text-gray-300 group-hover:text-green-500 text-xs ml-2"></i>
-          </a>
-        }
-      </div>
-    } @else {
-      <div class="bg-gray-50 rounded-2xl p-8 text-center border border-dashed border-gray-200">
-        <i class="fas fa-book-open text-gray-300 text-3xl mb-3"></i>
-        <p class="text-gray-500 font-medium">{{ 'REPERTOIRE.EMPTY_LEARNED' | translate }}</p>
-      </div>
-    }
-  </section>
+  <!-- Barre de recherche -->
+  <div class="mb-6">
+    <div class="relative">
+      <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearch()"
+        [placeholder]="'REPERTOIRE.SEARCH_PLACEHOLDER' | translate"
+        class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-400 transition-all bg-white"
+      />
+      @if (searchQuery) {
+        <button (click)="clearSearch()"
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
+          <i class="fas fa-times text-sm"></i>
+        </button>
+      }
+    </div>
+  </div>
 
   <!-- Section À travailler -->
-  <section>
+  <section class="mb-10">
     <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
       <i class="fas fa-bookmark text-amber-500"></i>
       {{ 'REPERTOIRE.TO_PRACTICE_TITLE' | translate }}
-      <span class="text-gray-400 font-normal text-base ml-1">({{ toLearnTunes.length }})</span>
+      <span class="text-gray-400 font-normal text-base ml-1">
+        ({{ filteredToLearn.length }}{{ searchQuery ? '/' + toLearnTunes.length : '' }})
+      </span>
     </h2>
 
-    @if (toLearnTunes.length > 0) {
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        @for (entry of toLearnTunes; track entry.id) {
-          <a [routerLink]="['/tune', entry.tuneId]"
-            class="flex items-center p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:border-amber-200 hover:bg-amber-50/30 transition-all group">
-            <div class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center mr-4 group-hover:bg-amber-100 transition-colors">
-              <i class="fas fa-music text-gray-400 group-hover:text-amber-500"></i>
-            </div>
-            <span class="font-bold text-gray-900 flex-1 truncate">{{ entry.tuneName }}</span>
-            <i class="fas fa-chevron-right text-gray-300 group-hover:text-amber-500 text-xs ml-2"></i>
-          </a>
-        }
+    @if (filteredToLearn.length > 0) {
+      <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-100 text-left text-xs text-gray-400 uppercase tracking-wide">
+              <th class="px-4 pb-3 pt-4 font-semibold">{{ 'REPERTOIRE.COL_TUNE' | translate }}</th>
+              <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_LAST_PRACTICE' | translate }}</th>
+              <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_ADDED' | translate }}</th>
+              @if (isOwner) {
+                <th class="px-4 pb-3 pt-4 text-right font-semibold">{{ 'REPERTOIRE.COL_ACTIONS' | translate }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of filteredToLearn; track entry.id) {
+              <tr class="border-b border-gray-50 last:border-0 hover:bg-amber-50/30 transition-colors group">
+                <td class="py-3 px-4">
+                  <a [routerLink]="['/tune', entry.tuneId]"
+                    class="font-medium text-gray-900 hover:text-primary-600 transition-colors">
+                    {{ entry.tuneName }}
+                  </a>
+                </td>
+                <td class="py-3 px-4 hidden sm:table-cell">
+                  @if (isOwner) {
+                    <button (click)="dateInputToLearn.showPicker()" class="group/date flex items-center gap-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-lg transition-colors text-left w-full">
+                      <i class="fas fa-calendar-alt text-gray-300 group-hover/date:text-primary-500 transition-colors"></i>
+                      @if (entry.lastPracticedAt) {
+                        <span class="text-gray-500 text-xs">
+                          {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
+                        </span>
+                      } @else {
+                        <span class="text-gray-300 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                      }
+                      <input #dateInputToLearn type="date" class="sr-only" (change)="onDateChange($event, entry)">
+                    </button>
+                  } @else {
+                    @if (entry.lastPracticedAt) {
+                      <span class="text-gray-500 text-xs">
+                        {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
+                      </span>
+                    } @else {
+                      <span class="text-gray-300 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                    }
+                  }
+                </td>
+                <td class="py-3 px-4 hidden sm:table-cell">
+                  <span class="text-gray-400 text-xs">{{ entry.addedAt | date:'dd MMM yyyy' }}</span>
+                </td>
+                @if (isOwner) {
+                  <td class="py-3 px-4 text-right flex items-center justify-end gap-1">
+                    <button
+                      (click)="dateInputActionToLearn.showPicker()"
+                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-xs text-primary-600 hover:text-primary-700 font-medium px-2 py-1 rounded-lg hover:bg-primary-50 inline-flex items-center gap-1"
+                      [title]="'REPERTOIRE.CHOOSE_DATE' | translate">
+                      <i class="fas fa-calendar-plus"></i>
+                      <span class="hidden sm:inline">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
+                      <input #dateInputActionToLearn type="date" class="sr-only" (change)="onDateChange($event, entry)">
+                    </button>
+
+                    <button
+                      (click)="markAsPracticed(entry)"
+                      [disabled]="practicingId === entry.id"
+                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-xs text-gray-400 hover:text-gray-600 font-medium px-2 py-1 rounded-lg hover:bg-gray-100 inline-flex items-center"
+                      [title]="'REPERTOIRE.PRACTICED_TODAY' | translate">
+                      @if (practicingId === entry.id) {
+                        <i class="fas fa-spinner fa-spin"></i>
+                      } @else {
+                        <i class="fas fa-check"></i>
+                      }
+                    </button>
+
+                    <a [routerLink]="['/tune', entry.tuneId]"
+                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-[10px] uppercase tracking-wider text-green-600 hover:text-green-700 font-bold px-2 py-1 rounded-lg hover:bg-green-50 inline-flex items-center"
+                      [title]="'REPERTOIRE.MARK_LEARNED_SHORT' | translate">
+                      <i class="fas fa-graduation-cap sm:mr-1"></i>
+                      <span class="hidden sm:inline">{{ 'REPERTOIRE.MARK_LEARNED_SHORT' | translate }}</span>
+                    </a>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
     } @else {
       <div class="bg-gray-50 rounded-2xl p-8 text-center border border-dashed border-gray-200">
         <i class="fas fa-graduation-cap text-gray-300 text-3xl mb-3"></i>
-        <p class="text-gray-500 font-medium">{{ 'REPERTOIRE.EMPTY_TO_PRACTICE' | translate }}</p>
+        <p class="text-gray-500 font-medium">
+          {{ searchQuery ? ('COMMON.NO_RESULTS' | translate) : ('REPERTOIRE.EMPTY_TO_PRACTICE' | translate) }}
+        </p>
+      </div>
+    }
+  </section>
+
+  <!-- Section Appris -->
+  <section>
+    <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fas fa-check-circle text-green-500"></i>
+      {{ 'REPERTOIRE.LEARNED_TITLE' | translate }}
+      <span class="text-gray-400 font-normal text-base ml-1">
+        ({{ filteredLearned.length }}{{ searchQuery ? '/' + learnedTunes.length : '' }})
+      </span>
+    </h2>
+
+    @if (filteredLearned.length > 0) {
+      <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-100 text-left text-xs text-gray-400 uppercase tracking-wide">
+              <th class="px-4 pb-3 pt-4 font-semibold">{{ 'REPERTOIRE.COL_TUNE' | translate }}</th>
+              <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_INSTRUMENTS' | translate }}</th>
+              <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_LAST_PRACTICE' | translate }}</th>
+              @if (isOwner) {
+                <th class="px-4 pb-3 pt-4 font-semibold text-right">{{ 'REPERTOIRE.COL_ACTIONS' | translate }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of filteredLearned; track entry.id) {
+              <tr class="border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors group">
+                <!-- Nom du morceau -->
+                <td class="py-3 px-4">
+                  <a [routerLink]="['/tune', entry.tuneId]"
+                    class="font-medium text-gray-900 hover:text-primary-600 transition-colors">
+                    {{ entry.tuneName }}
+                  </a>
+                </td>
+
+                <!-- Instruments -->
+                <td class="py-3 px-4 hidden sm:table-cell">
+                  @if (entry.instruments && entry.instruments.length > 0) {
+                    <div class="flex flex-wrap gap-1">
+                      @for (inst of entry.instruments; track inst) {
+                        <span class="text-[10px] bg-white px-1.5 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-bold tracking-tight">
+                          {{ 'INSTRUMENTS.' + inst | translate }}
+                        </span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-gray-300 text-xs italic">—</span>
+                  }
+                </td>
+
+                <!-- Dernière pratique -->
+                <td class="py-3 px-4 hidden sm:table-cell">
+                  @if (isOwner) {
+                    <button (click)="dateInputLearned.showPicker()" class="group/date flex items-center gap-2 hover:bg-gray-50 px-2 py-1 -ml-2 rounded-lg transition-colors text-left w-full">
+                      <i class="fas fa-calendar-alt text-gray-300 group-hover/date:text-primary-500 transition-colors"></i>
+                      @if (entry.lastPracticedAt) {
+                        <span class="text-gray-500 text-xs">
+                          {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
+                        </span>
+                      } @else {
+                        <span class="text-gray-300 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                      }
+                      <input #dateInputLearned type="date" class="sr-only" (change)="onDateChange($event, entry)">
+                    </button>
+                  } @else {
+                    @if (entry.lastPracticedAt) {
+                      <span class="text-gray-500 text-xs">
+                        {{ entry.lastPracticedAt | date:'dd MMM yyyy' }}
+                      </span>
+                    } @else {
+                      <span class="text-gray-300 text-xs italic">{{ 'REPERTOIRE.NEVER_PRACTICED' | translate }}</span>
+                    }
+                  }
+                </td>
+
+                <!-- Actions (owner uniquement) -->
+                @if (isOwner) {
+                  <td class="py-3 px-4 text-right flex items-center justify-end gap-1">
+                    <button
+                      (click)="dateInputActionLearned.showPicker()"
+                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-xs text-primary-600 hover:text-primary-700 font-medium px-2 py-1 rounded-lg hover:bg-primary-50 inline-flex items-center gap-1"
+                      [title]="'REPERTOIRE.CHOOSE_DATE' | translate">
+                      <i class="fas fa-calendar-plus"></i>
+                      <span class="hidden sm:inline">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
+                      <input #dateInputActionLearned type="date" class="sr-only" (change)="onDateChange($event, entry)">
+                    </button>
+
+                    <button
+                      (click)="markAsPracticed(entry)"
+                      [disabled]="practicingId === entry.id"
+                      class="sm:opacity-40 sm:group-hover:opacity-100 transition-opacity text-xs text-gray-400 hover:text-gray-600 font-medium px-2 py-1 rounded-lg hover:bg-gray-100 inline-flex items-center"
+                      [title]="'REPERTOIRE.PRACTICED_TODAY' | translate">
+                      @if (practicingId === entry.id) {
+                        <i class="fas fa-spinner fa-spin"></i>
+                      } @else {
+                        <i class="fas fa-check"></i>
+                      }
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="bg-gray-50 rounded-2xl p-8 text-center border border-dashed border-gray-200">
+        <i class="fas fa-book-open text-gray-300 text-3xl mb-3"></i>
+        <p class="text-gray-500 font-medium">
+          {{ searchQuery ? ('COMMON.NO_RESULTS' | translate) : ('REPERTOIRE.EMPTY_LEARNED' | translate) }}
+        </p>
       </div>
     }
   </section>
