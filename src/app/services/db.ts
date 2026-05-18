@@ -21,15 +21,24 @@ import {
   startAfter,
   Timestamp
 } from '@angular/fire/firestore';
-import { Observable, from, of, shareReplay } from 'rxjs';
+import { Observable, from, of, shareReplay, BehaviorSubject } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus } from '../models/models';
+import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData } from '../models/models';
+import { AuthService } from './auth';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DbService {
   private firestore = inject(Firestore);
+  private auth = inject(AuthService);
+
+  constructor() {
+    // Vider le cache du répertoire quand l'utilisateur change
+    this.auth.user$.subscribe(() => {
+      this.clearRepertoireCache();
+    });
+  }
 
   // ─────────────────────────────────────────────
   // USERS
@@ -593,6 +602,46 @@ export class DbService {
   // RÉPERTOIRE
   // ─────────────────────────────────────────────
 
+  private repertoireSubject = new BehaviorSubject<RepertoireData>({ entries: [] });
+  private currentUserRepertoireId: string | null = null;
+
+  private async getRepertoireDoc(userId: string): Promise<RepertoireData> {
+    if (this.currentUserRepertoireId === userId) {
+      return this.repertoireSubject.value;
+    }
+
+    const dataRef = doc(this.firestore, `users/${userId}/repertoire/data`);
+    const snap = await getDoc(dataRef);
+    const data = snap.exists() ? snap.data() as RepertoireData : { entries: [] };
+
+    if (userId === this.currentUserRepertoireId || !this.currentUserRepertoireId) {
+      this.repertoireSubject.next(data);
+      this.currentUserRepertoireId = userId;
+    }
+
+    return data;
+  }
+
+  private async saveRepertoireDoc(userId: string, data: RepertoireData): Promise<void> {
+    const dataRef = doc(this.firestore, `users/${userId}/repertoire/data`);
+    await setDoc(dataRef, data);
+
+    if (userId === this.currentUserRepertoireId) {
+      this.repertoireSubject.next(data);
+    }
+  }
+
+  // Permet de forcer le rafraîchissement du cache (utile lors du login/logout)
+  clearRepertoireCache(): void {
+    this.repertoireSubject.next({ entries: [] });
+    this.currentUserRepertoireId = null;
+  }
+
+  // Observable pour suivre les changements du répertoire de l'utilisateur connecté
+  get repertoire$() {
+    return this.repertoireSubject.asObservable();
+  }
+
   // Créer ou mettre à jour le statut d'un morceau dans le répertoire
   async setRepertoireStatus(
     userId: string,
@@ -601,19 +650,17 @@ export class DbService {
     status: RepertoireStatus,
     instruments: string[] = []
   ): Promise<void> {
-    const entryId = `${userId}_${tuneId}`;
-    const entryRef = doc(this.firestore, `repertoire/${entryId}`);
-    const snap = await getDoc(entryRef);
-    if (snap.exists()) {
-      const updateData: any = { status };
+    const data = await this.getRepertoireDoc(userId);
+    const index = data.entries.findIndex(e => e.tuneId === tuneId);
+
+    if (index > -1) {
+      data.entries[index].status = status;
       if (status === 'learned' && instruments.length > 0) {
-        updateData.instruments = instruments;
+        data.entries[index].instruments = instruments;
       }
-      await updateDoc(entryRef, updateData);
-      // Ne pas écraser les instruments existants lors d'un changement de statut seul
     } else {
-      await setDoc(entryRef, {
-        userId,
+      data.entries.push({
+        id: tuneId,
         tuneId,
         tuneName,
         addedAt: new Date(),
@@ -621,6 +668,8 @@ export class DbService {
         instruments,
       });
     }
+
+    await this.saveRepertoireDoc(userId, data);
   }
 
   // Mettre à jour les instruments d'une entrée existante
@@ -629,48 +678,74 @@ export class DbService {
     tuneId: string,
     instruments: string[]
   ): Promise<void> {
-    const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
-    await updateDoc(entryRef, { instruments });
+    const data = await this.getRepertoireDoc(userId);
+    const index = data.entries.findIndex(e => e.tuneId === tuneId);
+    if (index > -1) {
+      data.entries[index].instruments = instruments;
+      await this.saveRepertoireDoc(userId, data);
+    }
   }
 
   // Retirer du répertoire (état neutre)
   async removeFromRepertoire(userId: string, tuneId: string): Promise<void> {
-    await deleteDoc(doc(this.firestore, `repertoire/${userId}_${tuneId}`));
+    const data = await this.getRepertoireDoc(userId);
+    data.entries = data.entries.filter(e => e.tuneId !== tuneId);
+    await this.saveRepertoireDoc(userId, data);
   }
 
   async markAsPracticed(userId: string, tuneId: string, date: Date = new Date()): Promise<void> {
-    const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
-    await updateDoc(entryRef, { lastPracticedAt: date });
+    const data = await this.getRepertoireDoc(userId);
+    const index = data.entries.findIndex(e => e.tuneId === tuneId);
+    if (index > -1) {
+      data.entries[index].lastPracticedAt = date;
+      await this.saveRepertoireDoc(userId, data);
+    }
   }
 
   // Ponctuel — PAS besoin de temps réel, 1 lecture au lieu d'un listener permanent par tune
   isInRepertoire(userId: string, tuneId: string): Observable<boolean> {
-    const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
-    return from(getDoc(entryRef)).pipe(map(snap => snap.exists()));
+    if (userId === this.currentUserRepertoireId) {
+      return this.repertoireSubject.pipe(
+        map(data => data.entries.some(e => e.tuneId === tuneId))
+      );
+    }
+    return from(this.getRepertoireDoc(userId)).pipe(
+      map(data => data.entries.some(e => e.tuneId === tuneId))
+    );
   }
 
   // Ponctuel
   getRepertoireEntry(userId: string, tuneId: string): Observable<RepertoireEntry | undefined> {
-    const entryRef = doc(this.firestore, `repertoire/${userId}_${tuneId}`);
-    return from(getDoc(entryRef)).pipe(
-      map(snap => {
-        if (!snap.exists()) return undefined;
-        const entry = this.mapData<RepertoireEntry>(snap.data(), snap.id);
-        if (!entry.status) entry.status = 'learned'; // fallback documents legacy
-        return entry;
+    const data$ = userId === this.currentUserRepertoireId
+      ? this.repertoireSubject.asObservable()
+      : from(this.getRepertoireDoc(userId));
+
+    return data$.pipe(
+      map(data => {
+        const entry = data.entries.find(e => e.tuneId === tuneId);
+        if (entry) {
+          const e = { ...entry };
+          if (!e.id) e.id = e.tuneId;
+          if (!e.status) e.status = 'learned';
+          return this.deepConvertTimestamps(e);
+        }
+        return undefined;
       })
     );
   }
 
   // Ponctuel — page profil
   getRepertoire(userId: string): Observable<RepertoireEntry[]> {
-    const repertoireRef = collection(this.firestore, 'repertoire');
-    const q = query(repertoireRef, where('userId', '==', userId));
-    return from(getDocs(q)).pipe(
-      map(snap => snap.docs.map(d => {
-        const entry = this.mapData<RepertoireEntry>(d.data(), d.id);
+    const data$ = userId === this.currentUserRepertoireId
+      ? this.repertoireSubject.asObservable()
+      : from(this.getRepertoireDoc(userId));
+
+    return data$.pipe(
+      map(data => data.entries.map(e => {
+        const entry = { ...e };
+        if (!entry.id) entry.id = entry.tuneId;
         if (!entry.status) entry.status = 'learned'; // fallback documents legacy
-        return entry;
+        return this.deepConvertTimestamps(entry);
       }).sort((a, b) => {
         const timeA = a.addedAt instanceof Date ? a.addedAt.getTime() : 0;
         const timeB = b.addedAt instanceof Date ? b.addedAt.getTime() : 0;
@@ -682,31 +757,19 @@ export class DbService {
   async getRepertoiresForUsers(userIds: string[]): Promise<Map<string, RepertoireEntry[]>> {
     if (!userIds.length) return new Map();
 
-    // Firestore limite 'in' à 30 valeurs — chunker si nécessaire
-    const chunks: string[][] = [];
-    for (let i = 0; i < userIds.length; i += 30) {
-      chunks.push(userIds.slice(i, i + 30));
-    }
-
     const result = new Map<string, RepertoireEntry[]>();
-    // Initialiser toutes les entrées
-    userIds.forEach(id => result.set(id, []));
 
     await Promise.all(
-      chunks.map(async (chunk) => {
-        const q = query(
-          collection(this.firestore, 'repertoire'),
-          where('userId', 'in', chunk)
-        );
-        const snap = await getDocs(q);
-        snap.docs.forEach(docSnap => {
-          const data = this.mapData<RepertoireEntry>(docSnap.data(), docSnap.id);
-          if (!data.status) data.status = 'learned'; // fallback legacy
-          if (data.status !== 'learned') return;     // ← ignorer les 'to_learn' en jam
-          const userId = data.userId;
-          const existing = result.get(userId) ?? [];
-          result.set(userId, [...existing, data]);
-        });
+      userIds.map(async (userId) => {
+        const data = await this.getRepertoireDoc(userId);
+        const learnedEntries = data.entries
+          .filter(e => (e.status || 'learned') === 'learned')
+          .map(e => {
+            const entry = { ...e };
+            if (!entry.id) entry.id = entry.tuneId;
+            return this.deepConvertTimestamps(entry);
+          });
+        result.set(userId, learnedEntries);
       })
     );
 

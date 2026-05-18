@@ -76,14 +76,17 @@ export interface Comment {
 export type RepertoireStatus = 'to_learn' | 'learned';
 
 export interface RepertoireEntry {
-  id: string; // userId_tuneId
-  userId: string;
+  id: string; // Alias pour tuneId ou identifiant unique
   tuneId: string;
   tuneName: string;
   addedAt: any;
   status: RepertoireStatus;
   instruments?: string[];
   lastPracticedAt?: any;
+}
+
+export interface RepertoireData {
+  entries: RepertoireEntry[];
 }
 
 export interface JamParticipant {

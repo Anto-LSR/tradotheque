@@ -123,10 +123,6 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
     try {
       await this.db.setRepertoireStatus(this.currentUser.uid, this.tuneId, this.tuneName, 'to_learn');
-      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId).subscribe(e => {
-        this.entry = e;
-        this.cdr.markForCheck();
-      });
     } finally {
       this.loading = false;
       this.cdr.markForCheck();
@@ -149,10 +145,6 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
       await this.db.setRepertoireStatus(
         this.currentUser.uid, this.tuneId, this.tuneName, 'learned', instruments
       );
-      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId).subscribe(e => {
-        this.entry = e;
-        this.cdr.markForCheck();
-      });
     } finally {
       this.loading = false;
       this.cdr.markForCheck();
@@ -173,10 +165,6 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
     try {
       await this.db.updateRepertoireInstruments(this.currentUser.uid, this.tuneId, instruments);
-      this.db.getRepertoireEntry(this.currentUser.uid, this.tuneId).subscribe(e => {
-        this.entry = e;
-        this.cdr.markForCheck();
-      });
     } finally {
       this.loading = false;
       this.cdr.markForCheck();
