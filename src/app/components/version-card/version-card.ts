@@ -30,14 +30,11 @@ export class VersionCard implements OnInit {
   public translate = inject(TranslateService);
 
   isAuthor$!: Observable<boolean>;
-  authorProfile$!: Observable<UserProfile | undefined>;
   showComments = false;
 
   ngOnInit() {
     this.isAuthor$ = this.auth.user$.pipe(
       map(user => !!user && user.uid === this.version.createdBy)
     );
-
-    this.authorProfile$ = this.db.getUserProfile(this.version.createdBy);
   }
 }

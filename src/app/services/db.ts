@@ -190,8 +190,15 @@ export class DbService {
   // TEMPS RÉEL conservé — les likes se mettent à jour live sur la fiche morceau
   getVersionsByTune(tuneId: string): Observable<Version[]> {
     const versionsRef = collection(this.firestore, 'versions');
-    const q = query(versionsRef, where('tuneId', '==', tuneId), orderBy('likesCount', 'desc'));
-    return collectionData(q, { idField: 'id' }) as Observable<Version[]>;
+    const q = query(
+      versionsRef,
+      where('tuneId', '==', tuneId),
+      orderBy('likesCount', 'desc'),
+      limit(50)
+    );
+    return (collectionData(q, { idField: 'id' }) as Observable<Version[]>).pipe(
+      shareReplay(1)
+    );
   }
 
   // Ponctuel — page profil
@@ -588,16 +595,36 @@ export class DbService {
     );
   }
 
-  async getRepertoiresForUsers(userIds: string[]): Promise<RepertoireEntry[][]> {
-    const results: RepertoireEntry[][] = [];
-    for (const userId of userIds) {
-      if (!userId) continue;
-      const repertoireRef = collection(this.firestore, 'repertoire');
-      const q = query(repertoireRef, where('userId', '==', userId));
-      const snap = await getDocs(q);
-      results.push(snap.docs.map(d => d.data() as RepertoireEntry));
+  async getRepertoiresForUsers(userIds: string[]): Promise<Map<string, RepertoireEntry[]>> {
+    if (!userIds.length) return new Map();
+
+    // Firestore limite 'in' à 30 valeurs — chunker si nécessaire
+    const chunks: string[][] = [];
+    for (let i = 0; i < userIds.length; i += 30) {
+      chunks.push(userIds.slice(i, i + 30));
     }
-    return results;
+
+    const result = new Map<string, RepertoireEntry[]>();
+    // Initialiser toutes les entrées
+    userIds.forEach(id => result.set(id, []));
+
+    await Promise.all(
+      chunks.map(async (chunk) => {
+        const q = query(
+          collection(this.firestore, 'repertoire'),
+          where('userId', 'in', chunk)
+        );
+        const snap = await getDocs(q);
+        snap.docs.forEach(doc => {
+          const data = doc.data() as RepertoireEntry;
+          const userId = data.userId;
+          const existing = result.get(userId) ?? [];
+          result.set(userId, [...existing, data]);
+        });
+      })
+    );
+
+    return result;
   }
 
   // ─────────────────────────────────────────────

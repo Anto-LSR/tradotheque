@@ -263,8 +263,7 @@ export class JamSessionComponent implements OnInit, OnDestroy {
         });
       }
 
-      repertoires.forEach((rep, index) => {
-        const userId = userIds[index];
+      repertoires.forEach((rep, userId) => {
         const displayName = userMap.get(userId) || 'Anonyme';
 
         rep.forEach(entry => {

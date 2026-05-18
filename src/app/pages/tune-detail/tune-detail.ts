@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
 import { SeoService } from '../../services/seo';
 import { Tune, Version, Instrument, TUNINGS } from '../../models/models';
-import { Observable, switchMap, map, of, combineLatest, BehaviorSubject, tap } from 'rxjs';
+import { Observable, switchMap, map, of, combineLatest, BehaviorSubject, tap, shareReplay } from 'rxjs';
 import { VersionCard } from '../../components/version-card/version-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 import { KnowTuneButtonComponent } from '../../components/know-tune-button/know-tune-button';
@@ -73,7 +73,8 @@ export class TuneDetailComponent implements OnInit, OnDestroy {
       switchMap(params => {
         const id = params.get('id');
         return id ? this.db.getVersionsByTune(id) : of([]);
-      })
+      }),
+      shareReplay(1)
     );
 
     this.availableInstruments$ = this.versions$.pipe(
