@@ -1,56 +1,59 @@
 <div class="flex flex-col min-h-screen bg-gray-50 text-gray-900 font-sans">
   <!-- Desktop & Tablet Navigation -->
-  <header class="hidden md:flex items-center justify-between px-4 lg:px-8 py-3 bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b border-gray-100">
-    <div class="flex items-center gap-8">
-      <a routerLink="/" class="flex items-center gap-2 text-xl lg:text-2xl font-black text-primary-700 tracking-tight shrink-0">
-        <img src="assets/images/file.svg" alt="Logo" class="h-8 w-8 lg:h-10 lg:w-10">
-        <span class="hidden lg:inline">Sally's garden</span>
-        <span class="ml-2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider font-bold bg-primary-100 text-primary-700 rounded-md border border-primary-200">Beta</span>
-      </a>
+  <header class="hidden md:block sticky top-0 z-30 bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4 lg:gap-8 min-w-0">
+        <a routerLink="/" class="flex items-center gap-2 text-xl lg:text-2xl font-black text-primary-700 tracking-tight shrink-0">
+          <img src="assets/images/file.svg" alt="Logo" class="h-8 w-8 lg:h-10 lg:w-10">
+          <span class="hidden lg:inline">Sally's garden</span>
+          <span class="ml-1 px-1.5 py-0.5 text-[10px] uppercase tracking-wider font-bold bg-primary-100 text-primary-700 rounded-md border border-primary-200">Beta</span>
+        </a>
 
-      <nav class="flex items-center gap-1">
-        <a routerLink="/" routerLinkActive="bg-primary-50 text-primary-700" [routerLinkActiveOptions]="{exact: true}" class="px-3 py-2 rounded-xl text-sm lg:text-base font-bold text-gray-600 hover:bg-gray-50 transition-colors">{{ 'NAV.HOME' | translate }}</a>
-        <a routerLink="/search" routerLinkActive="bg-primary-50 text-primary-700" class="px-3 py-2 rounded-xl text-sm lg:text-base font-bold text-gray-600 hover:bg-gray-50 transition-colors">{{ 'NAV.SEARCH' | translate }}</a>
-        <a routerLink="/jam" routerLinkActive="bg-primary-50 text-primary-700" class="px-3 py-2 rounded-xl text-sm lg:text-base font-bold text-gray-600 hover:bg-gray-50 transition-colors">{{ 'NAV.JAM' | translate }}</a>
-        <a *ngIf="authService.user$ | async as user" [routerLink]="['/repertoire', user.uid]" routerLinkActive="bg-primary-50 text-primary-700" class="px-3 py-2 rounded-xl text-sm lg:text-base font-bold text-gray-600 hover:bg-gray-50 transition-colors">{{ 'NAV.REPERTOIRE' | translate }}</a>
-      </nav>
-    </div>
-
-    <div class="flex items-center gap-3 lg:gap-4">
-      <a routerLink="/how-it-works" routerLinkActive="bg-primary-50 text-primary-700 ring-1 ring-primary-200" class="flex items-center gap-2 px-3 py-2 rounded-xl text-primary-600 font-bold hover:bg-primary-50 transition-all group">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-500 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span class="text-sm hidden xl:inline">{{ 'NAV.HOW_IT_WORKS' | translate }}</span>
-      </a>
-
-      <div class="h-6 w-px bg-gray-200 mx-1"></div>
-
-      <!-- Language Switcher -->
-      <div class="flex items-center bg-gray-100 rounded-xl p-1 shrink-0">
-        <button (click)="switchLanguage('fr')" [class.bg-white]="getCurrentLang() === 'fr'" [class.shadow-sm]="getCurrentLang() === 'fr'" [class.text-primary-700]="getCurrentLang() === 'fr'" class="px-2 py-1 rounded-lg text-xs font-bold transition-all text-gray-500">FR</button>
-        <button (click)="switchLanguage('en')" [class.bg-white]="getCurrentLang() === 'en'" [class.shadow-sm]="getCurrentLang() === 'en'" [class.text-primary-700]="getCurrentLang() === 'en'" class="px-2 py-1 rounded-lg text-xs font-bold transition-all text-gray-500">EN</button>
+        <nav class="flex items-center gap-1 min-w-0 overflow-hidden">
+          <a routerLink="/" routerLinkActive="bg-primary-50 text-primary-700" [routerLinkActiveOptions]="{exact: true}" class="px-3 py-2 rounded-xl text-sm lg:text-base font-bold text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap">{{ 'NAV.HOME' | translate }}</a>
+          <a routerLink="/search" routerLinkActive="bg-primary-50 text-primary-700" class="px-3 py-2 rounded-xl text-sm lg:text-base font-bold text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap">{{ 'NAV.SEARCH' | translate }}</a>
+          <a routerLink="/jam" routerLinkActive="bg-primary-50 text-primary-700" class="px-3 py-2 rounded-xl text-sm lg:text-base font-bold text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap">{{ 'NAV.JAM' | translate }}</a>
+          <a *ngIf="authService.user$ | async as user" [routerLink]="['/repertoire', user.uid]" routerLinkActive="bg-primary-50 text-primary-700" class="px-3 py-2 rounded-xl text-sm lg:text-base font-bold text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap">{{ 'NAV.REPERTOIRE' | translate }}</a>
+        </nav>
       </div>
 
-      @if (authService.user$ | async; as user) {
-        <a routerLink="/submit" class="hidden lg:flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-primary-700 transition shadow-sm active:scale-95">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-          {{ 'NAV.SUBMIT' | translate }}
+      <div class="flex items-center gap-2 lg:gap-4 shrink-0">
+        <a routerLink="/how-it-works" routerLinkActive="bg-primary-50 text-primary-700 ring-1 ring-primary-200" class="flex items-center gap-2 px-3 py-2 rounded-xl text-primary-600 font-bold hover:bg-primary-50 transition-all group">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-500 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-sm hidden xl:inline">{{ 'NAV.HOW_IT_WORKS' | translate }}</span>
         </a>
-        <div class="flex items-center gap-2 pl-2">
-          <a [routerLink]="['/profile', user.uid]" class="flex items-center gap-2 p-1 pr-3 rounded-full hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100">
-            <img [src]="user.photoURL || 'https://ui-avatars.com/api/?name=' + (user.displayName || 'User') + '&background=random'" class="h-8 w-8 rounded-full border border-gray-200 object-cover" alt="Profile">
-            <span class="text-sm font-bold text-gray-700 hidden lg:inline">{{ 'NAV.PROFILE' | translate }}</span>
-          </a>
-          <button (click)="authService.logout()" class="p-2 text-gray-400 hover:text-red-500 transition-colors cursor-pointer" title="{{ 'NAV.LOGOUT' | translate }}">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-            </svg>
-          </button>
+
+        <div class="h-6 w-px bg-gray-200 mx-1 hidden lg:block"></div>
+
+        <!-- Language Switcher -->
+        <div class="flex items-center bg-gray-100 rounded-xl p-1 shrink-0 scale-90 lg:scale-100 origin-right">
+          <button (click)="switchLanguage('fr')" [class.bg-white]="getCurrentLang() === 'fr'" [class.shadow-sm]="getCurrentLang() === 'fr'" [class.text-primary-700]="getCurrentLang() === 'fr'" class="px-2 py-1 rounded-lg text-xs font-bold transition-all text-gray-500">FR</button>
+          <button (click)="switchLanguage('en')" [class.bg-white]="getCurrentLang() === 'en'" [class.shadow-sm]="getCurrentLang() === 'en'" [class.text-primary-700]="getCurrentLang() === 'en'" class="px-2 py-1 rounded-lg text-xs font-bold transition-all text-gray-500">EN</button>
         </div>
-      } @else {
-        <a routerLink="/auth" class="bg-primary-600 text-white px-5 py-2 rounded-xl text-sm font-bold hover:bg-primary-700 transition shadow-sm active:scale-95">{{ 'NAV.LOGIN' | translate }}</a>
-      }
+
+        @if (authService.user$ | async; as user) {
+          <a routerLink="/submit" class="hidden lg:flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-primary-700 transition shadow-sm active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+            <span class="hidden xl:inline">{{ 'NAV.SUBMIT' | translate }}</span>
+            <span class="xl:hidden">{{ 'NAV.MOBILE_SUBMIT' | translate }}</span>
+          </a>
+          <div class="flex items-center gap-1 lg:gap-2 pl-2">
+            <a [routerLink]="['/profile', user.uid]" class="flex items-center gap-2 p-1 pr-1 lg:pr-3 rounded-full hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100">
+              <img [src]="user.photoURL || 'https://ui-avatars.com/api/?name=' + (user.displayName || 'User') + '&background=random'" class="h-8 w-8 rounded-full border border-gray-200 object-cover" alt="Profile">
+              <span class="text-sm font-bold text-gray-700 hidden lg:inline">{{ 'NAV.PROFILE' | translate }}</span>
+            </a>
+            <button (click)="authService.logout()" class="p-2 text-gray-400 hover:text-red-500 transition-colors cursor-pointer" title="{{ 'NAV.LOGOUT' | translate }}">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </div>
+        } @else {
+          <a routerLink="/auth" class="bg-primary-600 text-white px-5 py-2 rounded-xl text-sm font-bold hover:bg-primary-700 transition shadow-sm active:scale-95 whitespace-nowrap">{{ 'NAV.LOGIN' | translate }}</a>
+        }
+      </div>
     </div>
   </header>
 
