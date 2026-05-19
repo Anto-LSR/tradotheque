@@ -381,22 +381,6 @@
                         <span class="hidden sm:inline pointer-events-none">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
                       </button>
 
-                      <button
-                        (click)="markAsPracticed(entry)"
-                        [disabled]="practicingId === entry.id"
-                        class="hidden sm:inline-flex text-gray-500 bg-gray-100 sm:bg-transparent sm:opacity-40 sm:group-hover:opacity-100 transition-all text-xs font-medium w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl items-center justify-center flex-shrink-0"
-                        [title]="'REPERTOIRE.PRACTICED_TODAY' | translate">
-                        @if (practicingId === entry.id) {
-                          <svg class="animate-spin h-5 w-5 sm:h-4 sm:w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                        } @else {
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                          </svg>
-                        }
-                      </button>
                     </div>
                   </td>
                 }
