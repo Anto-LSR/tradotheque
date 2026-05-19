@@ -1,4 +1,4 @@
-import { Component, Input, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Version, UserProfile } from '../../models/models';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -25,6 +25,9 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 export class VersionCard implements OnInit {
   @Input({ required: true }) version!: Version;
   @Input() showTuneName: boolean = true;
+  @Input() liked = false;
+  @Output() likeToggled = new EventEmitter<string>();
+
   pickerOpen = false;
 
   public auth = inject(AuthService);

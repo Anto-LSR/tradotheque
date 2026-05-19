@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
+import { AuthService } from '../../services/auth';
 import { SeoService } from '../../services/seo';
 import { Tune, Version, Instrument, TUNINGS } from '../../models/models';
 import { Observable, switchMap, map, of, combineLatest, BehaviorSubject, tap, shareReplay } from 'rxjs';
@@ -28,8 +29,14 @@ export class TuneDetailComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private db = inject(DbService);
   private seo = inject(SeoService);
+  private auth = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
 
   tune$!: Observable<Tune | undefined>;
+  versions: Version[] = [];
+  likedVersionIds: Set<string> = new Set();
+  currentUser: any = null;
+
   versions$!: Observable<Version[]>;
   filteredVersions$!: Observable<Version[]>;
 
@@ -40,6 +47,11 @@ export class TuneDetailComponent implements OnInit, OnDestroy {
   selectedTuning$ = new BehaviorSubject<string | null>(null);
 
   ngOnInit() {
+    this.auth.user$.subscribe(user => {
+      this.currentUser = user;
+      this.loadLikes();
+    });
+
     this.tune$ = this.route.paramMap.pipe(
       switchMap(params => {
         const id = params.get('id');
@@ -73,6 +85,10 @@ export class TuneDetailComponent implements OnInit, OnDestroy {
       switchMap(params => {
         const id = params.get('id');
         return id ? this.db.getVersionsByTune(id) : of([]);
+      }),
+      tap(versions => {
+        this.versions = versions;
+        this.loadLikes();
       }),
       shareReplay(1)
     );
@@ -137,6 +153,47 @@ export class TuneDetailComponent implements OnInit, OnDestroy {
       this.selectedTuning$.next(null);
     } else {
       this.selectedTuning$.next(tuning);
+    }
+  }
+
+  async loadLikes() {
+    if (this.currentUser && this.versions.length > 0) {
+      const versionIds = this.versions.map(v => v.id);
+      this.likedVersionIds = await this.db.getLikedVersionIds(this.currentUser.uid, versionIds);
+      this.cdr.detectChanges();
+    }
+  }
+
+  isLiked(versionId: string): boolean {
+    return this.likedVersionIds.has(versionId);
+  }
+
+  async onLikeToggle(versionId: string) {
+    if (!this.currentUser) {
+      alert("Vous devez être connecté pour liker une version.");
+      return;
+    }
+
+    const wasLiked = this.likedVersionIds.has(versionId);
+
+    // Optimistic update
+    if (wasLiked) {
+      this.likedVersionIds.delete(versionId);
+    } else {
+      this.likedVersionIds.add(versionId);
+    }
+    this.cdr.detectChanges();
+
+    try {
+      await this.db.toggleLike(this.currentUser.uid, versionId, wasLiked);
+    } catch (e) {
+      // Rollback
+      if (wasLiked) {
+        this.likedVersionIds.add(versionId);
+      } else {
+        this.likedVersionIds.delete(versionId);
+      }
+      this.cdr.detectChanges();
     }
   }
 

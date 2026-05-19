@@ -269,22 +269,51 @@ export class DbService {
         const versionSnap = await transaction.get(versionRef);
         if (!versionSnap.exists()) throw "Version non trouvée";
 
-        const tuneId = versionSnap.data()['tuneId'];
+        const versionData = versionSnap.data() as Version;
+        const tuneId = versionData.tuneId;
         const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
+        const authorRef = doc(this.firestore, `users/${versionData.createdBy}`);
 
         if (currentLikeState) {
           transaction.delete(likeRef);
           transaction.update(versionRef, { likesCount: increment(-1) });
-          transaction.update(tuneRef, { totalLikes: increment(-1) });
+          // transaction.update(tuneRef, { totalLikes: increment(-1) }); // Fix 3: Retiré de la transaction
+          transaction.update(authorRef, { totalLikesReceived: increment(-1) }); // Fix 1
         } else {
           transaction.set(likeRef, { userId, versionId, createdAt: new Date() });
           transaction.update(versionRef, { likesCount: increment(1) });
-          transaction.update(tuneRef, { totalLikes: increment(1) });
+          // transaction.update(tuneRef, { totalLikes: increment(1) }); // Fix 3: Retiré de la transaction
+          transaction.update(authorRef, { totalLikesReceived: increment(1) }); // Fix 1
         }
       });
     } catch (e) {
       console.error("Erreur lors du like", e);
     }
+  }
+
+  // Récupérer les IDs de versions likées par l'utilisateur parmi une liste donnée
+  async getLikedVersionIds(userId: string, versionIds: string[]): Promise<Set<string>> {
+    if (!userId || !versionIds.length) return new Set();
+
+    // Firestore 'in' limite à 30 valeurs
+    const chunks: string[][] = [];
+    for (let i = 0; i < versionIds.length; i += 30) {
+      chunks.push(versionIds.slice(i, i + 30));
+    }
+
+    const likedIds = new Set<string>();
+
+    await Promise.all(chunks.map(async (chunk) => {
+      const q = query(
+        collection(this.firestore, 'likes'),
+        where('userId', '==', userId),
+        where('versionId', 'in', chunk)
+      );
+      const snap = await getDocs(q);
+      snap.docs.forEach(d => likedIds.add(d.data()['versionId'] as string));
+    }));
+
+    return likedIds;
   }
 
   // Ponctuel — PAS besoin de temps réel, 1 lecture au lieu d'un listener permanent par version
@@ -306,12 +335,19 @@ export class DbService {
         const versionSnap = await transaction.get(versionRef);
         if (!versionSnap.exists()) return;
 
-        const likes = versionSnap.data()['likesCount'] || 0;
+        const versionData = versionSnap.data() as Version;
+        const likes = versionData.likesCount || 0;
+        const authorRef = doc(this.firestore, `users/${versionData.createdBy}`);
 
         transaction.delete(versionRef);
         transaction.update(tuneRef, {
           versionsCount: increment(-1),
           totalLikes: increment(-likes)
+        });
+        // Fix 1: Mise à jour des compteurs auteur
+        transaction.update(authorRef, {
+          contributionsCount: increment(-1),
+          totalLikesReceived: increment(-likes)
         });
       });
     } catch (e) {
@@ -320,6 +356,7 @@ export class DbService {
   }
 
   async createVersion(versionData: any): Promise<string> {
+    const userId = versionData.createdBy;
     const versionsRef = collection(this.firestore, 'versions');
     const docRef = await addDoc(versionsRef, {
       ...versionData,
@@ -340,6 +377,13 @@ export class DbService {
     }
 
     await updateDoc(tuneRef, updateData);
+
+    // Fix 1: Incrémenter contributionsCount sur le document user
+    const userRef = doc(this.firestore, `users/${userId}`);
+    await updateDoc(userRef, {
+      contributionsCount: increment(1)
+    });
+
     return docRef.id;
   }
 

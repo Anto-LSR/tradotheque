@@ -31,9 +31,12 @@ export class ProfileComponent implements OnInit {
 
   profile$!: Observable<UserProfile | undefined>;
   versions: Version[] = [];
-  totalLikes = 0;
   isOwnProfile$!: Observable<boolean>;
   userId: string | null = null;
+
+  // Compteurs
+  totalLikes = 0;
+  contributionsCount = 0;
 
   // Pagination & Recherche
   loadingMore = false;
@@ -58,6 +61,9 @@ export class ProfileComponent implements OnInit {
       switchMap(id => id ? this.db.getUserProfile(id) : of(undefined)),
       tap(profile => {
         if (profile) {
+          this.totalLikes = profile.totalLikesReceived ?? 0;
+          this.contributionsCount = profile.contributionsCount ?? 0;
+
           const name = this.auth.getUserDisplayName(profile);
           this.seo.updateTags({
             titleKey: 'PAGES.PROFILE',
@@ -93,7 +99,6 @@ export class ProfileComponent implements OnInit {
     this.versions = [];
     this.lastVisible = null;
     this.canLoadMore = false;
-    this.totalLikes = 0;
   }
 
   loadInitialVersions() {
@@ -111,7 +116,6 @@ export class ProfileComponent implements OnInit {
         this.versions = [...this.versions, ...res.results];
         this.lastVisible = res.lastVisible;
         this.canLoadMore = res.results.length === this.pageSize;
-        this.calculateTotalLikes();
         this.loadingMore = false;
         this.cdr.detectChanges();
       },
@@ -125,12 +129,6 @@ export class ProfileComponent implements OnInit {
 
   onSearchChange(term: string) {
     this.searchSubject.next(term);
-  }
-
-  private calculateTotalLikes() {
-    // Note: Avec la pagination, on n'a que les likes des versions chargées.
-    // Si on veut le vrai total, il faudrait soit tout charger, soit avoir un compteur sur l'utilisateur.
-    this.totalLikes = this.versions.reduce((sum, v) => sum + (v.likesCount || 0), 0);
   }
 
   trackByVersionId(index: number, version: Version): string {

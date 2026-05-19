@@ -43,6 +43,8 @@ export interface UserProfile {
   createdAt: any;
   shareToken?: string;
   repertoirePublic?: boolean;
+  contributionsCount?: number;   // nb total de versions publiées
+  totalLikesReceived?: number;   // somme des likes de toutes ses versions
 }
 
 export interface Like {

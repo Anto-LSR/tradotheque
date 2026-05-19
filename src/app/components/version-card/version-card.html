@@ -1,7 +1,7 @@
 <div class="relative z-0 p-4 md:p-6 bg-white rounded-2xl shadow-sm border border-gray-100 transition-all hover:shadow-md" [class.z-50]="pickerOpen">
   <!-- Like Button - Absolute top right -->
   <div class="absolute top-4 right-4 md:top-6 md:right-6 z-10">
-    <app-like-button [versionId]="version.id" [initialLikesCount]="version.likesCount"></app-like-button>
+    <app-like-button [versionId]="version.id" [initialLikesCount]="version.likesCount" [liked]="liked" (likeToggled)="likeToggled.emit(version.id)"></app-like-button>
   </div>
 
   <!-- Top: Info -->

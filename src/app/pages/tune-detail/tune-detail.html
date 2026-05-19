@@ -107,6 +107,8 @@
           *ngFor="let version of versions; trackBy: trackByVersionId"
           [version]="version"
           [showTuneName]="false"
+          [liked]="isLiked(version.id)"
+          (likeToggled)="onLikeToggle($event)"
         ></app-version-card>
       </div>
 

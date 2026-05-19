@@ -47,3 +47,4 @@ Thumbs.db
 .env
 /src/environments/environment.ts
 CLAUDE.md
+serviceAccountKey.json

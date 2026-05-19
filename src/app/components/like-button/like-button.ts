@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject, DestroyRef, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject, DestroyRef, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
@@ -13,9 +13,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   styleUrl: './like-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LikeButton implements OnInit {
+export class LikeButton implements OnInit, OnChanges {
   @Input({ required: true }) versionId!: string;
   @Input({ required: true }) initialLikesCount: number = 0;
+  @Input() liked = false;
+  @Output() likeToggled = new EventEmitter<boolean>();
 
   private db = inject(DbService);
   private auth = inject(AuthService);
@@ -25,11 +27,14 @@ export class LikeButton implements OnInit {
   isLiked: boolean = false;
   likesCount: number = 0;
   userId: string | null = null;
+  private isDriven = false;
 
   ngOnInit() {
     this.likesCount = this.initialLikesCount;
     this.auth.user$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
       this.userId = user?.uid || null;
+      if (this.isDriven) return;
+
       if (!this.userId) {
         this.isLiked = false;
         this.cdr.markForCheck();
@@ -45,11 +50,26 @@ export class LikeButton implements OnInit {
     });
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['liked']) {
+      this.isLiked = changes['liked'].currentValue;
+      this.isDriven = true;
+    }
+    if (changes['initialLikesCount']) {
+      this.likesCount = changes['initialLikesCount'].currentValue;
+    }
+  }
+
   async toggleLike(event: Event) {
     event.stopPropagation();
     if (!this.userId) {
       // Rediriger vers auth ou afficher un message
       alert("Vous devez être connecté pour liker une version.");
+      return;
+    }
+
+    if (this.isDriven) {
+      this.likeToggled.emit(!this.isLiked);
       return;
     }
 
