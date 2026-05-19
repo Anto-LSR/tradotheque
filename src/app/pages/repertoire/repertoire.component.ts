@@ -10,10 +10,12 @@ import { RepertoireEntry, UserProfile } from '../../models/models';
 import { Observable, of, Subject } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 
+import { DatePickerDirective } from '../../directives/date-picker.directive';
+
 @Component({
   selector: 'app-repertoire',
   standalone: true,
-  imports: [CommonModule, TranslateModule, RouterLink, FormsModule],
+  imports: [CommonModule, TranslateModule, RouterLink, FormsModule, DatePickerDirective],
   templateUrl: './repertoire.component.html'
 })
 export class RepertoireComponent implements OnInit, OnDestroy {
@@ -146,15 +148,8 @@ export class RepertoireComponent implements OnInit, OnDestroy {
     }
   }
 
-  onDateChange(event: any, entry: RepertoireEntry): void {
-    const dateStr = event.target.value;
-    if (dateStr) {
-      // S'assurer que la date est traitée à midi pour éviter les problèmes de fuseau horaire
-      const date = new Date(dateStr + 'T12:00:00');
-      this.markAsPracticed(entry, date);
-    }
-    // Reset l'input pour permettre de re-sélectionner la même date si besoin
-    event.target.value = '';
+  onDateSelected(date: Date, entry: RepertoireEntry): void {
+    this.markAsPracticed(entry, date);
   }
 
   ngOnDestroy(): void {
