@@ -8,7 +8,7 @@ import { SearchBar } from '../../components/search-bar/search-bar';
 import { TuneCard } from '../../components/tune-card/tune-card';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state';
 import { AddVersionActionComponent } from '../../components/add-version-banner/add-version-action';
-import { Observable, Subscription, of, catchError } from 'rxjs';
+import { Observable, Subscription, of, catchError, forkJoin } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -31,6 +31,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   selectedAuthor = '';
   results: Tune[] = [];
   filteredResults: Tune[] = [];
+  totalCount = 0;
   loading = false;
   loadingMore = false;
   hasSearched = false;
@@ -89,41 +90,60 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.loadingMore = true;
     } else {
       this.loading = true;
+      this.totalCount = 0; // Reset count for new search
     }
 
-    let obs: Observable<{ results: Tune[], lastVisible: any }>;
+    let searchObs: Observable<{ results: Tune[], lastVisible: any }>;
 
     if (this.searchTerm) {
-      obs = this.dbService.searchTunesPaginated(this.searchTerm, this.pageSize, this.lastVisible);
+      searchObs = this.dbService.searchTunesPaginated(this.searchTerm, this.pageSize, this.lastVisible);
     } else if (this.selectedInstrument) {
-      obs = this.dbService.getTunesByFiltersPaginated(this.selectedInstrument, this.pageSize, this.lastVisible);
+      searchObs = this.dbService.getTunesByFiltersPaginated(this.selectedInstrument, this.pageSize, this.lastVisible);
     } else {
-      obs = this.dbService.getAllTunesPaginated(this.pageSize, this.lastVisible);
+      searchObs = this.dbService.getAllTunesPaginated(this.pageSize, this.lastVisible);
     }
 
-    return obs.pipe(
-      tap(res => {
-        if (loadMore) {
-          this.results = [...this.results, ...res.results];
-        } else {
-          this.results = res.results;
-        }
-        this.lastVisible = res.lastVisible;
-        // Si on a moins de résultats que la pageSize, c'est qu'il n'y en a plus
-        this.canLoadMore = res.results.length === this.pageSize;
+    if (!loadMore) {
+      return forkJoin({
+        search: searchObs,
+        count: this.dbService.getTunesCount(this.searchTerm, this.selectedInstrument)
+      }).pipe(
+        tap(res => {
+          this.results = res.search.results;
+          this.totalCount = res.count;
+          this.lastVisible = res.search.lastVisible;
+          // Si on a moins de résultats que la pageSize, c'est qu'il n'y en a plus
+          this.canLoadMore = res.search.results.length === this.pageSize;
 
-        this.applyFilters();
-        this.loading = false;
-        this.loadingMore = false;
-        this.cdr.detectChanges();
-      }),
-      catchError(err => {
-        console.error("Erreur recherche:", err);
-        this.loading = false;
-        this.loadingMore = false;
-        return of({ results: [], lastVisible: null });
-      })
-    );
+          this.applyFilters();
+          this.loading = false;
+          this.cdr.detectChanges();
+        }),
+        catchError(err => {
+          console.error("Erreur recherche:", err);
+          this.loading = false;
+          return of({ search: { results: [], lastVisible: null }, count: 0 });
+        })
+      );
+    } else {
+      return searchObs.pipe(
+        tap(res => {
+          this.results = [...this.results, ...res.results];
+          this.lastVisible = res.lastVisible;
+          // Si on a moins de résultats que la pageSize, c'est qu'il n'y en a plus
+          this.canLoadMore = res.results.length === this.pageSize;
+
+          this.applyFilters();
+          this.loadingMore = false;
+          this.cdr.detectChanges();
+        }),
+        catchError(err => {
+          console.error("Erreur recherche:", err);
+          this.loadingMore = false;
+          return of({ results: [], lastVisible: null });
+        })
+      );
+    }
   }
 
   loadMore() {

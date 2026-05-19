@@ -17,7 +17,7 @@
         {{ 'SEARCH.TUNES_FOR_INSTRUMENT' | translate:{ instrument: ('INSTRUMENTS.' + selectedInstrument | translate) } }}
       </h1>
       <p class="text-gray-600" *ngIf="!loading">
-        {{ (filteredResults.length <= 1 ? 'SEARCH.TUNES_FOUND_ONE' : 'SEARCH.TUNES_FOUND_MANY') | translate:{ count: filteredResults.length } }}
+        {{ (totalCount <= 1 ? 'SEARCH.TUNES_FOUND_ONE' : 'SEARCH.TUNES_FOUND_MANY') | translate:{ count: totalCount } }}
       </p>
     </div>
 

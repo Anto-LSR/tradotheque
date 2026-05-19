@@ -19,6 +19,7 @@ import {
   getDoc,
   getDocs,
   startAfter,
+  getCountFromServer,
   Timestamp
 } from '@angular/fire/firestore';
 import { Observable, from, of, shareReplay, BehaviorSubject } from 'rxjs';
@@ -186,12 +187,24 @@ export class DbService {
     }
 
     const versionsRef = collection(this.firestore, 'versions');
-    const q = query(versionsRef, orderBy('createdAt', 'desc'), limit(n));
+    // On en récupère plus (30 au lieu de n) pour pouvoir filtrer par auteur unique
+    const q = query(versionsRef, orderBy('createdAt', 'desc'), limit(30));
     return from(getDocs(q)).pipe(
       map(snap => {
-        const data = snap.docs.map(d => this.mapData<Version>(d.data(), d.id));
-        this.saveToCache(cacheKey, data);
-        return data;
+        const allRecent = snap.docs.map(d => this.mapData<Version>(d.data(), d.id));
+        const uniqueAuthors = new Set<string>();
+        const filtered: Version[] = [];
+
+        for (const v of allRecent) {
+          if (!uniqueAuthors.has(v.createdBy)) {
+            uniqueAuthors.add(v.createdBy);
+            filtered.push(v);
+          }
+          if (filtered.length >= n) break;
+        }
+
+        this.saveToCache(cacheKey, filtered);
+        return filtered;
       })
     );
   }
@@ -616,6 +629,28 @@ export class DbService {
         results: snap.docs.map(d => this.mapData<Tune>(d.data(), d.id)),
         lastVisible: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
       }))
+    );
+  }
+
+  getTunesCount(searchTerm?: string, instrument?: string | null): Observable<number> {
+    const tunesRef = collection(this.firestore, 'tunes');
+    let q = query(tunesRef);
+
+    if (searchTerm) {
+      q = query(
+        tunesRef,
+        where('nameLower', '>=', searchTerm.toLowerCase()),
+        where('nameLower', '<=', searchTerm.toLowerCase() + '\uf8ff')
+      );
+    } else if (instrument) {
+      q = query(
+        tunesRef,
+        where('instruments', 'array-contains', instrument)
+      );
+    }
+
+    return from(getCountFromServer(q)).pipe(
+      map(snap => snap.data().count)
     );
   }
 
