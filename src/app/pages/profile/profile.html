@@ -52,11 +52,11 @@
           <div class="flex flex-wrap justify-center md:justify-start gap-4">
             <div class="bg-primary-50 px-4 py-2 rounded-2xl">
               <span class="block text-xs font-bold text-primary-600 uppercase tracking-wider">{{ 'PROFILE.CONTRIBUTIONS' | translate }}</span>
-              <span class="text-xl font-black text-primary-700">{{ (versions$ | async)?.length || 0 }}</span>
+              <span class="text-xl font-black text-primary-700">{{ versions.length }}</span>
             </div>
             <div class="bg-pink-50 px-4 py-2 rounded-2xl">
               <span class="block text-xs font-bold text-pink-600 uppercase tracking-wider">{{ 'PROFILE.LIKES_RECEIVED' | translate }}</span>
-              <span class="text-xl font-black text-pink-700">{{ totalLikes$ | async }}</span>
+              <span class="text-xl font-black text-pink-700">{{ totalLikes }}</span>
             </div>
           </div>
         </div>
@@ -102,7 +102,7 @@
     </div>
 
     <!-- User Contributions -->
-    <div>
+    <div id="contributions">
       <h2 class="text-xl font-black text-gray-900 mb-6 flex items-center gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
@@ -110,13 +110,41 @@
         {{ 'PROFILE.HIS_CONTRIBUTIONS' | translate }}
       </h2>
 
-      <div *ngIf="(versions$ | async) as versions; else loading">
+      <!-- Search Bar -->
+      <div class="mb-6 relative">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <input
+          type="text"
+          [ngModel]="searchTerm"
+          (ngModelChange)="onSearchChange($event)"
+          [placeholder]="'COMMON.SEARCH' | translate"
+          class="w-full bg-white border border-gray-200 rounded-2xl py-3 pl-12 pr-4 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all shadow-sm"
+        >
+      </div>
+
+      <div *ngIf="versions; else loading">
         <div *ngIf="versions.length > 0; else noVersions" class="grid grid-cols-1 gap-6">
           <app-version-card
             *ngFor="let version of versions; trackBy: trackByVersionId"
             [version]="version"
             [showTuneName]="true"
           ></app-version-card>
+
+          <!-- Load More -->
+          <div *ngIf="canLoadMore" class="flex justify-center mt-4">
+            <button
+              (click)="loadMore()"
+              [disabled]="loadingMore"
+              class="inline-flex items-center gap-2 px-8 py-3 bg-white border-2 border-primary-600 text-primary-600 hover:bg-primary-50 font-bold rounded-2xl transition-all disabled:opacity-50"
+            >
+              <span *ngIf="!loadingMore">{{ 'COMMON.LOAD_MORE' | translate }}</span>
+              <div *ngIf="loadingMore" class="animate-spin rounded-full h-5 w-5 border-b-2 border-primary-600"></div>
+            </button>
+          </div>
         </div>
         <ng-template #noVersions>
           <app-empty-state

@@ -220,6 +220,41 @@ export class DbService {
     );
   }
 
+  getVersionsByUserPaginated(userId: string, pageSize = 3, lastVisible?: any, searchTerm?: string): Observable<{results: Version[], lastVisible: any}> {
+    const versionsRef = collection(this.firestore, 'versions');
+    let q;
+
+    if (searchTerm) {
+      // Note: recherche par préfixe sur le nom du morceau (sensible à la casse sans champ tuneNameLower)
+      q = query(
+        versionsRef,
+        where('createdBy', '==', userId),
+        where('tuneName', '>=', searchTerm),
+        where('tuneName', '<=', searchTerm + '\uf8ff'),
+        orderBy('tuneName'),
+        limit(pageSize)
+      );
+    } else {
+      q = query(
+        versionsRef,
+        where('createdBy', '==', userId),
+        orderBy('createdAt', 'desc'),
+        limit(pageSize)
+      );
+    }
+
+    if (lastVisible) {
+      q = query(q, startAfter(lastVisible));
+    }
+
+    return from(getDocs(q)).pipe(
+      map(snap => ({
+        results: snap.docs.map(d => this.mapData<Version>(d.data(), d.id)),
+        lastVisible: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
+      }))
+    );
+  }
+
   // ─────────────────────────────────────────────
   // LIKES
   // ─────────────────────────────────────────────
