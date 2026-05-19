@@ -7,15 +7,16 @@ import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
 import { RepertoireModalService } from '../../services/repertoire-modal.service';
 import { RepertoireEntry, UserProfile } from '../../models/models';
-import { Observable, of, Subject } from 'rxjs';
+import { Observable, of, Subject, switchMap, map } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 
 import { DatePickerDirective } from '../../directives/date-picker.directive';
+import { CommonTunesComponent } from '../../components/common-tunes/common-tunes';
 
 @Component({
   selector: 'app-repertoire',
   standalone: true,
-  imports: [CommonModule, TranslateModule, RouterLink, FormsModule, DatePickerDirective],
+  imports: [CommonModule, TranslateModule, RouterLink, FormsModule, DatePickerDirective, CommonTunesComponent],
   templateUrl: './repertoire.component.html'
 })
 export class RepertoireComponent implements OnInit, OnDestroy {
@@ -28,6 +29,7 @@ export class RepertoireComponent implements OnInit, OnDestroy {
   practicingId: string | null = null;
   isOwner = false;
   currentUser: any = null;
+  commonTuneIds: Set<string> = new Set();
   sharePanelOpen = false;
   generatingLink = false;
   copied = false;
@@ -50,6 +52,20 @@ export class RepertoireComponent implements OnInit, OnDestroy {
     });
 
     this.profile$ = this.db.getUserProfile(userId);
+
+    this.auth.user$.pipe(
+      takeUntil(this.destroy$),
+      switchMap(user => {
+        if (user && user.uid !== userId) {
+          return this.db.getRepertoire(user.uid);
+        }
+        return of([]);
+      })
+    ).subscribe(myEntries => {
+      const learned = myEntries.filter(e => (e.status ?? 'learned') === 'learned');
+      this.commonTuneIds = new Set(learned.map(e => e.tuneId));
+      this.cdr.markForCheck();
+    });
 
     this.profile$.pipe(takeUntil(this.destroy$)).subscribe(profile => {
       if (profile?.shareToken) {

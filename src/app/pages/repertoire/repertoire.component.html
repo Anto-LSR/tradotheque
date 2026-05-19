@@ -25,6 +25,11 @@
     }
   </div>
 
+  <!-- Morceaux en commun -->
+  @if (!isOwner && profile) {
+    <app-common-tunes [userId]="profile.uid"></app-common-tunes>
+  }
+
   <!-- Panel de partage (owner uniquement) -->
   @if (isOwner && sharePanelOpen) {
     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-8 animate-in fade-in slide-in-from-top-4 duration-200">
@@ -118,6 +123,14 @@
                        class="font-medium text-gray-900 hover:text-primary-600 transition-colors">
                       {{ entry.tuneName }}
                     </a>
+                    @if (!isOwner && commonTuneIds.has(entry.tuneId)) {
+                      <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-primary-50 text-primary-600 text-[10px] font-black uppercase tracking-wider mt-1 w-fit">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {{ 'REPERTOIRE.IN_COMMON' | translate }}
+                      </span>
+                    }
                     <!-- Date dernière pratique -->
                     <div class="mt-1">
                       @if (isOwner) {
@@ -263,6 +276,14 @@
                        class="font-medium text-gray-900 hover:text-primary-600 transition-colors">
                       {{ entry.tuneName }}
                     </a>
+                    @if (!isOwner && commonTuneIds.has(entry.tuneId)) {
+                      <div class="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-primary-50 text-primary-600 text-[10px] font-black uppercase tracking-wider w-fit">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {{ 'REPERTOIRE.IN_COMMON' | translate }}
+                      </div>
+                    }
 
                     <div class="flex flex-wrap items-center gap-2">
                       <!-- Instruments sur mobile -->
