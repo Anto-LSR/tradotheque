@@ -113,6 +113,7 @@
     "TUNE_PLACEHOLDER": "Ex: Arkansas Traveler",
     "VERSIONS": "versions",
     "TUNE_LOCKED": "The tune cannot be changed during editing.",
+    "COMMUNITY_GROWTH_HINT": "Don't hesitate to add your favorite versions of a tune. This is how the database grows and benefits the whole community!",
     "DETAILS_TITLE": "Details of your version",
     "CHOOSE_INSTRUMENT": "Choose an instrument",
     "CHOOSE_TUNING": "Choose tuning",

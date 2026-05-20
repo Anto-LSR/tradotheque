@@ -113,6 +113,7 @@
     "TUNE_PLACEHOLDER": "Ex: Arkansas Traveler",
     "VERSIONS": "versions",
     "TUNE_LOCKED": "Le morceau ne peut pas être changé lors de l'édition.",
+    "COMMUNITY_GROWTH_HINT": "N'hésitez pas à ajouter vos versions préférées d'un morceau. C'est ainsi que la base de données grandit et profite à toute la communauté !",
     "DETAILS_TITLE": "Détails de votre version",
     "CHOOSE_INSTRUMENT": "Choisir un instrument",
     "CHOOSE_TUNING": "Choisir l'accordage",

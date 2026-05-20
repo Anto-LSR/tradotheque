@@ -33,6 +33,7 @@ export class SubmitVersionComponent implements OnInit {
   totalSteps = 4;
 
   isEditMode = false;
+  isTunePreselected = false;
   versionId: string | null = null;
   existingVersion: Version | null = null;
 
@@ -98,6 +99,13 @@ export class SubmitVersionComponent implements OnInit {
     if (this.versionId) {
       this.isEditMode = true;
       this.loadVersion(this.versionId);
+    } else {
+      // Sinon on vérifie si on a un tuneName en paramètre (venant d'une page Tune)
+      const tuneName = this.route.snapshot.queryParamMap.get('tuneName');
+      if (tuneName) {
+        this.submitForm.patchValue({ tuneName });
+        this.isTunePreselected = true;
+      }
     }
 
     this.seo.updateTags({
