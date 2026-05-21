@@ -1,136 +1,163 @@
-<div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
-    <h3 class="text-xl font-black text-gray-900 flex items-center gap-2">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-      </svg>
-      {{ (isClosed ? 'JAM.FIXED_LIST_TITLE' : 'JAM.TITLE') | translate }}
-    </h3>
-    <div *ngIf="!isClosed || (isClosed && tunes.length > 0)" class="flex flex-col items-end gap-1">
-      <button
-        (click)="refresh.emit()"
-        [disabled]="isRefreshing"
-        class="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 disabled:bg-gray-300 text-white text-sm font-bold rounded-xl transition-all active:scale-95"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" [class.animate-spin]="isRefreshing" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+<div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 sm:p-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6 gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
         </svg>
-        {{ 'JAM.REFRESH' | translate }}
-      </button>
-      <span *ngIf="lastRefreshDate" class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-        <ng-container *ngIf="minutesSinceRefresh > 0; else justNow">
-          {{ 'JAM.LAST_REFRESH' | translate:{ minutes: minutesSinceRefresh } }}
-        </ng-container>
-        <ng-template #justNow>{{ 'JAM.LAST_REFRESH_NOW' | translate }}</ng-template>
-      </span>
+      </div>
+      <div>
+        <h3 class="text-lg font-black text-gray-900 leading-none">
+          {{ (isClosed ? 'JAM.FIXED_LIST_TITLE' : 'JAM.TITLE') | translate }}
+        </h3>
+        <span *ngIf="lastRefreshDate" class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-1 block">
+          <ng-container *ngIf="minutesSinceRefresh > 0; else justNow">
+            {{ 'JAM.LAST_REFRESH' | translate:{ minutes: minutesSinceRefresh } }}
+          </ng-container>
+          <ng-template #justNow>{{ 'JAM.LAST_REFRESH_NOW' | translate }}</ng-template>
+        </span>
+      </div>
     </div>
+
+    <button
+      *ngIf="!isClosed || (isClosed && tunes.length > 0)"
+      (click)="refresh.emit()"
+      [disabled]="isRefreshing"
+      class="inline-flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-primary-50 text-gray-600 hover:text-primary-600 disabled:bg-gray-100 disabled:text-gray-400 text-xs font-bold rounded-xl transition-all active:scale-95 border border-gray-100 hover:border-primary-100 shadow-sm"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" [class.animate-spin]="isRefreshing" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      <span class="hidden sm:inline">{{ 'JAM.REFRESH' | translate }}</span>
+    </button>
   </div>
 
-  <div *ngIf="tunes.length > 0; else empty" class="grid grid-cols-1 gap-4">
+  <!-- Tunes List -->
+  <div *ngIf="tunes.length > 0; else empty" class="space-y-3 transition-opacity duration-300" [class.opacity-60]="isRefreshing">
     <div
       *ngFor="let tune of tunes"
-      class="group relative overflow-hidden bg-gray-50 hover:bg-white rounded-2xl border border-gray-100 hover:border-primary-200 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-primary-50"
+      class="group bg-white rounded-2xl border border-gray-100 hover:border-primary-200 transition-all duration-300 hover:shadow-md overflow-hidden"
     >
-      <!-- Progress Background (Hidden in closed sessions) -->
-      <div *ngIf="!isClosed"
-        class="absolute inset-0 bg-primary-100 opacity-20 transition-all duration-500"
-        [style.width.%]="tune.ratio * 100"
-      ></div>
+      <div class="flex items-center p-3 sm:p-4 gap-3">
+        <!-- Tune Icon -->
+        <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-primary-50 group-hover:text-primary-500 transition-colors border border-gray-100 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
 
-      <div class="relative flex flex-col gap-4">
-        <div class="flex items-center justify-between gap-4">
-          <div class="flex-grow flex items-center gap-3 cursor-pointer" (click)="toggleExpand(tune.id)">
-            <div
-              class="flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-100 text-gray-400 group-hover:text-primary-600 group-hover:border-primary-200 transition-all"
-              [class.rotate-90]="expandedTuneId === tune.id"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-300" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-              </svg>
-            </div>
-            <div>
-              <h4 class="text-lg font-bold text-gray-900 group-hover:text-primary-700 transition-colors">{{ tune.name }}</h4>
-
-              <!-- Progress Stats (Hidden in closed sessions) -->
-              <div *ngIf="!isClosed" class="flex items-center gap-2 mt-1">
-                <div class="w-24 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                  <div
-                    class="h-full bg-primary-500 rounded-full"
-                    [style.width.%]="tune.ratio * 100"
-                  ></div>
+        <!-- Tune Info -->
+        <div class="flex-grow min-w-0 cursor-pointer py-1" (click)="toggleExpand(tune.id)">
+          <h4 class="text-base font-bold text-gray-900 group-hover:text-primary-700 transition-colors truncate">
+            {{ tune.name }}
+          </h4>
+          <div *ngIf="!isClosed" class="flex items-center gap-3 mt-1.5">
+             <div class="flex-grow max-w-[100px] h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-700"
+                     [style.width.%]="tune.ratio * 100"
+                     [ngClass]="{
+                       'bg-primary-500': tune.ratio >= 0.8,
+                       'bg-amber-500': tune.ratio >= 0.4 && tune.ratio < 0.8,
+                       'bg-gray-400': tune.ratio < 0.4
+                     }">
                 </div>
-                <span class="text-xs font-black text-primary-600">
-                  {{ 'JAM.COMMON_RATIO' | translate:{ count: tune.count, total: totalParticipants } }}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <!-- Remove button (Only for creator in closed session) -->
-            <button
-              *ngIf="isClosed && isCreator"
-              (click)="removeTune.emit(tune.id)"
-              class="flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-red-100 text-red-400 hover:text-red-600 hover:border-red-300 hover:bg-red-50 transition-all shadow-sm"
-              [title]="'COMMON.DELETE' | translate"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-              </svg>
-            </button>
-
-            <a
-              [routerLink]="['/tune', tune.id]"
-              class="flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-gray-200 text-gray-400 hover:text-primary-600 hover:border-primary-300 hover:shadow-sm transition-all shadow-sm"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-              </svg>
-            </a>
+             </div>
+             <div class="flex items-center gap-1.5">
+               <span class="text-[11px] font-black" [ngClass]="{
+                 'text-primary-600': tune.ratio >= 0.8,
+                 'text-amber-600': tune.ratio >= 0.4 && tune.ratio < 0.8,
+                 'text-gray-500': tune.ratio < 0.4
+               }">
+                 {{ (tune.ratio * 100) | number:'1.0-0' }}%
+               </span>
+               <span class="text-[9px] font-bold text-gray-400 tracking-tighter">
+                 ({{ tune.count }}/{{ totalParticipants }})
+               </span>
+             </div>
           </div>
         </div>
 
-        <!-- Expansion Details -->
-        <div *ngIf="expandedTuneId === tune.id" class="pt-4 border-t border-gray-100 animate-in fade-in slide-in-from-top-2 duration-300">
-          <div *ngIf="tune.knownBy && tune.knownBy.length > 0; else noKnownBy" class="space-y-3">
-            <div *ngFor="let p of tune.knownBy" class="flex items-center justify-between text-sm">
+        <!-- Actions -->
+        <div class="flex items-center gap-1 sm:gap-2">
+          <button
+            *ngIf="isClosed && isCreator"
+            (click)="removeTune.emit(tune.id)"
+            class="p-2 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+            [title]="'COMMON.DELETE' | translate"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+          </button>
+
+          <a
+            [routerLink]="['/tune', tune.id]"
+            class="p-2 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+
+          <button
+            (click)="toggleExpand(tune.id)"
+            class="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-all duration-300"
+            [class.rotate-180]="expandedTuneId === tune.id"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expansion Details -->
+      <div *ngIf="expandedTuneId === tune.id"
+           class="px-4 pb-4 border-t border-gray-50 bg-gray-50/30 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div *ngIf="tune.knownBy && tune.knownBy.length > 0; else noKnownBy" class="pt-4 space-y-2">
+          <div *ngFor="let p of tune.knownBy" class="flex items-center justify-between group/user">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full"
+                   [ngClass]="p.userId ? 'bg-primary-400' : 'bg-gray-300'"></div>
               <ng-container *ngIf="p.userId; else guestName">
-                <a [routerLink]="['/profile', p.userId]" class="font-bold text-gray-700 hover:text-primary-600 transition-colors">
+                <a [routerLink]="['/profile', p.userId]" class="text-sm font-bold text-gray-700 hover:text-primary-600 transition-colors">
                   {{ p.displayName }}
                 </a>
               </ng-container>
               <ng-template #guestName>
-                <span class="font-bold text-gray-700">{{ p.displayName }}</span>
+                <span class="text-sm font-bold text-gray-700">{{ p.displayName }}</span>
               </ng-template>
+            </div>
 
-              <div class="flex gap-1 flex-wrap justify-end">
-                <span *ngFor="let inst of p.instruments" class="px-2 py-0.5 bg-primary-50 text-primary-700 rounded-md text-[10px] font-black uppercase tracking-wider border border-primary-100">
-                  {{ 'INSTRUMENTS.' + inst | translate }}
-                </span>
-                <span *ngIf="!p.instruments || p.instruments.length === 0" class="text-gray-400 italic text-xs">
-                  {{ 'JAM.NO_INSTRUMENTS' | translate }}
-                </span>
-              </div>
+            <div class="flex gap-1 flex-wrap justify-end">
+              <span *ngFor="let inst of p.instruments" class="px-2 py-0.5 bg-white text-gray-600 rounded-md text-[9px] font-black uppercase tracking-wider border border-gray-100 shadow-sm">
+                {{ 'INSTRUMENTS.' + inst | translate }}
+              </span>
             </div>
           </div>
-          <ng-template #noKnownBy>
-            <p class="text-xs text-gray-500 italic text-center py-2">
+        </div>
+        <ng-template #noKnownBy>
+          <div class="pt-4 text-center">
+            <p class="text-xs text-gray-400 italic">
               {{ 'JAM.NO_INFO_REFRESH' | translate }}
             </p>
-          </ng-template>
-        </div>
+          </div>
+        </ng-template>
       </div>
     </div>
   </div>
 
   <ng-template #empty>
     <div class="text-center py-12">
-      <div class="w-16 h-16 bg-gray-100 rounded-3xl flex items-center justify-center mx-auto mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div class="w-16 h-16 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-4 border border-gray-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
         </svg>
       </div>
-      <p class="text-gray-500 italic">{{ 'SEARCH.NO_RESULTS_TITLE' | translate }}</p>
+      <p class="text-gray-400 font-medium italic">{{ 'SEARCH.NO_RESULTS_TITLE' | translate }}</p>
     </div>
   </ng-template>
 </div>
