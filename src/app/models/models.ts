@@ -95,6 +95,7 @@ export interface JamParticipant {
   userId: string | null;
   displayName: string;
   joinedAt: any;
+  instrument?: string;
 }
 
 export interface JamSession {

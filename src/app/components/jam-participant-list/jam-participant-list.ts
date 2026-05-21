@@ -1,12 +1,13 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { JamParticipant } from '../../models/models';
+import { JamParticipant, Instrument } from '../../models/models';
 import { TranslateModule } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-jam-participant-list',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, RouterLink],
   template: `
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 h-full">
       <h3 class="text-lg font-black text-gray-900 mb-6 flex items-center gap-2">
@@ -17,8 +18,19 @@ import { TranslateModule } from '@ngx-translate/core';
       </h3>
 
       <div class="space-y-3">
-        <div *ngFor="let p of participants" class="flex items-center justify-between p-2 rounded-2xl bg-gray-50 border border-gray-100 gap-3">
+        <div *ngFor="let p of participants" class="flex items-center justify-between p-2 rounded-2xl bg-gray-50 border border-gray-100 gap-3" [ngClass]="{'opacity-50 grayscale-[0.5]': isExcluded(p)}">
           <div class="flex items-center gap-3 min-w-0 flex-1">
+            <!-- Checkbox pour filtrage -->
+            <button
+              (click)="toggleFilter.emit(p)"
+              class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all flex-shrink-0"
+              [ngClass]="isExcluded(p) ? 'border-gray-300 bg-white' : 'border-primary-500 bg-primary-500 text-white'"
+            >
+              <svg *ngIf="!isExcluded(p)" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
             <div class="relative flex-shrink-0">
               <div class="w-10 h-10 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center font-bold">
                 {{ p.displayName.charAt(0).toUpperCase() }}
@@ -31,10 +43,35 @@ import { TranslateModule } from '@ngx-translate/core';
               </div>
             </div>
             <div class="flex flex-col min-w-0">
-              <div class="flex items-center gap-2">
+              <ng-container *ngIf="p.userId; else guestName">
+                <a [routerLink]="['/profile', p.userId]" class="font-bold text-gray-900 truncate hover:text-primary-600 transition-colors" [title]="p.displayName">
+                  {{ p.displayName }}
+                </a>
+              </ng-container>
+              <ng-template #guestName>
                 <span class="font-bold text-gray-900 truncate" [title]="p.displayName">{{ p.displayName }}</span>
+              </ng-template>
+
+              <div class="mt-1">
+                <ng-container *ngIf="isMe(p) || canModerate; else staticInstrument">
+                  <select
+                    (change)="onUpdateInstrument(p, $event)"
+                    class="text-[10px] px-2 py-0.5 bg-primary-100 text-primary-700 rounded-full font-bold border border-primary-200 uppercase tracking-wider outline-none cursor-pointer"
+                  >
+                    <option value="">-- {{ 'JAM.NO_INSTRUMENT' | translate }} --</option>
+                    <option *ngFor="let inst of instruments" [value]="inst" [selected]="p.instrument === inst">
+                      {{ 'INSTRUMENTS.' + inst | translate }}
+                    </option>
+                  </select>
+                </ng-container>
+                <ng-template #staticInstrument>
+                  <span *ngIf="p.instrument" class="text-[10px] px-2 py-0.5 bg-primary-50 text-primary-700 rounded-full font-bold border border-primary-100 uppercase tracking-wider">
+                    {{ 'INSTRUMENTS.' + p.instrument | translate }}
+                  </span>
+                </ng-template>
               </div>
-              <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider truncate">
+
+              <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider truncate mt-0.5">
                 {{ p.userId ? ('JAM.MEMBER' | translate) : ('JAM.GUEST' | translate) }}
               </span>
             </div>
@@ -76,16 +113,43 @@ import { TranslateModule } from '@ngx-translate/core';
     </div>
   `
 })
-export class JamParticipantListComponent {
+export class JamParticipantListComponent implements OnInit {
   @Input() participants: JamParticipant[] = [];
   @Input() moderators: string[] = [];
   @Input() createdBy: string = '';
   @Input() currentUserId: string | null = null;
+  @Input() sessionId: string = '';
   @Input() isCreator: boolean = false;
   @Input() canModerate: boolean = false;
+  @Input() excludedParticipantKeys: Set<string> = new Set();
 
   @Output() toggleModeration = new EventEmitter<string>();
   @Output() banParticipant = new EventEmitter<JamParticipant>();
+  @Output() updateInstrument = new EventEmitter<{p: JamParticipant, instrument: string}>();
+  @Output() toggleFilter = new EventEmitter<JamParticipant>();
+
+  instruments = Object.values(Instrument);
+  private myGuestName: string | null = null;
+
+  ngOnInit() {
+    this.myGuestName = localStorage.getItem(`jam_guest_${this.sessionId}`);
+  }
+
+  isMe(p: JamParticipant): boolean {
+    if (this.currentUserId && p.userId === this.currentUserId) return true;
+    if (!p.userId && this.myGuestName && p.displayName === this.myGuestName) return true;
+    return false;
+  }
+
+  isExcluded(p: JamParticipant): boolean {
+    const key = p.userId || p.displayName;
+    return this.excludedParticipantKeys.has(key);
+  }
+
+  onUpdateInstrument(p: JamParticipant, event: any) {
+    const instrument = event.target.value;
+    this.updateInstrument.emit({p, instrument});
+  }
 
   isModerator(userId: string | null): boolean {
     return !!userId && this.moderators.includes(userId);

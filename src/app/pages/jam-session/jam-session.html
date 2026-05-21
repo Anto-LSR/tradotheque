@@ -61,6 +61,34 @@
       </div>
     </header>
 
+    <!-- Filtres de Jam -->
+    <section class="mb-8 flex flex-wrap items-center gap-4 p-4 bg-gray-50 rounded-3xl border border-gray-100 shadow-sm">
+      <div class="flex items-center gap-3 px-4 py-2.5 bg-white rounded-xl border border-gray-200 shadow-sm cursor-pointer select-none transition-all hover:border-primary-200 h-[46px]"
+           (click)="onlyEveryoneKnows = !onlyEveryoneKnows; updateFilters()">
+        <div class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none"
+             [ngClass]="onlyEveryoneKnows ? 'bg-primary-600' : 'bg-gray-200'">
+          <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                [ngClass]="onlyEveryoneKnows ? 'translate-x-6' : 'translate-x-1'"></span>
+        </div>
+        <span class="text-sm font-bold text-gray-700">{{ 'JAM.ONLY_EVERYONE_KNOWS' | translate }}</span>
+      </div>
+
+      <!-- Bouton Participants Mobile -->
+      <button
+        (click)="showParticipantsModal = true"
+        class="lg:hidden flex items-center gap-2 px-4 py-2.5 bg-white rounded-xl border border-gray-200 shadow-sm transition-all hover:border-primary-200 active:scale-95 h-[46px]"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <span class="text-sm font-bold text-gray-700">{{ 'JAM.PARTICIPANTS' | translate }}</span>
+      </button>
+
+      <p class="text-xs text-gray-500 italic ml-auto hidden sm:block">
+        {{ 'JAM.FILTER_HELP' | translate }}
+      </p>
+    </section>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Liste des morceaux (Vue principale) -->
       <div class="lg:col-span-2">
@@ -114,16 +142,20 @@
       </div>
 
       <!-- Liste des participants (Sidebar) -->
-      <div class="lg:col-span-1">
+      <div class="hidden lg:block lg:col-span-1">
         <app-jam-participant-list
           [participants]="(participants$ | async) || []"
           [moderators]="session.moderators || []"
           [createdBy]="session.createdBy"
           [currentUserId]="(auth.user$ | async)?.uid || null"
+          [sessionId]="sessionId"
           [isCreator]="(isCreator$ | async) || false"
           [canModerate]="(canModerate$ | async) || false"
+          [excludedParticipantKeys]="excludedParticipantKeys"
           (toggleModeration)="toggleModeration($event)"
           (banParticipant)="banParticipant($event)"
+          (updateInstrument)="onUpdateParticipantInstrument($event.p, $event.instrument)"
+          (toggleFilter)="toggleParticipantFilter($event)"
         ></app-jam-participant-list>
       </div>
     </div>
@@ -139,6 +171,37 @@
       [sessionId]="sessionId"
       (close)="showShareModal = false"
     ></app-jam-share-modal>
+
+    <!-- Modale Participants Mobile -->
+    <div *ngIf="showParticipantsModal" class="fixed inset-0 z-[110] overflow-y-auto bg-black/60 backdrop-blur-sm lg:hidden">
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden relative animate-in zoom-in duration-300">
+          <button
+            (click)="showParticipantsModal = false"
+            class="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <app-jam-participant-list
+            [participants]="(participants$ | async) || []"
+            [moderators]="session.moderators || []"
+            [createdBy]="session.createdBy"
+            [currentUserId]="(auth.user$ | async)?.uid || null"
+            [sessionId]="sessionId"
+            [isCreator]="(isCreator$ | async) || false"
+            [canModerate]="(canModerate$ | async) || false"
+            [excludedParticipantKeys]="excludedParticipantKeys"
+            (toggleModeration)="toggleModeration($event)"
+            (banParticipant)="banParticipant($event)"
+            (updateInstrument)="onUpdateParticipantInstrument($event.p, $event.instrument)"
+            (toggleFilter)="toggleParticipantFilter($event)"
+          ></app-jam-participant-list>
+        </div>
+      </div>
+    </div>
 
   </ng-container>
   </ng-container>

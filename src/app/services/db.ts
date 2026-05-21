@@ -938,6 +938,24 @@ export class DbService {
     });
   }
 
+  async updateJamParticipantInstrument(sessionId: string, participant: JamParticipant, instrument: string) {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const jamSnap = await getDoc(jamRef);
+    if (!jamSnap.exists()) return;
+
+    const session = jamSnap.data() as JamSession;
+    const updatedParticipants = session.participants.map(p => {
+      const isSameUser = (participant.userId && p.userId === participant.userId) ||
+                         (!participant.userId && p.displayName === participant.displayName && p.userId === null);
+      if (isSameUser) {
+        return { ...p, instrument };
+      }
+      return p;
+    });
+
+    await updateDoc(jamRef, { participants: updatedParticipants });
+  }
+
   async toggleSaveJamSession(sessionId: string, saved: boolean) {
     const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
     await updateDoc(jamRef, { savedByCreator: saved });

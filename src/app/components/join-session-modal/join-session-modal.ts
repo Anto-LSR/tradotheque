@@ -1,7 +1,8 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
+import { Instrument } from '../../models/models';
 
 @Component({
   selector: 'app-join-session-modal',
@@ -15,7 +16,7 @@ import { TranslateModule } from '@ngx-translate/core';
         <p class="text-gray-500 mb-8">{{ 'JAM.SUBTITLE' | translate }}</p>
 
         <form (ngSubmit)="submit()">
-          <div class="mb-8">
+          <div class="mb-6">
             <label class="block text-sm font-bold text-gray-700 mb-2">{{ 'JAM.GUEST_PSEUDO_LABEL' | translate }}</label>
             <input
               type="text"
@@ -26,6 +27,20 @@ import { TranslateModule } from '@ngx-translate/core';
               required
               #inputField
             >
+          </div>
+
+          <div class="mb-8">
+            <label class="block text-sm font-bold text-gray-700 mb-2">{{ 'JAM.SELECT_INSTRUMENT' | translate }}</label>
+            <select
+              [(ngModel)]="instrument"
+              name="instrument"
+              class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 outline-none bg-white appearance-none transition-all"
+            >
+              <option value="">-- {{ 'JAM.NO_INSTRUMENT' | translate }} --</option>
+              <option *ngFor="let inst of instruments" [value]="inst">
+                {{ 'INSTRUMENTS.' + inst | translate }}
+              </option>
+            </select>
           </div>
 
           <button
@@ -41,13 +56,32 @@ import { TranslateModule } from '@ngx-translate/core';
   </div>
   `
 })
-export class JoinSessionModalComponent {
+export class JoinSessionModalComponent implements OnInit {
   displayName = '';
-  @Output() join = new EventEmitter<string>();
+  instrument = '';
+  instruments = Object.values(Instrument);
+
+  @Output() join = new EventEmitter<{displayName: string, instrument: string}>();
+
+  ngOnInit() {
+    const cached = localStorage.getItem('jam_guest_info');
+    if (cached) {
+      try {
+        const info = JSON.parse(cached);
+        this.displayName = info.displayName || '';
+        this.instrument = info.instrument || '';
+      } catch (e) {}
+    }
+  }
 
   submit() {
     if (this.displayName.trim()) {
-      this.join.emit(this.displayName.trim());
+      const data = {
+        displayName: this.displayName.trim(),
+        instrument: this.instrument
+      };
+      localStorage.setItem('jam_guest_info', JSON.stringify(data));
+      this.join.emit(data);
     }
   }
 }

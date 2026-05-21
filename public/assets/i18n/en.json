@@ -81,13 +81,13 @@
     }
   },
   "INSTRUMENTS": {
-    "Fiddle": "Violon (Fiddle)",
+    "Fiddle": "Fiddle",
     "Banjo": "Banjo",
-    "Guitare": "Guitare",
-    "Dobro / Résonateur": "Dobro / Résonateur",
-    "Mandoline": "Mandoline",
+    "Guitare": "Guitar",
+    "Dobro / Résonateur": "Dobro / Resonator",
+    "Mandoline": "Mandolin",
     "Dulcimer des montagnes": "Mountain Dulcimer",
-    "Autre": "Autre"
+    "Autre": "Other"
   },
   "TUNINGS": {
     "autre": "other"
@@ -338,6 +338,10 @@
     "LAST_REFRESH_NOW": "Last update: just now",
     "COMMON_RATIO": "{{ count }}/{{ total }} participants",
     "SHARE": "Share",
+    "FILTER_HELP": "Check the participants to include in the common tunes calculation. The system checks if the tune is known with the selected instrument.",
+    "ONLY_EVERYONE_KNOWS": "Everyone knows",
+    "SELECT_INSTRUMENT": "Your instrument",
+    "NO_INSTRUMENT": "None",
     "GUEST_JOIN_TITLE": "Join Jam",
     "GUEST_PSEUDO_LABEL": "Your nickname",
     "GUEST_PSEUDO_PLACEHOLDER": "Enter your name...",

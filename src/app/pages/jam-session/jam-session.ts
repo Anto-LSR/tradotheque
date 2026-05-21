@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
 import { SeoService } from '../../services/seo';
-import { JamSession, JamParticipant, RepertoireEntry } from '../../models/models';
+import { JamSession, JamParticipant, RepertoireEntry, Instrument } from '../../models/models';
 import { Observable, Subscription, firstValueFrom, of, BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { take, map, debounceTime, distinctUntilChanged, switchMap as rxSwitchMap } from 'rxjs/operators';
 import { JamParticipantListComponent } from '../../components/jam-participant-list/jam-participant-list';
@@ -49,12 +49,17 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
   participants$ = new BehaviorSubject<JamParticipant[]>([]);
   commonTunes$ = new BehaviorSubject<any[]>([]);
+  excludedParticipantKeys = new Set<string>();
 
   showJoinModal = false;
   showShareModal = false;
+  showParticipantsModal = false;
 
   isRefreshing = false;
   lastRefreshDate: Date | null = null;
+
+  onlyEveryoneKnows = false;
+  instruments = Object.values(Instrument);
 
   searchTerm = '';
   searchResults$!: Observable<Tune[]>;
@@ -64,6 +69,17 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.sessionId = this.route.snapshot.paramMap.get('sessionId')!;
+
+    const cachedFilters = localStorage.getItem('jam_filters');
+    if (cachedFilters) {
+      try {
+        const filters = JSON.parse(cachedFilters);
+        this.onlyEveryoneKnows = !!filters.onlyEveryoneKnows;
+        if (filters.excludedParticipantKeys) {
+          this.excludedParticipantKeys = new Set(filters.excludedParticipantKeys);
+        }
+      } catch (e) {}
+    }
 
     this.session$ = this.db.getJamSession(this.sessionId);
 
@@ -122,20 +138,20 @@ export class JamSessionComponent implements OnInit, OnDestroy {
             descriptionKey: 'JAM.SUBTITLE',
             url: `/jam/${this.sessionId}`
           });
+
+          // Déterminer si les participants ont changé (pour rafraîchir les morceaux)
+          const currentParticipantsJson = JSON.stringify(this.participants$.value);
+          const newParticipantsJson = JSON.stringify(session.participants);
+          const participantsChanged = currentParticipantsJson !== newParticipantsJson;
+
           this.participants$.next(session.participants);
           this.checkUserInSession(session);
+
           if (session.isClosed) {
             this.updateCommonTunesFromFixed(session);
+          } else if (participantsChanged) {
+            this.refreshTunes();
           }
-        }
-      })
-    );
-
-    // Premier rafraîchissement pour les sessions non fermées
-    this.sub.add(
-      combineLatest([this.session$, this.participants$]).pipe(take(2)).subscribe(([session, participants]) => {
-        if (session && !session.isClosed && participants.length > 0) {
-          this.refreshTunes();
         }
       })
     );
@@ -207,10 +223,17 @@ export class JamSessionComponent implements OnInit, OnDestroy {
     if (!isInSession && !session.isClosed) {
       if (user) {
         const profile = await firstValueFrom(this.auth.profile$);
+        let instrument = '';
+        const cachedGuestInfo = localStorage.getItem('jam_guest_info');
+        if (cachedGuestInfo) {
+          try { instrument = JSON.parse(cachedGuestInfo).instrument || ''; } catch(e) {}
+        }
+
         await this.db.joinJamSession(this.sessionId, {
           userId: user.uid,
           displayName: this.auth.getUserDisplayName(profile),
-          joinedAt: new Date()
+          joinedAt: new Date(),
+          instrument
         });
       } else if (!this.showJoinModal) {
         this.showJoinModal = true;
@@ -218,14 +241,24 @@ export class JamSessionComponent implements OnInit, OnDestroy {
     }
   }
 
-  async onGuestJoin(displayName: string) {
+  async onGuestJoin(data: {displayName: string, instrument: string}) {
     this.showJoinModal = false;
+    const { displayName, instrument } = data;
     localStorage.setItem(`jam_guest_${this.sessionId}`, displayName);
+    const guestInfo = { displayName, instrument };
+    localStorage.setItem('jam_guest_info', JSON.stringify(guestInfo));
     await this.db.joinJamSession(this.sessionId, {
       userId: null,
       displayName,
-      joinedAt: new Date()
+      joinedAt: new Date(),
+      instrument
     });
+  }
+
+  async onUpdateParticipantInstrument(p: JamParticipant, instrument: string) {
+    const guestInfo = { displayName: p.displayName, instrument };
+    localStorage.setItem('jam_guest_info', JSON.stringify(guestInfo));
+    await this.db.updateJamParticipantInstrument(this.sessionId, p, instrument);
   }
 
   async refreshTunes() {
@@ -235,7 +268,14 @@ export class JamSessionComponent implements OnInit, OnDestroy {
     this.isRefreshing = true;
     try {
       const participants = this.participants$.value;
-      const userIds = participants.map(p => p.userId).filter(id => id !== null) as string[];
+
+      // Filtrer les participants exclus
+      const filteredParticipants = participants.filter(p => {
+        const key = p.userId || p.displayName;
+        return !this.excludedParticipantKeys.has(key);
+      });
+
+      const userIds = filteredParticipants.map(p => p.userId).filter(id => id !== null) as string[];
 
       if (userIds.length === 0) {
         this.commonTunes$.next([]);
@@ -254,7 +294,7 @@ export class JamSessionComponent implements OnInit, OnDestroy {
         }
       });
 
-      const tuneDetails: Record<string, { name: string, count: number, knownBy: { displayName: string, instruments: string[] }[] }> = {};
+      const tuneDetails: Record<string, { name: string, count: number, knownBy: { userId?: string, displayName: string, instruments: string[] }[] }> = {};
 
       // Initialiser avec les fixedTunes si la session est fermée
       if (session.isClosed && session.fixedTunes) {
@@ -265,12 +305,21 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
       repertoires.forEach((rep, userId) => {
         const displayName = userMap.get(userId) || 'Anonyme';
+        const participant = participants.find(p => p.userId === userId);
+        const selectedInstrument = participant?.instrument;
 
         rep.forEach(entry => {
+          // Vérification de l'instrument si spécifié
+          const knowsWithInstrument = !selectedInstrument ||
+                                      (entry.instruments && entry.instruments.includes(selectedInstrument));
+
+          if (!knowsWithInstrument) return;
+
           if (session.isClosed) {
             if (tuneDetails[entry.tuneId]) {
               tuneDetails[entry.tuneId].count++;
               tuneDetails[entry.tuneId].knownBy.push({
+                userId,
                 displayName,
                 instruments: entry.instruments || []
               });
@@ -281,6 +330,7 @@ export class JamSessionComponent implements OnInit, OnDestroy {
             }
             tuneDetails[entry.tuneId].count++;
             tuneDetails[entry.tuneId].knownBy.push({
+              userId,
               displayName,
               instruments: entry.instruments || []
             });
@@ -298,6 +348,11 @@ export class JamSessionComponent implements OnInit, OnDestroy {
           knownBy: data.knownBy
         }));
 
+      // Filtre "Tout le monde connaît"
+      if (this.onlyEveryoneKnows) {
+        sortedTunes = sortedTunes.filter(t => t.count === totalParticipants);
+      }
+
       if (session.isClosed) {
         sortedTunes.sort((a, b) => a.name.localeCompare(b.name));
       } else {
@@ -313,6 +368,25 @@ export class JamSessionComponent implements OnInit, OnDestroy {
     } finally {
       this.isRefreshing = false;
     }
+  }
+
+  updateFilters() {
+    const filters = {
+      onlyEveryoneKnows: this.onlyEveryoneKnows,
+      excludedParticipantKeys: Array.from(this.excludedParticipantKeys)
+    };
+    localStorage.setItem('jam_filters', JSON.stringify(filters));
+    this.refreshTunes();
+  }
+
+  toggleParticipantFilter(p: JamParticipant) {
+    const key = p.userId || p.displayName;
+    if (this.excludedParticipantKeys.has(key)) {
+      this.excludedParticipantKeys.delete(key);
+    } else {
+      this.excludedParticipantKeys.add(key);
+    }
+    this.updateFilters();
   }
 
   async toggleModeration(userId: string) {
