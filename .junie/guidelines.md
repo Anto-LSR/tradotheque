@@ -196,7 +196,7 @@ jamSessions/{sessionId}
 
 Liste des instruments disponibles (enum fixe dans le code) :
 
-- **Fiddle** — accordages : Standard (GDAE), Cross-G (GDAD), Open-A (AEAE), autre
+- **Fiddle** — accordages : Standard (GDAE), Cross-G (GDAD), Open-A (AEAE), Dead man's tuning (DDAD), Calico (AEAC#), autre
 - **Banjo** — accordages : Open-G (gDGBD), Double-C (gCGBD), Open-D (f#DF#AD), autre
 - **Guitare** — accordages : Standard (EADGBe), DADGAD, Drop-D, Open-G, Open-D, autre
 - **Dobro / Résonateur** — accordages : Open-G, Open-D, autre
