@@ -55,7 +55,8 @@
     "JOIN_US_MESSAGE": "Vous aussi, rejoignez la communauté et créez votre propre répertoire !",
     "DISCOVER_TUNES": "Découvrir les morceaux",
     "BACK_HOME": "Retour à l'accueil",
-    "SEARCH": "Rechercher"
+    "SEARCH": "Rechercher",
+    "COPIED": "Copié !"
   },
   "SEARCH": {
     "TITLE": "Rechercher un morceau",
@@ -341,6 +342,10 @@
     "LAST_REFRESH_NOW": "Dernière mise à jour : à l'instant",
     "COMMON_RATIO": "{{ count }}/{{ total }} participants",
     "SHARE": "Partager",
+    "INVITE_LINK_LABEL": "Lien d'invitation membre",
+    "INVITE_LINK_HINT": "Les personnes qui ouvrent ce lien rejoindront la session comme membres invités.",
+    "VIEW_LINK_LABEL": "Lien de consultation",
+    "VIEW_LINK_HINT": "Les personnes qui ouvrent ce lien pourront voir la session sans interagir.",
     "FILTER_HELP": "Cochez les participants à inclure dans le calcul des morceaux communs. Le système vérifie si le morceau est connu avec l'instrument sélectionné.",
     "ONLY_EVERYONE_KNOWS": "Tout le monde connaît",
     "SELECT_INSTRUMENT": "Votre instrument",
@@ -372,7 +377,19 @@
     "SEARCH_TUNE_PLACEHOLDER": "Rechercher un morceau à ajouter...",
     "NO_INFO_REFRESH": "Cliquez sur 'Actualiser' pour voir qui joue ce morceau.",
     "NO_INSTRUMENTS": "Pas d'instruments renseignés",
-    "HELP_BUTTON": "Aide"
+    "HELP_BUTTON": "Aide",
+    "VIEWER_MODE_TITLE": "Mode consultation",
+    "VIEWER_MODE_SUBTITLE": "Demandez au modérateur de vous inviter pour suggérer des morceaux.",
+    "INVITE_AS_MEMBER": "Inviter comme membre",
+    "SUGGESTIONS_TITLE": "Suggestions",
+    "SUGGEST_HINT": "Cherche un morceau dans la base et propose-le à la session.",
+    "SUGGEST_PLACEHOLDER": "Chercher un morceau...",
+    "SUGGEST_VIEWER_MESSAGE": "Seuls les membres invités peuvent faire des suggestions. Si tu veux en ajouter, demande au modérateur de t'inviter.",
+    "SUGGEST_LOGIN_CTA": "Connecte-toi pour pouvoir être invité",
+    "SUGGESTED_BY": "Suggéré par",
+    "NO_SUGGESTIONS": "Aucune suggestion pour l'instant.",
+    "ACCEPT": "Accepter",
+    "SUGGEST_NOT_FOUND": "Ce morceau n'est pas dans la base ? Connecte-toi pour l'ajouter."
   },
   "JAM_HELP": {
     "TITLE": "Comment fonctionnent les Jams ?",

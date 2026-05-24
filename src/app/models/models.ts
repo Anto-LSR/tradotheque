@@ -98,6 +98,15 @@ export interface JamParticipant {
   instrument?: string;
 }
 
+export interface JamSuggestion {
+  tuneId: string;
+  tuneName: string;
+  suggestedBy: string;        // userId
+  suggestedByName: string;    // displayName dénormalisé
+  suggestedAt: any;           // Timestamp
+  status: 'pending' | 'accepted' | 'rejected';
+}
+
 export interface JamSession {
   id?: string;
   createdBy: string;
@@ -109,6 +118,8 @@ export interface JamSession {
   isClosed: boolean;
   fixedTunes?: { id: string, name: string }[];
   moderators?: string[];
+  invitedMembers?: string[]; // userIds explicitement invités par l'admin
+  suggestions?: JamSuggestion[];
   bannedUsers?: string[];
   participantIds?: string[];
 }

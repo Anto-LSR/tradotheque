@@ -24,7 +24,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable, from, of, shareReplay, BehaviorSubject } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData } from '../models/models';
+import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData, JamSuggestion } from '../models/models';
 import { AuthService } from './auth';
 
 @Injectable({
@@ -290,17 +290,18 @@ export class DbService {
         if (currentLikeState) {
           transaction.delete(likeRef);
           transaction.update(versionRef, { likesCount: increment(-1) });
-          // transaction.update(tuneRef, { totalLikes: increment(-1) }); // Fix 3: Retiré de la transaction
-          transaction.update(authorRef, { totalLikesReceived: increment(-1) }); // Fix 1
+          transaction.update(tuneRef, { totalLikes: increment(-1) });
+          transaction.update(authorRef, { totalLikesReceived: increment(-1) });
         } else {
           transaction.set(likeRef, { userId, versionId, createdAt: new Date() });
           transaction.update(versionRef, { likesCount: increment(1) });
-          // transaction.update(tuneRef, { totalLikes: increment(1) }); // Fix 3: Retiré de la transaction
-          transaction.update(authorRef, { totalLikesReceived: increment(1) }); // Fix 1
+          transaction.update(tuneRef, { totalLikes: increment(1) });
+          transaction.update(authorRef, { totalLikesReceived: increment(1) });
         }
       });
     } catch (e) {
       console.error("Erreur lors du like", e);
+      throw e;
     }
   }
 
@@ -1002,6 +1003,100 @@ export class DbService {
     const session = jamSnap.data() as JamSession;
     const updatedModerators = (session.moderators || []).filter(id => id !== userId);
     await updateDoc(jamRef, { moderators: updatedModerators });
+  }
+
+  async inviteParticipant(sessionId: string, userId: string): Promise<void> {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    await updateDoc(jamRef, {
+      invitedMembers: arrayUnion(userId)
+    });
+  }
+
+  async joinAsInvitedMember(
+    sessionId: string,
+    participant: JamParticipant
+  ): Promise<void> {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const snap = await getDoc(jamRef);
+    if (!snap.exists()) return;
+
+    const session = snap.data() as JamSession;
+
+    const isAlreadyParticipant = (session.participants || [])
+      .some(p => p.userId === participant.userId);
+
+    const isAlreadyInvited = (session.invitedMembers || [])
+      .includes(participant.userId!);
+
+    const updates: Partial<JamSession> = {};
+
+    // N'ajouter dans participants que si pas déjà présent
+    if (!isAlreadyParticipant) {
+      updates.participants = arrayUnion(participant) as any;
+      updates.participantIds = arrayUnion(participant.userId) as any;
+    }
+
+    // N'ajouter dans invitedMembers que si pas déjà invité
+    if (!isAlreadyInvited) {
+      updates.invitedMembers = arrayUnion(participant.userId) as any;
+    }
+
+    // Ne faire l'update que si quelque chose a changé
+    if (Object.keys(updates).length > 0) {
+      await updateDoc(jamRef, updates);
+    }
+  }
+
+  // Ajouter une suggestion
+  async suggestTune(
+    sessionId: string,
+    tune: { id: string; name: string },
+    user: { uid: string; displayName: string }
+  ): Promise<void> {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const suggestion: JamSuggestion = {
+      tuneId: tune.id,
+      tuneName: tune.name,
+      suggestedBy: user.uid,
+      suggestedByName: user.displayName,
+      suggestedAt: new Date(),
+      status: 'pending'
+    };
+    await updateDoc(jamRef, { suggestions: arrayUnion(suggestion) });
+  }
+
+  // Accepter une suggestion (modérateur/créateur) → l'ajoute dans fixedTunes
+  async acceptSuggestion(sessionId: string, suggestion: JamSuggestion): Promise<void> {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const snap = await getDoc(jamRef);
+    if (!snap.exists()) return;
+
+    const session = snap.data() as JamSession;
+    const updatedSuggestions = (session.suggestions || []).map(s =>
+      s.tuneId === suggestion.tuneId && s.suggestedBy === suggestion.suggestedBy
+        ? { ...s, status: 'accepted' as const }
+        : s
+    );
+
+    await updateDoc(jamRef, {
+      suggestions: updatedSuggestions,
+      fixedTunes: arrayUnion({ id: suggestion.tuneId, name: suggestion.tuneName })
+    });
+  }
+
+  // Refuser une suggestion
+  async rejectSuggestion(sessionId: string, suggestion: JamSuggestion): Promise<void> {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const snap = await getDoc(jamRef);
+    if (!snap.exists()) return;
+
+    const session = snap.data() as JamSession;
+    const updatedSuggestions = (session.suggestions || []).map(s =>
+      s.tuneId === suggestion.tuneId && s.suggestedBy === suggestion.suggestedBy
+        ? { ...s, status: 'rejected' as const }
+        : s
+    );
+    await updateDoc(jamRef, { suggestions: updatedSuggestions });
   }
 
   async banUser(sessionId: string, userId: string) {

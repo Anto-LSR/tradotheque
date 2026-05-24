@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { SeoService } from '../../services/seo';
 
@@ -17,6 +17,7 @@ import { TranslateModule } from '@ngx-translate/core';
 export class AuthComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private seo = inject(SeoService);
 
@@ -48,12 +49,17 @@ export class AuthComponent implements OnInit {
     this.authForm.get('displayName')?.updateValueAndValidity();
   }
 
+  private getRedirectUrl(): string {
+    const redirectUrl = this.route.snapshot.queryParamMap.get('redirectUrl');
+    return redirectUrl || '/';
+  }
+
   async loginWithGoogle() {
     this.loading = true;
     this.errorMessage = '';
     try {
       await this.authService.loginWithGoogle();
-      this.router.navigate(['/']);
+      this.router.navigateByUrl(this.getRedirectUrl());
     } catch (error: any) {
       this.handleError(error);
     } finally {
@@ -74,7 +80,7 @@ export class AuthComponent implements OnInit {
       } else {
         await this.authService.registerWithEmail(email!, password!, displayName!);
       }
-      this.router.navigate(['/']);
+      this.router.navigateByUrl(this.getRedirectUrl());
     } catch (error: any) {
       this.handleError(error);
     } finally {

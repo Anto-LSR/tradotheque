@@ -11,7 +11,11 @@ export const authGuard = () => {
     take(1),
     map(user => {
       if (user) return true;
-      router.navigate(['/auth']);
+      // Passer l'URL actuelle complète en redirectUrl
+      const currentUrl = router.url;
+      router.navigate(['/auth'], {
+        queryParams: { redirectUrl: currentUrl }
+      });
       return false;
     })
   );

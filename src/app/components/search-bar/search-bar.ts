@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -19,6 +19,9 @@ import { TranslateModule } from '@ngx-translate/core';
 export class SearchBar {
   private router = inject(Router);
   private dbService = inject(DbService);
+
+  @Input() placeholder: string = 'SEARCH_BAR.PLACEHOLDER';
+  @Output() tuneSelected = new EventEmitter<Tune>();
 
   searchTerm = '';
   suggestions$: Observable<Tune[]> = of([]);
@@ -47,9 +50,15 @@ export class SearchBar {
   }
 
   selectSuggestion(tune: Tune) {
-    this.router.navigate(['/tune', tune.id]);
-    this.searchTerm = '';
-    this.showSuggestions = false;
+    if (this.tuneSelected.observed) {
+      this.tuneSelected.emit(tune);
+      this.searchTerm = '';
+      this.showSuggestions = false;
+    } else {
+      this.router.navigate(['/tune', tune.id]);
+      this.searchTerm = '';
+      this.showSuggestions = false;
+    }
   }
 
   hideSuggestions() {

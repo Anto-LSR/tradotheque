@@ -55,7 +55,8 @@
     "JOIN_US_MESSAGE": "Join the community and create your own repertoire too!",
     "DISCOVER_TUNES": "Discover tunes",
     "BACK_HOME": "Back to home",
-    "SEARCH": "Search"
+    "SEARCH": "Search",
+    "COPIED": "Copied!"
   },
   "SEARCH": {
     "TITLE": "Search for a tune",
@@ -342,6 +343,10 @@
     "LAST_REFRESH_NOW": "Last update: just now",
     "COMMON_RATIO": "{{ count }}/{{ total }} participants",
     "SHARE": "Share",
+    "INVITE_LINK_LABEL": "Member invite link",
+    "INVITE_LINK_HINT": "People who open this link will join the session as invited members.",
+    "VIEW_LINK_LABEL": "View-only link",
+    "VIEW_LINK_HINT": "People who open this link can view the session without interacting.",
     "FILTER_HELP": "Check the participants to include in the common tunes calculation. The system checks if the tune is known with the selected instrument.",
     "ONLY_EVERYONE_KNOWS": "Everyone knows",
     "SELECT_INSTRUMENT": "Your instrument",
@@ -373,7 +378,19 @@
     "SEARCH_TUNE_PLACEHOLDER": "Search for a tune to add...",
     "NO_INFO_REFRESH": "Click 'Refresh' to see who plays this tune.",
     "NO_INSTRUMENTS": "No instruments specified",
-    "HELP_BUTTON": "Help"
+    "HELP_BUTTON": "Help",
+    "VIEWER_MODE_TITLE": "Viewer mode",
+    "VIEWER_MODE_SUBTITLE": "Ask the moderator to invite you to suggest tunes.",
+    "INVITE_AS_MEMBER": "Invite as member",
+    "SUGGESTIONS_TITLE": "Suggestions",
+    "SUGGEST_HINT": "Search for a tune in the database and suggest it for the session.",
+    "SUGGEST_PLACEHOLDER": "Search a tune...",
+    "SUGGEST_VIEWER_MESSAGE": "Only invited members can make suggestions. Ask the moderator to invite you.",
+    "SUGGEST_LOGIN_CTA": "Sign in to be invited",
+    "SUGGESTED_BY": "Suggested by",
+    "NO_SUGGESTIONS": "No suggestions yet.",
+    "ACCEPT": "Accept",
+    "SUGGEST_NOT_FOUND": "This tune isn't in the database? Sign in to add it."
   },
   "JAM_HELP": {
     "TITLE": "How do Jams work?",

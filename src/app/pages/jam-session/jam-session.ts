@@ -1,10 +1,11 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
 import { SeoService } from '../../services/seo';
-import { JamSession, JamParticipant, RepertoireEntry, Instrument } from '../../models/models';
+import { JamSession, JamParticipant, RepertoireEntry, Instrument, JamSuggestion } from '../../models/models';
+import { SearchBar } from '../../components/search-bar/search-bar';
 import { Observable, Subscription, firstValueFrom, of, BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { take, map, debounceTime, distinctUntilChanged, switchMap as rxSwitchMap } from 'rxjs/operators';
 import { JamParticipantListComponent } from '../../components/jam-participant-list/jam-participant-list';
@@ -28,12 +29,14 @@ import { DatePipe } from '@angular/common';
     JamTuneListComponent,
     JamShareModalComponent,
     JoinSessionModalComponent,
-    TranslateModule
+    TranslateModule,
+    SearchBar
   ],
   templateUrl: './jam-session.html',
 })
 export class JamSessionComponent implements OnInit, OnDestroy {
   public route = inject(ActivatedRoute);
+  private router = inject(Router);
   public db = inject(DbService);
   public auth = inject(AuthService);
   public translate = inject(TranslateService);
@@ -44,8 +47,11 @@ export class JamSessionComponent implements OnInit, OnDestroy {
   session$!: Observable<JamSession | undefined>;
   isCreator$!: Observable<boolean>;
   isModerator$!: Observable<boolean>;
+  isInvitedMember$!: Observable<boolean>;
+  canSuggest$!: Observable<boolean>;
   canModerate$!: Observable<boolean>;
   isBanned = false;
+  isMemberInvite = false; // ← NOUVEAU
 
   participants$ = new BehaviorSubject<JamParticipant[]>([]);
   commonTunes$ = new BehaviorSubject<any[]>([]);
@@ -69,6 +75,7 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.sessionId = this.route.snapshot.paramMap.get('sessionId')!;
+    this.isMemberInvite = this.route.snapshot.queryParamMap.get('member') === '1'; // ← NOUVEAU
 
     const cachedFilters = localStorage.getItem('jam_filters');
     if (cachedFilters) {
@@ -102,6 +109,16 @@ export class JamSessionComponent implements OnInit, OnDestroy {
       this.isModerator$
     ]).pipe(
       map(([isCreator, isModerator]) => isCreator || isModerator)
+    );
+
+    this.isInvitedMember$ = combineLatest([this.session$, this.auth.user$]).pipe(
+      map(([session, user]) =>
+        !!session && !!user && (session.invitedMembers || []).includes(user.uid)
+      )
+    );
+
+    this.canSuggest$ = combineLatest([this.canModerate$, this.isInvitedMember$]).pipe(
+      map(([canModerate, isInvited]) => canModerate || isInvited)
     );
 
     // Suivre les participants et les morceaux (si fermé) en temps réel
@@ -222,23 +239,49 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
     if (!isInSession && !session.isClosed) {
       if (user) {
+        // Rejoindre normalement — inchangé
         const profile = await firstValueFrom(this.auth.profile$);
         let instrument = '';
         const cachedGuestInfo = localStorage.getItem('jam_guest_info');
         if (cachedGuestInfo) {
           try { instrument = JSON.parse(cachedGuestInfo).instrument || ''; } catch(e) {}
         }
-
         await this.db.joinJamSession(this.sessionId, {
           userId: user.uid,
           displayName: this.auth.getUserDisplayName(profile),
           joinedAt: new Date(),
           instrument
         });
+      } else if (this.isMemberInvite) {
+        // Non connecté + ?member=1 sur session ouverte → login avec redirectUrl
+        this.router.navigate(['/auth'], {
+          queryParams: { redirectUrl: `/jam/${this.sessionId}?member=1` }
+        });
       } else if (!this.showJoinModal) {
+        // Non connecté sans invitation → modale guest inchangée
         this.showJoinModal = true;
       }
+    } else if (session.isClosed && this.isMemberInvite && user) {
+      const isAlreadyParticipant = session.participants.some(p => p.userId === user.uid);
+      const isAlreadyInvited = (session.invitedMembers || []).includes(user.uid);
+
+      // Ne rien faire si déjà participant ET déjà invité
+      if (isAlreadyParticipant && isAlreadyInvited) return;
+
+      const profile = await firstValueFrom(this.auth.profile$);
+      await this.db.joinAsInvitedMember(this.sessionId, {
+        userId: user.uid,
+        displayName: this.auth.getUserDisplayName(profile),
+        joinedAt: new Date(),
+        instrument: ''
+      });
+
+    } else if (session.isClosed && this.isMemberInvite && !user) {
+      this.router.navigate(['/auth'], {
+        queryParams: { redirectUrl: `/jam/${this.sessionId}?member=1` }
+      });
     }
+    // Sinon (session fermée, pas de ?member=1) : consultation simple, comportement inchangé
   }
 
   async onGuestJoin(data: {displayName: string, instrument: string}) {
@@ -470,6 +513,34 @@ export class JamSessionComponent implements OnInit, OnDestroy {
     const fileNameDate = this.datePipe.transform(new Date(), 'yyyy-MM-dd') || '';
     const safeSessionName = (sessionName || 'setlist').replace(/[^a-z0-9]/gi, '_').toLowerCase();
     doc.save(`setlist-${safeSessionName}-${fileNameDate}.pdf`);
+  }
+
+  pendingSuggestions(session: JamSession): JamSuggestion[] {
+    return (session.suggestions || []).filter(s => s.status === 'pending');
+  }
+
+  async onSuggestTune(tune: { id: string; name: string }): Promise<void> {
+    const user = await firstValueFrom(this.auth.user$);
+    if (!user || !this.sessionId) return;
+    await this.db.suggestTune(this.sessionId, tune, {
+      uid: user.uid,
+      displayName: user.displayName ?? 'Anonyme'
+    });
+  }
+
+  async onAcceptSuggestion(suggestion: JamSuggestion): Promise<void> {
+    if (!this.sessionId) return;
+    await this.db.acceptSuggestion(this.sessionId, suggestion);
+  }
+
+  async onRejectSuggestion(suggestion: JamSuggestion): Promise<void> {
+    if (!this.sessionId) return;
+    await this.db.rejectSuggestion(this.sessionId, suggestion);
+  }
+
+  async onInviteParticipant(participant: JamParticipant): Promise<void> {
+    if (!this.sessionId || !participant.userId) return;
+    await this.db.inviteParticipant(this.sessionId, participant.userId);
   }
 
   trackById(index: number, item: any): string {

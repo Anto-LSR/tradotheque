@@ -128,7 +128,17 @@ import { RouterLink } from '@angular/router';
                   <div class="absolute right-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-xl shadow-lg p-1 min-w-max"
                        (click)="$event.stopPropagation()">
 
-                    <!-- Promouvoir / Rétrograder (Uniquement si participant a un compte) -->
+                    <!-- Invitation (Uniquement si participant a un compte et n'est pas déjà modérateur/invité) -->
+                    @if (participant.userId && !isModerator(participant.userId) && participant.userId !== createdBy && !isInvited(participant.userId)) {
+                      <button (click)="onInviteParticipant(participant)"
+                        class="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm font-medium text-primary-600 hover:bg-primary-50 transition-colors">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0H15m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                        {{ 'JAM.INVITE_AS_MEMBER' | translate }}
+                      </button>
+                    }
+
                     @if (participant.userId) {
                       @if (!isModerator(participant.userId)) {
                         <button (click)="promoteParticipant(participant)"
@@ -180,10 +190,12 @@ export class JamParticipantListComponent implements OnInit {
   @Input() sessionId: string = '';
   @Input() isCreator: boolean = false;
   @Input() canModerate: boolean = false;
+  @Input() invitedMembers: string[] = [];
   @Input() excludedParticipantKeys: Set<string> = new Set();
 
   @Output() toggleFilter = new EventEmitter<JamParticipant>();
   @Output() toggleModeration = new EventEmitter<string>();
+  @Output() inviteParticipant = new EventEmitter<JamParticipant>();
   @Output() banParticipant = new EventEmitter<JamParticipant>();
   @Output() updateInstrument = new EventEmitter<{p: JamParticipant, instrument: string}>();
 
@@ -211,6 +223,11 @@ export class JamParticipantListComponent implements OnInit {
       this.toggleModeration.emit(p.userId);
       this.openMenuId = null;
     }
+  }
+
+  onInviteParticipant(p: JamParticipant): void {
+    this.inviteParticipant.emit(p);
+    this.openMenuId = null;
   }
 
   demoteParticipant(p: JamParticipant): void {
@@ -243,5 +260,9 @@ export class JamParticipantListComponent implements OnInit {
 
   isModerator(userId: string | null): boolean {
     return !!userId && this.moderators.includes(userId);
+  }
+
+  isInvited(userId: string | null): boolean {
+    return !!userId && this.invitedMembers.includes(userId);
   }
 }

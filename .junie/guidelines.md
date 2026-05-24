@@ -187,6 +187,17 @@ jamSessions/{sessionId}
       }
     ]
   - moderators: string[]          // tableau de userId
+  - invitedMembers: string[]      // userIds invités (peuvent suggérer)
+  - suggestions: [                // liste des suggestions
+      {
+        tuneId: string,
+        tuneName: string,
+        suggestedBy: string,
+        suggestedByName: string,
+        suggestedAt: timestamp,
+        status: 'pending' | 'accepted' | 'rejected'
+      }
+    ]
   - bannedUsers: string[]         // tableau de userId (connectés uniquement)
 ```
 
@@ -411,11 +422,22 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn();
       allow update: if (
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants']) ||
+        // Rejoindre et être invité : participants, participantIds, invitedMembers
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['participants', 'participantIds', 'invitedMembers']) ||
+        // Créateur et modérateurs : tout modifier
         (isSignedIn() && (
-          resource.data.createdBy == request.auth.uid || 
-          (resource.data.moderators != null && request.auth.uid in resource.data.moderators)
-        ))
+          resource.data.createdBy == request.auth.uid ||
+          (resource.data.moderators != null &&
+           request.auth.uid in resource.data.moderators)
+        )) ||
+        // Membres invités : uniquement suggestions
+        (isSignedIn() &&
+          resource.data.invitedMembers != null &&
+          request.auth.uid in resource.data.invitedMembers &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['suggestions'])
+        )
       );
       allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
