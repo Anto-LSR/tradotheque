@@ -65,8 +65,8 @@
     </div>
   }
 
-  <!-- Barre de recherche -->
-  <div class="mb-6">
+  <!-- Barre de recherche et Tri -->
+  <div class="mb-6 flex flex-col gap-4">
     <div class="relative">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -87,26 +87,129 @@
         </button>
       }
     </div>
+
+    <!-- Filtres Instruments / Accordage / Tonalité -->
+    <div class="flex flex-col gap-3">
+      <!-- Instruments -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <button
+          (click)="selectedInstrument = ''; onInstrumentChange()"
+          [class.bg-gray-900]="selectedInstrument === ''"
+          [class.text-white]="selectedInstrument === ''"
+          [class.bg-white]="selectedInstrument !== ''"
+          [class.text-gray-600]="selectedInstrument !== ''"
+          class="px-3 py-1.5 rounded-full text-xs font-bold border border-gray-100 shadow-sm transition-all whitespace-nowrap"
+        >
+          {{ 'SEARCH.ALL_TUNES' | translate }}
+        </button>
+        @for (inst of instruments; track inst) {
+          <button
+            (click)="selectedInstrument = inst; onInstrumentChange()"
+            [class.bg-primary-600]="selectedInstrument === inst"
+            [class.text-white]="selectedInstrument === inst"
+            [class.bg-white]="selectedInstrument !== inst"
+            [class.text-gray-600]="selectedInstrument !== inst"
+            class="px-3 py-1.5 rounded-full text-xs font-bold border border-gray-100 shadow-sm transition-all whitespace-nowrap"
+          >
+            {{ 'INSTRUMENTS.' + inst | translate }}
+          </button>
+        }
+      </div>
+
+      <!-- Accordage et Tonalité (si instrument sélectionné) -->
+      @if (selectedInstrument) {
+        <div class="flex flex-wrap items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
+          <!-- Accordage -->
+          <div class="flex-1 min-w-[140px]">
+            <select
+              [(ngModel)]="selectedTuning"
+              (ngModelChange)="onSearch()"
+              class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200 appearance-none"
+              style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%239ca3af%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%209l6%206%206-6%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1rem;"
+            >
+              <option value="">{{ 'COMMON.TUNING' | translate }} (Tous)</option>
+              @for (t of tunings; track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Tonalité -->
+          <div class="flex-1 min-w-[140px]">
+            <input
+              type="text"
+              [(ngModel)]="selectedKey"
+              (ngModelChange)="onSearch()"
+              [placeholder]="('COMMON.KEY' | translate) + '...'"
+              class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200"
+            />
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Boutons de tri -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+      <span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2 shrink-0">{{ 'COMMON.SORT_BY' | translate }}</span>
+      <button
+        (click)="setSort('added')"
+        [class.bg-primary-600]="sortBy === 'added'"
+        [class.text-white]="sortBy === 'added'"
+        [class.bg-white]="sortBy !== 'added'"
+        [class.text-gray-600]="sortBy !== 'added'"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-gray-100 shadow-sm transition-all whitespace-nowrap active:scale-95"
+      >
+        {{ 'REPERTOIRE.SORT_ADDED' | translate }}
+      </button>
+      <button
+        (click)="setSort('name')"
+        [class.bg-primary-600]="sortBy === 'name'"
+        [class.text-white]="sortBy === 'name'"
+        [class.bg-white]="sortBy !== 'name'"
+        [class.text-gray-600]="sortBy !== 'name'"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-gray-100 shadow-sm transition-all whitespace-nowrap active:scale-95"
+      >
+        {{ 'REPERTOIRE.SORT_NAME' | translate }}
+      </button>
+      <button
+        (click)="setSort('tuning')"
+        [class.bg-primary-600]="sortBy === 'tuning'"
+        [class.text-white]="sortBy === 'tuning'"
+        [class.bg-white]="sortBy !== 'tuning'"
+        [class.text-gray-600]="sortBy !== 'tuning'"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-gray-100 shadow-sm transition-all whitespace-nowrap active:scale-95"
+      >
+        {{ 'REPERTOIRE.SORT_TUNING' | translate }}
+      </button>
+    </div>
   </div>
 
   <!-- Section À travailler -->
-  <section class="mb-10">
-    <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+  @if (!(hasActiveFilters() && filteredToLearn.length === 0)) {
+    <section class="mb-10">
+      <button (click)="toLearnCollapsed = !toLearnCollapsed" class="w-full flex items-center justify-between mb-4 group">
+      <h2 class="text-lg font-black text-gray-900 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+        {{ 'REPERTOIRE.TO_PRACTICE_TITLE' | translate }}
+        <span class="text-gray-400 font-normal text-base ml-1">
+        ({{ filteredToLearn.length }}{{ (searchQuery || selectedInstrument || selectedTuning || selectedKey) ? '/' + toLearnTunes.length : '' }})
+      </span>
+      </h2>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 transition-transform duration-200" [class.rotate-180]="toLearnCollapsed" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
       </svg>
-      {{ 'REPERTOIRE.TO_PRACTICE_TITLE' | translate }}
-      <span class="text-gray-400 font-normal text-base ml-1">
-      ({{ filteredToLearn.length }}{{ searchQuery ? '/' + toLearnTunes.length : '' }})
-    </span>
-    </h2>
+    </button>
 
-    @if (filteredToLearn.length > 0) {
+    @if (!toLearnCollapsed) {
+      @if (filteredToLearn.length > 0) {
       <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
         <table class="w-full text-sm">
           <thead>
           <tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
             <th class="px-4 pb-3 pt-4 font-semibold">{{ 'REPERTOIRE.COL_TUNE' | translate }}</th>
+            <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_INSTRUMENTS' | translate }}</th>
             <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_LAST_PRACTICE' | translate }}</th>
             <th class="px-4 pb-3 pt-4 font-semibold hidden sm:table-cell">{{ 'REPERTOIRE.COL_ADDED' | translate }}</th>
             @if (isOwner) {
@@ -131,6 +234,43 @@
                         {{ 'REPERTOIRE.IN_COMMON' | translate }}
                       </span>
                     }
+
+                    <!-- Instruments sur mobile -->
+                    @if (entry.instrumentDetails && entry.instrumentDetails.length > 0) {
+                      <div class="flex sm:hidden flex-wrap gap-2 mt-1">
+                        @for (detail of entry.instrumentDetails; track detail.instrument) {
+                          <div class="flex items-center gap-1.5">
+                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">{{ 'INSTRUMENTS.' + detail.instrument | translate }}</span>
+                            @if (detail.tuning) {
+                              <button (click)="$event.stopPropagation(); filterByTuning(detail.instrument, detail.tuning)"
+                                      [class.ring-2]="selectedInstrument === detail.instrument && selectedTuning === detail.tuning"
+                                      [class.ring-amber-400]="selectedInstrument === detail.instrument && selectedTuning === detail.tuning"
+                                      class="px-1.5 py-0.5 text-[9px] font-bold text-amber-700 bg-amber-50 rounded border border-amber-100 active:bg-amber-100 transition-all max-w-[80px] truncate"
+                                      [title]="detail.tuning">
+                                {{ detail.tuning }}
+                              </button>
+                            }
+                            @if (detail.key) {
+                              <button (click)="$event.stopPropagation(); filterByKey(detail.instrument, detail.key)"
+                                      [class.ring-2]="selectedInstrument === detail.instrument && selectedKey === detail.key"
+                                      [class.ring-indigo-400]="selectedInstrument === detail.instrument && selectedKey === detail.key"
+                                      class="px-1.5 py-0.5 text-[9px] font-black text-indigo-700 bg-indigo-50 rounded border border-indigo-100 active:bg-indigo-100 transition-all">
+                                {{ detail.key }}
+                              </button>
+                            }
+                          </div>
+                        }
+                      </div>
+                    } @else if (entry.instruments && entry.instruments.length > 0) {
+                      <div class="flex sm:hidden flex-wrap gap-1 mt-1">
+                        @for (inst of entry.instruments; track inst) {
+                          <span class="text-[9px] bg-gray-50 px-1 py-0.5 rounded border border-gray-100 text-gray-400 uppercase font-bold tracking-tight">
+                            {{ 'INSTRUMENTS.' + inst | translate }}
+                          </span>
+                        }
+                      </div>
+                    }
+
                     <!-- Date dernière pratique -->
                     <div class="mt-1">
                       @if (isOwner) {
@@ -159,6 +299,53 @@
                       }
                     </div>
                   </div>
+                </td>
+
+                <!-- Instruments -->
+                <td class="py-3 px-4 hidden sm:table-cell">
+                  @if (entry.instrumentDetails && entry.instrumentDetails.length > 0) {
+                    <div class="flex flex-wrap gap-2">
+                      @for (detail of entry.instrumentDetails; track detail.instrument) {
+                        <div class="flex items-center gap-1.5 p-1 bg-gray-50/50 rounded-xl border border-gray-100 group/inst">
+                          <!-- Badge Instrument -->
+                          <span class="px-2 py-1 text-[10px] font-black uppercase tracking-wider bg-white border border-gray-200 text-gray-600 rounded-lg shadow-sm">
+                            {{ 'INSTRUMENTS.' + detail.instrument | translate }}
+                          </span>
+
+                          <!-- Accordage -->
+                          @if (detail.tuning) {
+                            <button (click)="filterByTuning(detail.instrument, detail.tuning)"
+                                    [class.ring-2]="selectedInstrument === detail.instrument && selectedTuning === detail.tuning"
+                                    [class.ring-amber-400]="selectedInstrument === detail.instrument && selectedTuning === detail.tuning"
+                                    class="px-2 py-1 text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-100 rounded-lg transition-all max-w-[120px] truncate"
+                                    [title]="detail.tuning">
+                              {{ detail.tuning }}
+                            </button>
+                          }
+
+                          <!-- Tonalité -->
+                          @if (detail.key) {
+                            <button (click)="filterByKey(detail.instrument, detail.key)"
+                                    [class.ring-2]="selectedInstrument === detail.instrument && selectedKey === detail.key"
+                                    [class.ring-indigo-400]="selectedInstrument === detail.instrument && selectedKey === detail.key"
+                                    class="px-2 py-1 text-[10px] font-black text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 rounded-lg transition-all">
+                              {{ detail.key }}
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  } @else if (entry.instruments && entry.instruments.length > 0) {
+                    <div class="flex flex-wrap gap-1">
+                      @for (inst of entry.instruments; track inst) {
+                        <span class="text-[10px] bg-white px-1.5 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-bold tracking-tight">
+                        {{ 'INSTRUMENTS.' + inst | translate }}
+                      </span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-gray-400 text-xs italic">—</span>
+                  }
                 </td>
 
                 <!-- Dernière pratique desktop -->
@@ -235,25 +422,33 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
         </svg>
         <p class="text-gray-500 font-medium">
-          {{ searchQuery ? ('COMMON.NO_RESULTS' | translate) : ('REPERTOIRE.EMPTY_TO_PRACTICE' | translate) }}
+          {{ (searchQuery || selectedInstrument || selectedTuning || selectedKey) ? ('COMMON.NO_RESULTS' | translate) : ('REPERTOIRE.EMPTY_TO_PRACTICE' | translate) }}
         </p>
       </div>
     }
-  </section>
+    }
+    </section>
+  }
 
   <!-- Section Appris -->
   <section>
-    <h2 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    <button (click)="learnedCollapsed = !learnedCollapsed" class="w-full flex items-center justify-between mb-4 group">
+      <h2 class="text-lg font-black text-gray-900 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        {{ 'REPERTOIRE.LEARNED_TITLE' | translate }}
+        <span class="text-gray-400 font-normal text-base ml-1">
+        ({{ filteredLearned.length }}{{ (searchQuery || selectedInstrument || selectedTuning || selectedKey) ? '/' + learnedTunes.length : '' }})
+      </span>
+      </h2>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 transition-transform duration-200" [class.rotate-180]="learnedCollapsed" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
       </svg>
-      {{ 'REPERTOIRE.LEARNED_TITLE' | translate }}
-      <span class="text-gray-400 font-normal text-base ml-1">
-      ({{ filteredLearned.length }}{{ searchQuery ? '/' + learnedTunes.length : '' }})
-    </span>
-    </h2>
+    </button>
 
-    @if (filteredLearned.length > 0) {
+    @if (!learnedCollapsed) {
+      @if (filteredLearned.length > 0) {
       <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
         <table class="w-full text-sm">
           <thead>
@@ -287,7 +482,27 @@
 
                     <div class="flex flex-wrap items-center gap-2">
                       <!-- Instruments sur mobile -->
-                      @if (entry.instruments && entry.instruments.length > 0) {
+                      @if (entry.instrumentDetails && entry.instrumentDetails.length > 0) {
+                        <div class="flex sm:hidden flex-wrap gap-2">
+                          @for (detail of entry.instrumentDetails; track detail.instrument) {
+                            <div class="flex items-center gap-1.5">
+                              <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">{{ 'INSTRUMENTS.' + detail.instrument | translate }}</span>
+                              @if (detail.tuning) {
+                                <button (click)="$event.stopPropagation(); filterByTuning(detail.instrument, detail.tuning)"
+                                        class="px-1.5 py-0.5 text-[9px] font-bold text-amber-700 bg-amber-50 rounded border border-amber-100 active:bg-amber-100 transition-colors">
+                                  {{ detail.tuning }}
+                                </button>
+                              }
+                              @if (detail.key) {
+                                <button (click)="$event.stopPropagation(); filterByKey(detail.instrument, detail.key)"
+                                        class="px-1.5 py-0.5 text-[9px] font-black text-indigo-700 bg-indigo-50 rounded border border-indigo-100 active:bg-indigo-100 transition-colors">
+                                  {{ detail.key }}
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
+                      } @else if (entry.instruments && entry.instruments.length > 0) {
                         <div class="flex sm:hidden flex-wrap gap-1">
                           @for (inst of entry.instruments; track inst) {
                             <span class="text-[9px] bg-gray-50 px-1 py-0.5 rounded border border-gray-100 text-gray-400 uppercase font-bold tracking-tight">
@@ -330,7 +545,39 @@
 
                 <!-- Instruments -->
                 <td class="py-3 px-4 hidden sm:table-cell">
-                  @if (entry.instruments && entry.instruments.length > 0) {
+                  @if (entry.instrumentDetails && entry.instrumentDetails.length > 0) {
+                    <div class="flex flex-wrap gap-2">
+                      @for (detail of entry.instrumentDetails; track detail.instrument) {
+                        <div class="flex items-center gap-1.5 p-1 bg-gray-50/50 rounded-xl border border-gray-100 group/inst">
+                          <!-- Badge Instrument -->
+                          <span class="px-2 py-1 text-[10px] font-black uppercase tracking-wider bg-white border border-gray-200 text-gray-600 rounded-lg shadow-sm">
+                            {{ 'INSTRUMENTS.' + detail.instrument | translate }}
+                          </span>
+
+                          <!-- Accordage -->
+                          @if (detail.tuning) {
+                            <button (click)="filterByTuning(detail.instrument, detail.tuning)"
+                                    [class.ring-2]="selectedInstrument === detail.instrument && selectedTuning === detail.tuning"
+                                    [class.ring-amber-400]="selectedInstrument === detail.instrument && selectedTuning === detail.tuning"
+                                    class="px-2 py-1 text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-100 rounded-lg transition-all max-w-[120px] truncate"
+                                    [title]="detail.tuning">
+                              {{ detail.tuning }}
+                            </button>
+                          }
+
+                          <!-- Tonalité -->
+                          @if (detail.key) {
+                            <button (click)="filterByKey(detail.instrument, detail.key)"
+                                    [class.ring-2]="selectedInstrument === detail.instrument && selectedKey === detail.key"
+                                    [class.ring-indigo-400]="selectedInstrument === detail.instrument && selectedKey === detail.key"
+                                    class="px-2 py-1 text-[10px] font-black text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 rounded-lg transition-all">
+                              {{ detail.key }}
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  } @else if (entry.instruments && entry.instruments.length > 0) {
                     <div class="flex flex-wrap gap-1">
                       @for (inst of entry.instruments; track inst) {
                         <span class="text-[10px] bg-white px-1.5 py-0.5 rounded-full border border-gray-200 text-gray-500 uppercase font-bold tracking-tight">
@@ -381,6 +628,14 @@
                         <span class="hidden sm:inline pointer-events-none">{{ 'REPERTOIRE.CHOOSE_DATE' | translate }}</span>
                       </button>
 
+                      <button (click)="markAsLearned(entry)"
+                              class="text-gray-400 hover:text-primary-600 sm:opacity-40 sm:group-hover:opacity-100 transition-all w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl inline-flex items-center justify-center gap-1 flex-shrink-0"
+                              [title]="'COMMON.EDIT' | translate">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                        <span class="hidden sm:inline">{{ 'COMMON.EDIT' | translate }}</span>
+                      </button>
                     </div>
                   </td>
                 }
@@ -395,9 +650,10 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
         <p class="text-gray-500 font-medium">
-          {{ searchQuery ? ('COMMON.NO_RESULTS' | translate) : ('REPERTOIRE.EMPTY_LEARNED' | translate) }}
+          {{ (searchQuery || selectedInstrument || selectedTuning || selectedKey) ? ('COMMON.NO_RESULTS' | translate) : ('REPERTOIRE.EMPTY_LEARNED' | translate) }}
         </p>
       </div>
+    }
     }
   </section>
 

@@ -136,14 +136,15 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
     if (!this.currentUser || this.loading) return;
 
     const currentInstruments = this.entry?.instruments ?? [];
-    const instruments = await this.modalService.open(this.tuneId, this.tuneName, currentInstruments);
-    if (instruments === null) return; // annulé
+    const currentDetails = this.entry?.instrumentDetails ?? [];
+    const result = await this.modalService.open(this.tuneId, this.tuneName, currentInstruments, currentDetails);
+    if (result === null) return; // annulé
 
     this.loading = true;
     this.cdr.markForCheck();
     try {
       await this.db.setRepertoireStatus(
-        this.currentUser.uid, this.tuneId, this.tuneName, 'learned', instruments
+        this.currentUser.uid, this.tuneId, this.tuneName, 'learned', result.instruments, result.details
       );
     } finally {
       this.loading = false;
@@ -158,13 +159,14 @@ export class KnowTuneButtonComponent implements OnInit, OnDestroy {
     if (!this.currentUser || this.loading) return;
 
     const currentInstruments = this.entry?.instruments ?? [];
-    const instruments = await this.modalService.open(this.tuneId, this.tuneName, currentInstruments);
-    if (instruments === null) return;
+    const currentDetails = this.entry?.instrumentDetails ?? [];
+    const result = await this.modalService.open(this.tuneId, this.tuneName, currentInstruments, currentDetails);
+    if (result === null) return;
 
     this.loading = true;
     this.cdr.markForCheck();
     try {
-      await this.db.updateRepertoireInstruments(this.currentUser.uid, this.tuneId, instruments);
+      await this.db.updateRepertoireDetails(this.currentUser.uid, this.tuneId, result.instruments, result.details);
     } finally {
       this.loading = false;
       this.cdr.markForCheck();

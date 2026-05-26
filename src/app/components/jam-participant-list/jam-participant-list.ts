@@ -41,7 +41,7 @@ import { RouterLink } from '@angular/router';
               <div class="relative">
                 <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center border border-gray-200 overflow-hidden shadow-sm">
                   <span class="text-primary-700 font-bold text-sm">
-                    {{ participant.displayName?.charAt(0)?.toUpperCase() }}
+                    {{ participant.displayName.charAt(0).toUpperCase() }}
                   </span>
                 </div>
                 <!-- Couronne pour le créateur -->

@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
+import { RepertoireInstrumentInfo } from '../models/models';
 
 export interface ModalData {
   tuneId: string;
   tuneName: string;
   initialInstruments: string[];
-  resolve: (instruments: string[] | null) => void;
+  initialDetails?: RepertoireInstrumentInfo[];
+  resolve: (result: { instruments: string[], details: RepertoireInstrumentInfo[] } | null) => void;
 }
 
 @Injectable({
@@ -15,20 +17,24 @@ export class RepertoireModalService {
   private modalSubject = new Subject<ModalData | null>();
   modalState$ = this.modalSubject.asObservable();
 
-  open(tuneId: string, tuneName: string, initialInstruments: string[] = []): Promise<string[] | null> {
+  open(
+    tuneId: string,
+    tuneName: string,
+    initialInstruments: string[] = [],
+    initialDetails?: RepertoireInstrumentInfo[]
+  ): Promise<{ instruments: string[], details: RepertoireInstrumentInfo[] } | null> {
     return new Promise((resolve) => {
       this.modalSubject.next({
         tuneId,
         tuneName,
         initialInstruments,
+        initialDetails,
         resolve
       });
     });
   }
 
-  close(result: string[] | null) {
-    // Le composant qui affiche la modale appellera cette méthode
-    // mais en réalité il appellera directement le 'resolve' passé dans les données
+  close(result: { instruments: string[], details: RepertoireInstrumentInfo[] } | null) {
     this.modalSubject.next(null);
   }
 }

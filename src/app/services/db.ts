@@ -24,7 +24,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable, from, of, shareReplay, BehaviorSubject } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData, JamSuggestion } from '../models/models';
+import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData, JamSuggestion, RepertoireInstrumentInfo } from '../models/models';
 import { AuthService } from './auth';
 
 @Injectable({
@@ -763,15 +763,17 @@ export class DbService {
     tuneId: string,
     tuneName: string,
     status: RepertoireStatus,
-    instruments: string[] = []
+    instruments: string[] = [],
+    instrumentDetails: RepertoireInstrumentInfo[] = []
   ): Promise<void> {
     const data = await this.getRepertoireDoc(userId);
     const index = data.entries.findIndex(e => e.tuneId === tuneId);
 
     if (index > -1) {
       data.entries[index].status = status;
-      if (status === 'learned' && instruments.length > 0) {
-        data.entries[index].instruments = instruments;
+      if (status === 'learned') {
+        if (instruments.length > 0) data.entries[index].instruments = instruments;
+        if (instrumentDetails.length > 0) data.entries[index].instrumentDetails = instrumentDetails;
       }
     } else {
       data.entries.push({
@@ -781,13 +783,30 @@ export class DbService {
         addedAt: new Date(),
         status,
         instruments,
+        instrumentDetails
       });
     }
 
     await this.saveRepertoireDoc(userId, data);
   }
 
-  // Mettre à jour les instruments d'une entrée existante
+  // Mettre à jour les instruments et détails d'une entrée existante
+  async updateRepertoireDetails(
+    userId: string,
+    tuneId: string,
+    instruments: string[],
+    instrumentDetails: RepertoireInstrumentInfo[]
+  ): Promise<void> {
+    const data = await this.getRepertoireDoc(userId);
+    const index = data.entries.findIndex(e => e.tuneId === tuneId);
+    if (index > -1) {
+      data.entries[index].instruments = instruments;
+      data.entries[index].instrumentDetails = instrumentDetails;
+      await this.saveRepertoireDoc(userId, data);
+    }
+  }
+
+  // Conservé pour compatibilité mais utilise la nouvelle méthode en interne si besoin
   async updateRepertoireInstruments(
     userId: string,
     tuneId: string,

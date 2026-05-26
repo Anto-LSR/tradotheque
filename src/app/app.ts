@@ -7,6 +7,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { WelcomeModalComponent } from './components/welcome-modal/welcome-modal';
 import { InstrumentSelectModalComponent } from './components/instrument-select-modal/instrument-select-modal';
 import { RepertoireModalService, ModalData } from './services/repertoire-modal.service';
+import { RepertoireInstrumentInfo } from './models/models';
 
 @Component({
   selector: 'app-root',
@@ -70,10 +71,10 @@ export class App implements OnInit {
     localStorage.setItem('sallys-garden-welcomed', 'true');
   }
 
-  handleRepertoireModalValidate(instruments: string[]) {
+  handleRepertoireModalValidate(result: { instruments: string[], details: RepertoireInstrumentInfo[] }) {
     if (this.repertoireModalData) {
-      this.repertoireModalData.resolve(instruments);
-      this.modalService.close(instruments);
+      this.repertoireModalData.resolve(result);
+      this.modalService.close(result);
     }
   }
 

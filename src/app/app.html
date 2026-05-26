@@ -149,6 +149,7 @@
   <app-instrument-select-modal
     *ngIf="repertoireModalData"
     [initialInstruments]="repertoireModalData.initialInstruments"
+    [initialDetails]="repertoireModalData.initialDetails || []"
     (validate)="handleRepertoireModalValidate($event)"
     (cancel)="handleRepertoireModalCancel()"
   ></app-instrument-select-modal>

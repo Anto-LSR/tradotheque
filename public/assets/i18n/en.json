@@ -56,7 +56,8 @@
     "DISCOVER_TUNES": "Discover tunes",
     "BACK_HOME": "Back to home",
     "SEARCH": "Search",
-    "COPIED": "Copied!"
+    "COPIED": "Copied!",
+    "SORT_BY": "Sort by"
   },
   "SEARCH": {
     "TITLE": "Search for a tune",
@@ -251,7 +252,10 @@
     "MARK_LEARNED_SHORT": "Mark as learned",
     "CHOOSE_DATE": "Choose a date",
     "IN_COMMON": "In common",
-    "SEARCH_PLACEHOLDER": "Search my repertoire..."
+    "SEARCH_PLACEHOLDER": "Search my repertoire...",
+    "SORT_ADDED": "Added",
+    "SORT_NAME": "Name",
+    "SORT_TUNING": "Tuning"
   },
   "TUNE_CARD": {
     "TOTAL_LIKES": "{{ count }} total likes"

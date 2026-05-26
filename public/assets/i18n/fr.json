@@ -56,7 +56,8 @@
     "DISCOVER_TUNES": "Découvrir les morceaux",
     "BACK_HOME": "Retour à l'accueil",
     "SEARCH": "Rechercher",
-    "COPIED": "Copié !"
+    "COPIED": "Copié !",
+    "SORT_BY": "Trier par"
   },
   "SEARCH": {
     "TITLE": "Rechercher un morceau",
@@ -251,7 +252,10 @@
     "MARK_LEARNED_SHORT": "Marquer appris",
     "CHOOSE_DATE": "Choisir une date",
     "IN_COMMON": "En commun",
-    "SEARCH_PLACEHOLDER": "Rechercher dans mon répertoire..."
+    "SEARCH_PLACEHOLDER": "Rechercher dans mon répertoire...",
+    "SORT_ADDED": "Ajoutés",
+    "SORT_NAME": "Nom",
+    "SORT_TUNING": "Accordage"
   },
   "TUNE_CARD": {
     "TOTAL_LIKES": "{{ count }} likes au total"

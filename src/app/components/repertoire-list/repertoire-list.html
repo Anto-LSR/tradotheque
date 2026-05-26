@@ -19,8 +19,20 @@
         <div class="flex flex-col">
           <span class="font-medium">{{ entry.tuneName }}</span>
 
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-            <ng-container *ngIf="entry.instruments && entry.instruments.length > 0">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+            <ng-container *ngIf="entry.instrumentDetails && entry.instrumentDetails.length > 0">
+              <div *ngFor="let detail of entry.instrumentDetails; trackBy: trackById" class="flex items-center gap-1.5">
+                 <span class="text-[9px] bg-white px-1.5 py-0.5 rounded border border-gray-200 text-gray-500 uppercase font-bold tracking-tight">
+                   {{ 'INSTRUMENTS.' + detail.instrument | translate }}
+                 </span>
+                 <div class="flex items-center gap-1">
+                    <span *ngIf="detail.tuning" class="text-[8px] text-gray-400 font-medium">{{ detail.tuning }}</span>
+                    <span *ngIf="detail.key" class="text-[8px] text-indigo-500 font-bold">{{ detail.key }}</span>
+                 </div>
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="(!entry.instrumentDetails || entry.instrumentDetails.length === 0) && entry.instruments && entry.instruments.length > 0">
                <span *ngFor="let inst of entry.instruments; trackBy: trackById" class="text-[9px] bg-white px-1.5 py-0.5 rounded border border-gray-200 text-gray-500 uppercase font-bold tracking-tight">
                  {{ 'INSTRUMENTS.' + inst | translate }}
                </span>
