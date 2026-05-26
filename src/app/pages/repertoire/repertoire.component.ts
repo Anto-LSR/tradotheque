@@ -36,7 +36,6 @@ export class RepertoireComponent implements OnInit, OnDestroy {
   instruments = Object.values(Instrument);
   tunings: string[] = [];
 
-  sortBy: 'added' | 'name' | 'tuning' = 'added';
   practicingId: string | null = null;
   isOwner = false;
   currentUser: any = null;
@@ -152,22 +151,8 @@ export class RepertoireComponent implements OnInit, OnDestroy {
     let learned = this.learnedTunes.filter(filterFn);
     let toLearn = this.toLearnTunes.filter(filterFn);
 
-    // Tri
-    const sortFn = (a: RepertoireEntry, b: RepertoireEntry) => {
-      if (this.sortBy === 'name') {
-        return a.tuneName.localeCompare(b.tuneName);
-      } else if (this.sortBy === 'tuning') {
-        const tuningA = a.instrumentDetails?.[0]?.tuning || '';
-        const tuningB = b.instrumentDetails?.[0]?.tuning || '';
-        if (tuningA === tuningB) return a.tuneName.localeCompare(b.tuneName);
-        return tuningA.localeCompare(tuningB);
-      } else {
-        // 'added' - par défaut décroissant
-        const timeA = a.addedAt instanceof Date ? a.addedAt.getTime() : (a.addedAt?.seconds ? a.addedAt.seconds * 1000 : 0);
-        const timeB = b.addedAt instanceof Date ? b.addedAt.getTime() : (b.addedAt?.seconds ? b.addedAt.seconds * 1000 : 0);
-        return timeB - timeA;
-      }
-    };
+    // Tri par nom par défaut
+    const sortFn = (a: RepertoireEntry, b: RepertoireEntry) => a.tuneName.localeCompare(b.tuneName);
 
     this.filteredLearned = learned.sort(sortFn);
     this.filteredToLearn = toLearn.sort(sortFn);
@@ -201,10 +186,6 @@ export class RepertoireComponent implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  setSort(mode: 'added' | 'name' | 'tuning'): void {
-    this.sortBy = mode;
-    this.onSearch();
-  }
 
   hasActiveFilters(): boolean {
     return !!(this.searchQuery.trim() || this.selectedInstrument || this.selectedTuning || this.selectedKey.trim());

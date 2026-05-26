@@ -148,40 +148,6 @@
       }
     </div>
 
-    <!-- Boutons de tri -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-      <span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2 shrink-0">{{ 'COMMON.SORT_BY' | translate }}</span>
-      <button
-        (click)="setSort('added')"
-        [class.bg-primary-600]="sortBy === 'added'"
-        [class.text-white]="sortBy === 'added'"
-        [class.bg-white]="sortBy !== 'added'"
-        [class.text-gray-600]="sortBy !== 'added'"
-        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-gray-100 shadow-sm transition-all whitespace-nowrap active:scale-95"
-      >
-        {{ 'REPERTOIRE.SORT_ADDED' | translate }}
-      </button>
-      <button
-        (click)="setSort('name')"
-        [class.bg-primary-600]="sortBy === 'name'"
-        [class.text-white]="sortBy === 'name'"
-        [class.bg-white]="sortBy !== 'name'"
-        [class.text-gray-600]="sortBy !== 'name'"
-        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-gray-100 shadow-sm transition-all whitespace-nowrap active:scale-95"
-      >
-        {{ 'REPERTOIRE.SORT_NAME' | translate }}
-      </button>
-      <button
-        (click)="setSort('tuning')"
-        [class.bg-primary-600]="sortBy === 'tuning'"
-        [class.text-white]="sortBy === 'tuning'"
-        [class.bg-white]="sortBy !== 'tuning'"
-        [class.text-gray-600]="sortBy !== 'tuning'"
-        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-gray-100 shadow-sm transition-all whitespace-nowrap active:scale-95"
-      >
-        {{ 'REPERTOIRE.SORT_TUNING' | translate }}
-      </button>
-    </div>
   </div>
 
   <!-- Section À travailler -->
