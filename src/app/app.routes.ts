@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home').then(m => m.HomeComponent) },
@@ -17,5 +18,28 @@ export const routes: Routes = [
   { path: 'profile/:userId', loadComponent: () => import('./pages/profile/profile').then(m => m.ProfileComponent) },
   { path: 'settings', loadComponent: () => import('./pages/settings/settings').then(m => m.SettingsComponent), canActivate: [authGuard] },
   { path: 'auth', loadComponent: () => import('./pages/auth/auth').then(m => m.AuthComponent) },
+  {
+    path: 'admin',
+    loadComponent: () => import('./pages/admin/admin')
+      .then(m => m.AdminComponent),
+    canActivate: [adminGuard],
+    children: [
+      {
+        path: '',
+        redirectTo: 'reports',
+        pathMatch: 'full'
+      },
+      {
+        path: 'reports',
+        loadComponent: () => import('./pages/admin/reports/admin-reports')
+          .then(m => m.AdminReportsComponent)
+      },
+      {
+        path: 'tunes',
+        loadComponent: () => import('./pages/admin/tunes/admin-tunes')
+          .then(m => m.AdminTunesComponent)
+      }
+    ]
+  },
   { path: '**', redirectTo: '' }
 ];

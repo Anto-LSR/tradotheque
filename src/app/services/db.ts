@@ -15,15 +15,17 @@ import {
   setDoc,
   increment,
   runTransaction,
+  writeBatch,
   arrayUnion,
+  arrayRemove,
   getDoc,
   getDocs,
   startAfter,
   getCountFromServer,
   Timestamp
 } from '@angular/fire/firestore';
-import { Observable, from, of, shareReplay, BehaviorSubject } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { Observable, from, of, shareReplay, BehaviorSubject, firstValueFrom } from 'rxjs';
+import { map, take, catchError } from 'rxjs/operators';
 import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData, JamSuggestion, RepertoireInstrumentInfo } from '../models/models';
 import { AuthService } from './auth';
 
@@ -340,33 +342,36 @@ export class DbService {
   // VERSIONS — CRUD
   // ─────────────────────────────────────────────
 
-  async deleteVersion(versionId: string, tuneId: string) {
-    const versionRef = doc(this.firestore, `versions/${versionId}`);
-    const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
+  async deleteVersion(versionId: string, tuneId: string, likesCount: number): Promise<void> {
+    // 1. Récupérer tous les likes de cette version
+    const likesSnap = await getDocs(
+      query(collection(this.firestore, 'likes'), where('versionId', '==', versionId))
+    );
 
-    try {
-      await runTransaction(this.firestore, async (transaction) => {
-        const versionSnap = await transaction.get(versionRef);
-        if (!versionSnap.exists()) return;
+    // 2. Récupérer les commentaires de cette version
+    const commentsSnap = await getDocs(
+      query(collection(this.firestore, 'comments'), where('versionId', '==', versionId))
+    );
 
-        const versionData = versionSnap.data() as Version;
-        const likes = versionData.likesCount || 0;
-        const authorRef = doc(this.firestore, `users/${versionData.createdBy}`);
+    // 3. Batch : supprimer version + likes + commentaires + mettre à jour compteurs
+    const batch = writeBatch(this.firestore);
 
-        transaction.delete(versionRef);
-        transaction.update(tuneRef, {
-          versionsCount: increment(-1),
-          totalLikes: increment(-likes)
-        });
-        // Fix 1: Mise à jour des compteurs auteur
-        transaction.update(authorRef, {
-          contributionsCount: increment(-1),
-          totalLikesReceived: increment(-likes)
-        });
-      });
-    } catch (e) {
-      console.error("Erreur lors de la suppression", e);
-    }
+    // Supprimer la version
+    batch.delete(doc(this.firestore, `versions/${versionId}`));
+
+    // Supprimer les likes
+    likesSnap.docs.forEach(d => batch.delete(d.ref));
+
+    // Supprimer les commentaires
+    commentsSnap.docs.forEach(d => batch.delete(d.ref));
+
+    // Mettre à jour versionsCount et totalLikes sur le tune
+    batch.update(doc(this.firestore, `tunes/${tuneId}`), {
+      versionsCount: increment(-1),
+      totalLikes: increment(-likesCount)
+    });
+
+    await batch.commit();
   }
 
   async createVersion(versionData: any): Promise<string> {
@@ -437,6 +442,186 @@ export class DbService {
       createdAt: new Date(),
       resolved: false
     });
+  }
+
+  getReports(onlyUnresolved = true): Observable<Report[]> {
+    const reportsRef = collection(this.firestore, 'reports');
+    const q = onlyUnresolved
+      ? query(reportsRef, where('resolved', '==', false))
+      : query(reportsRef, limit(100));
+
+    return (collectionData(q, { idField: 'id' }) as Observable<Report[]>).pipe(
+      map(reports => reports.map(r => this.mapData<Report>(r))),
+      map(reports => {
+        return reports.sort((a, b) => {
+          const getTime = (ts: any) => {
+            if (!ts) return 0;
+            if (ts instanceof Date) return ts.getTime();
+            if (typeof ts === 'number') return ts;
+            return 0;
+          };
+          return getTime(b.createdAt) - getTime(a.createdAt);
+        });
+      }),
+      catchError((err: any) => {
+        console.error('Error fetching reports:', err);
+        return of([]);
+      })
+    );
+  }
+
+  async resolveReport(reportId: string): Promise<void> {
+    await updateDoc(doc(this.firestore, `reports/${reportId}`), {
+      resolved: true,
+      resolvedAt: new Date()
+    });
+  }
+
+  async addAlias(tuneId: string, alias: string): Promise<void> {
+    const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
+    await updateDoc(tuneRef, {
+      aliases: arrayUnion(alias.trim())
+    });
+  }
+
+  async removeAlias(tuneId: string, alias: string): Promise<void> {
+    const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
+    await updateDoc(tuneRef, {
+      aliases: arrayRemove(alias.trim())
+    });
+  }
+
+  async renameTune(tuneId: string, newName: string): Promise<void> {
+    const batch = writeBatch(this.firestore);
+
+    // Mettre à jour le tune
+    batch.update(doc(this.firestore, `tunes/${tuneId}`), {
+      name: newName.trim(),
+      nameLower: newName.trim().toLowerCase()
+    });
+
+    // Mettre à jour tuneName sur toutes les versions associées
+    const versionsSnap = await getDocs(
+      query(collection(this.firestore, 'versions'), where('tuneId', '==', tuneId))
+    );
+    versionsSnap.docs.forEach(v => {
+      batch.update(v.ref, { tuneName: newName.trim() });
+    });
+
+    // Note: Dans le modèle actuel (répertoire atomique par utilisateur dans users/{uid}/repertoire/data),
+    // il n'est pas possible de mettre à jour efficacement le tuneName dans tous les répertoires
+    // sans scanner tous les utilisateurs. On accepte cette légère incohérence pour l'instant.
+
+    await batch.commit();
+  }
+
+  async reassignVersion(
+    versionId: string,
+    oldTuneId: string,
+    newTuneId: string,
+    version: Version
+  ): Promise<void> {
+    const newTuneSnap = await getDoc(doc(this.firestore, `tunes/${newTuneId}`));
+    if (!newTuneSnap.exists()) throw new Error('Morceau cible introuvable');
+
+    const newTune = newTuneSnap.data() as Tune;
+    const batch = writeBatch(this.firestore);
+
+    // Mettre à jour la version
+    batch.update(doc(this.firestore, `versions/${versionId}`), {
+      tuneId: newTuneId,
+      tuneName: newTune.name
+    });
+
+    // Décrémenter l'ancien tune
+    batch.update(doc(this.firestore, `tunes/${oldTuneId}`), {
+      versionsCount: increment(-1),
+      totalLikes: increment(-(version.likesCount ?? 0))
+    });
+
+    // Incrémenter le nouveau tune
+    batch.update(doc(this.firestore, `tunes/${newTuneId}`), {
+      versionsCount: increment(1),
+      totalLikes: increment(version.likesCount ?? 0)
+    });
+
+    await batch.commit();
+  }
+
+  async mergeTunes(sourceTuneId: string, targetTuneId: string): Promise<void> {
+    const [sourceSnap, targetSnap] = await Promise.all([
+      getDoc(doc(this.firestore, `tunes/${sourceTuneId}`)),
+      getDoc(doc(this.firestore, `tunes/${targetTuneId}`))
+    ]);
+
+    if (!sourceSnap.exists() || !targetSnap.exists()) {
+      throw new Error('Un des morceaux est introuvable');
+    }
+
+    const source = sourceSnap.data() as Tune;
+    const target = targetSnap.data() as Tune;
+
+    // Récupérer toutes les versions du morceau source
+    const versionsSnap = await getDocs(
+      query(collection(this.firestore, 'versions'), where('tuneId', '==', sourceTuneId))
+    );
+
+    // Calculer le total des likes des versions source
+    const sourceTotalLikes = versionsSnap.docs.reduce(
+      (sum, v) => sum + ((v.data() as Version).likesCount ?? 0), 0
+    );
+
+    const batch = writeBatch(this.firestore);
+
+    // Réaffecter toutes les versions vers le tune cible
+    versionsSnap.docs.forEach(v => {
+      batch.update(v.ref, {
+        tuneId: targetTuneId,
+        tuneName: target.name
+      });
+    });
+
+    // Note: Dans le modèle actuel (répertoire atomique par utilisateur dans users/{uid}/repertoire/data),
+    // il n'est pas possible de mettre à jour efficacement le tuneName dans tous les répertoires.
+
+    // Mettre à jour le tune cible avec les compteurs cumulés
+    // + fusionner les aliases du source dans le target
+    const mergedAliases = [
+      ...new Set([
+        ...(target.aliases ?? []),
+        ...(source.aliases ?? []),
+        source.name  // l'ancien nom devient un alias
+      ])
+    ];
+
+    batch.update(doc(this.firestore, `tunes/${targetTuneId}`), {
+      versionsCount: increment(versionsSnap.size),
+      totalLikes: increment(sourceTotalLikes),
+      aliases: mergedAliases
+    });
+
+    // Supprimer le tune source
+    batch.delete(doc(this.firestore, `tunes/${sourceTuneId}`));
+
+    await batch.commit();
+  }
+
+  async deleteTune(tuneId: string): Promise<void> {
+    // Récupérer toutes les versions
+    const versionsSnap = await getDocs(
+      query(collection(this.firestore, 'versions'), where('tuneId', '==', tuneId))
+    );
+
+    // Pour chaque version, supprimer ses likes et commentaires
+    for (const versionDoc of versionsSnap.docs) {
+      const version = versionDoc.data() as Version;
+      await this.deleteVersion(versionDoc.id, tuneId, version.likesCount ?? 0);
+    }
+
+    // Supprimer le tune
+    const batch = writeBatch(this.firestore);
+    batch.delete(doc(this.firestore, `tunes/${tuneId}`));
+    await batch.commit();
   }
 
   // ─────────────────────────────────────────────
@@ -721,20 +906,35 @@ export class DbService {
   private currentUserRepertoireId: string | null = null;
 
   private async getRepertoireDoc(userId: string): Promise<RepertoireData> {
+    if (!userId) return { entries: [] };
+
     if (this.currentUserRepertoireId === userId) {
       return this.repertoireSubject.value;
     }
 
     const dataRef = doc(this.firestore, `users/${userId}/repertoire/data`);
-    const snap = await getDoc(dataRef);
-    const data = snap.exists() ? snap.data() as RepertoireData : { entries: [] };
+    try {
+      const snap = await getDoc(dataRef);
+      const data = snap.exists() ? snap.data() as RepertoireData : { entries: [] };
 
-    if (userId === this.currentUserRepertoireId || !this.currentUserRepertoireId) {
-      this.repertoireSubject.next(data);
-      this.currentUserRepertoireId = userId;
+      // Ne mettre à jour le sujet que si c'est l'utilisateur actuel
+      // ou si on n'a pas encore d'utilisateur actuel (premier chargement)
+      // Mais attention: on ne veut pas écraser le sujet si on charge juste le répertoire de quelqu'un d'autre
+      const currentAuthUser = await firstValueFrom(this.auth.user$.pipe(take(1)));
+      if (userId === currentAuthUser?.uid) {
+        this.repertoireSubject.next(data);
+        this.currentUserRepertoireId = userId;
+      }
+
+      return data;
+    } catch (e) {
+      console.error(`Error fetching repertoire for user ${userId}`, e);
+      // Si c'est une erreur de permission, on retourne un répertoire vide au lieu de crasher
+      if (e instanceof Error && e.message.includes('permission')) {
+        return { entries: [] };
+      }
+      throw e;
     }
-
-    return data;
   }
 
   private async saveRepertoireDoc(userId: string, data: RepertoireData): Promise<void> {

@@ -45,6 +45,7 @@ export interface UserProfile {
   repertoirePublic?: boolean;
   contributionsCount?: number;   // nb total de versions publiées
   totalLikesReceived?: number;   // somme des likes de toutes ses versions
+  role?: 'admin' | 'user'; // ← NOUVEAU — absent = user par défaut
 }
 
 export interface Like {
@@ -62,6 +63,7 @@ export interface Report {
   reason: string;
   createdAt: any;
   resolved: boolean;
+  resolvedAt?: any;
 }
 
 export interface Comment {

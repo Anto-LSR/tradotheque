@@ -89,7 +89,11 @@ Pas de backend custom. Tout passe par les SDK Firebase et les APIs Cloudflare c�
 ```
 tunes/{tuneId}
   - name: string                  // nom canonique
+  - nameLower: string             // nom en minuscules pour la recherche
   - aliases: string[]             // noms alternatifs ("aussi connu sous")
+  - authors: string[]             // auteurs dénormalisés (optionnel)
+  - instruments: string[]         // instruments présents (optionnel)
+  - tunings: string[]             // accordages présents (optionnel)
   - createdAt: timestamp
   - createdBy: userId
   - versionsCount: number         // dénormalisé pour affichage rapide
@@ -107,11 +111,14 @@ versions/{versionId}
   - description: string           // optionnel, texte libre
   - mediaType: 'audio' | 'youtube'
   - audioUrl: string              // Cloudflare R2 URL (si mediaType = 'audio')
+  - audioKey: string              // Clé R2 (si mediaType = 'audio')
   - youtubeUrl: string            // URL YouTube à embedder (si mediaType = 'youtube')
   - likesCount: number
+  - commentsCount: number         // nombre de commentaires (optionnel)
   - createdAt: timestamp
   - createdBy: userId
   - authorDisplayName: string     // dénormalisé
+  - authorName: string            // nom de l'auteur si différent de l'user (optionnel)
 ```
 
 ### Collection `likes`
@@ -132,6 +139,7 @@ comments/{commentId}
   - createdAt: timestamp
   - createdBy: userId
   - authorDisplayName: string
+  - isDeleted: boolean            // si le commentaire est marqué comme supprimé (optionnel)
 ```
 
 
@@ -144,24 +152,42 @@ reports/{reportId}
   - reason: string
   - createdAt: timestamp
   - resolved: boolean
+  - resolvedAt: timestamp         // date de résolution (optionnel)
 ```
 
 ### Collection `users`
 ```
 users/{userId}
   - displayName: string
+  - pseudonym: string             // optionnel
   - photoURL: string
   - bio: string                   // optionnel
   - createdAt: timestamp
+  - shareToken: string            // token pour partage du répertoire (optionnel)
+  - repertoirePublic: boolean     // visibilité du répertoire (optionnel)
+  - contributionsCount: number    // nombre total de versions publiées (optionnel)
+  - totalLikesReceived: number    // somme des likes de toutes ses versions (optionnel)
+  - role: 'admin' | 'user'        // rôle utilisateur (admin pour accès panel)
 ```
 
 ### Collection `repertoire`
+> Le répertoire est stocké de manière atomique pour l'utilisateur dans le document `users/{userId}/repertoire/data`.
 ```
-repertoire/{userId}_{tuneId}
-  - userId: string
-  - tuneId: string
-  - tuneName: string              // dénormalisé
-  - addedAt: timestamp
+repertoire/data (document unique par utilisateur)
+  - entries: RepertoireEntry[]
+    - tuneId: string
+    - tuneName: string
+    - addedAt: timestamp
+    - status: 'to_learn' | 'learned'
+    - instruments: string[]
+    - instrumentDetails: [
+        {
+          instrument: string,
+          tuning: string,
+          key: string
+        }
+      ]
+    - lastPracticedAt: timestamp
 ```
 
 ### Collection `jamSessions`
@@ -173,14 +199,16 @@ jamSessions/{sessionId}
   - savedByCreator: boolean
   - isClosed: boolean             // session fermée (liste fixe)
   - sessionName: string           // optionnel
+  - participantIds: string[]      // liste des IDs participants (dénormalisé)
   - participants: [
       {
         userId: string | null,    // null si invité sans compte
         displayName: string,
-        joinedAt: timestamp
+        joinedAt: timestamp,
+        instrument: string        // optionnel
       }
     ]
-  - fixedTunes: [                 // pour les sessions fermées
+  - fixedTunes: [                 // pour les sessions fermées ou morceaux acceptés
       {
         id: string,
         name: string
@@ -224,8 +252,12 @@ Liste des instruments disponibles (enum fixe dans le code) :
 |---|---|---|
 | `/` | `HomeComponent` | Page d'accueil |
 | `/search` | `SearchComponent` | Résultats de recherche |
+| `/how-it-works` | `HowItWorksComponent` | Page expliquant le fonctionnement du site |
 | `/tune/:id` | `TuneDetailComponent` | Fiche morceau + liste des versions |
 | `/submit` | `SubmitVersionComponent` | Formulaire d'ajout de version (auth requis) |
+| `/edit/:versionId` | `SubmitVersionComponent` | Formulaire d'édition d'une version (auth requis) |
+| `/repertoire/:userId` | `RepertoireComponent` | Page de répertoire d'un utilisateur |
+| `/repertoire/share/:token` | `RepertoireSharedComponent` | Vue publique d'un répertoire partagé |
 | `/profile/:userId` | `ProfileComponent` | Profil public d'un utilisateur |
 | `/settings` | `SettingsComponent` | Paramètres du compte (auth requis) |
 | `/auth` | `AuthComponent` | Connexion / inscription |
@@ -233,6 +265,9 @@ Liste des instruments disponibles (enum fixe dans le code) :
 | `/jam/:sessionId` | `JamSessionComponent` | Vue d'une session en cours |
 | `/jam-help` | `JamHelpComponent` | Page d'aide expliquant le fonctionnement des jams |
 | `/onboarding-help` | `OnboardingHelpComponent` | Page d'aide sur le fonctionnement général du site |
+| `/admin` | `AdminComponent` | Panel d'administration (accès admin uniquement) |
+| `/admin/reports` | `AdminReportsComponent` | Gestion des signalements |
+| `/admin/tunes` | `AdminTunesComponent` | Gestion des morceaux et versions |
 
 ---
 
@@ -297,7 +332,7 @@ Liste des instruments disponibles (enum fixe dans le code) :
 
 ### 7.7 Système de likes
 - Un utilisateur connecté peut liker/unliker une version
-- Le compteur `likesCount` sur le document `version` est mis à jour via une **Cloud Function** (Firestore trigger) ou via une **transaction Firestore** côté client pour garantir la cohérence
+- Le compteur `likesCount` sur le document `version` est mis à jour via une **transaction Firestore** côté client pour garantir la cohérence
 - L'état liké/non-liké est vérifié en lisant `likes/{userId}_{versionId}`
 
 ### 7.8 Signalement
@@ -313,26 +348,41 @@ Liste des instruments disponibles (enum fixe dans le code) :
 - Un utilisateur peut supprimer son propre commentaire
 
 ### 7.10 Répertoire
-- Un utilisateur connecté peut ajouter un morceau à son répertoire via le bouton "Je connais ce morceau"
-- Affichage du répertoire sur le profil utilisateur
-- Comparaison automatique des répertoires lors de la visite du profil d'un autre musicien ("Morceaux en commun")
+- Un utilisateur connecté peut ajouter un morceau à son répertoire via le bouton "Je connais ce morceau" (learned) ou "À apprendre" (to_learn).
+- Page dédiée `/repertoire/:userId` permettant de visualiser son répertoire, de filtrer par instrument et par statut.
+- Système de partage : génération d'un `shareToken` pour permettre à d'autres utilisateurs de consulter le répertoire via une URL unique.
+- Suivi de la pratique : champ `lastPracticedAt` mis à jour lors de l'action de marquage comme pratiqué.
+- Affichage du répertoire sur le profil utilisateur.
+- Comparaison automatique des répertoires lors de la visite du profil d'un autre musicien ("Morceaux en commun").
 
 ### 7.11 Jam Collaborative
-- Création d'une session de jam éphémère (24h)
-- Partage via lien direct ou QR code
-- Calcul en temps réel des morceaux connus par le plus grand nombre de participants
-- Support des invités sans compte (peuvent rejoindre et voir la liste, mais ne contribuent pas au calcul car pas de répertoire)
-- Actualisation manuelle de la liste des morceaux pour optimiser les performances
+- Création d'une session de jam éphémère (24h).
+- Deux modes : session ouverte (n'importe qui peut suggérer) ou session fermée (liste de morceaux fixe définie par le créateur).
+- Système de rôles :
+  - **Créateur/Modérateur** : peut ajouter/supprimer des morceaux, bannir des participants, accepter/rejeter des suggestions.
+  - **Membre invité** : peut suggérer des morceaux si la session le permet (identifié par le lien d'invitation `?member=1`).
+  - **Participant** : peut voir la liste et le calcul des morceaux connus.
+- Partage via lien direct ou QR code.
+- Calcul en temps réel des morceaux connus par le plus grand nombre de participants connectés.
+- Système de suggestions : les membres invités peuvent proposer des morceaux qui doivent être validés par un modérateur pour entrer dans la liste fixe.
+- Support des invités sans compte (peuvent rejoindre et voir la liste, mais ne contribuent pas au calcul car pas de répertoire).
+- Actualisation manuelle de la liste des morceaux pour optimiser les performances.
+
+### 7.12 Internationalisation (i18n)
+- Support complet du Français et de l'Anglais via `ngx-translate`.
+- Détection automatique de la langue du navigateur et possibilité de changer manuellement dans les paramètres.
+- Toutes les chaînes de caractères de l'interface doivent être traduites dans les fichiers `assets/i18n/*.json`.
 
 ---
 
 ## 8. Authentification
 
-- Providers : **Google OAuth** (Email/password temporairement désactivé — "Coming soon")
-- Firebase Authentication
-- Guard Angular `AuthGuard` sur les routes `/submit` et `/settings`
-- Après connexion, redirection vers la page précédente
-- Profil utilisateur créé dans `users/{uid}` au premier login (via `onAuthStateChanged`)
+- Providers : **Google OAuth** et **Email/Password**.
+- Firebase Authentication.
+- Guard Angular `authGuard` sur les routes `/submit`, `/edit/:versionId`, `/jam`, `/settings`.
+- Après connexion, redirection vers la page précédente via le paramètre `redirectUrl`.
+- Profil utilisateur créé dans `users/{uid}` au premier login.
+- Gestion du pseudonyme : l'utilisateur peut choisir un pseudonyme qui sera affiché à la place de son nom réel s'il est renseigné.
 
 ---
 
@@ -350,43 +400,42 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin';
+    }
+
     // --- Collection TUNES ---
     match /tunes/{tuneId} {
       allow read: if true;
       allow create: if isSignedIn();
-      // Permet la mise à jour des compteurs (likes et versions) par tout utilisateur connecté
       allow update: if isSignedIn() && (
         request.resource.data.diff(resource.data).affectedKeys().hasAny(['totalLikes', 'versionsCount', 'instruments', 'tunings', 'authors']) ||
-        resource.data.createdBy == request.auth.uid
+        resource.data.createdBy == request.auth.uid ||
+        isAdmin()
       );
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // --- Collection VERSIONS ---
     match /versions/{versionId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
-      
-      // Autoriser l'auteur à tout modifier, 
-      // OU autoriser n'importe quel utilisateur connecté à modifier UNIQUEMENT le likesCount et commentsCount
       allow update: if isSignedIn() && (
         resource.data.createdBy == request.auth.uid || 
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'commentsCount'])
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'commentsCount']) ||
+        isAdmin()
       );
-      
-      allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+      allow delete: if isSignedIn() && (resource.data.createdBy == request.auth.uid || isAdmin());
     }
 
     // --- Collection LIKES ---
     match /likes/{likeId} {
       allow read: if isSignedIn();
-      // Création : l'ID doit correspondre au pattern userId_versionId et le userId dans les données doit être celui du demandeur
       allow create: if isSignedIn() && 
                    request.resource.data.userId == request.auth.uid &&
                    likeId == request.auth.uid + "_" + request.resource.data.versionId;
-      
-      // Suppression : on vérifie que le document appartient bien à l'utilisateur (via son champ userId)
-      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
     // --- Collection COMMENTS ---
@@ -397,24 +446,36 @@ service cloud.firestore {
       allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
 
-    // --- Collection USERS & REPORTS ---
+    // --- Collection USERS ---
     match /users/{userId} {
       allow read: if true;
-      allow write: if isSignedIn() && request.auth.uid == userId;
-    }
-    match /reports/{reportId} {
-      allow create: if isSignedIn();
-      allow read, update, delete: if false;
+      
+      // Création du profil par l'utilisateur lui-même
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      
+      // Mise à jour du profil
+      allow update: if isSignedIn() && (
+        // L'utilisateur peut tout modifier sur son propre profil
+        request.auth.uid == userId || 
+        // N'importe quel utilisateur connecté peut modifier UNIQUEMENT le compteur de likes reçus
+        // (Indispensable pour que le bouton "Like" fonctionne sur les morceaux des autres)
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalLikesReceived'])
+      );
+
+      // Règle pour le répertoire (stocké dans users/{userId}/repertoire/data)
+      // Lecture publique autorisée pour permettre le calcul des morceaux communs en Jam et l'affichage des profils.
+      match /repertoire/data {
+        allow read: if true;
+        allow write: if isSignedIn() && request.auth.uid == userId;
+      }
     }
 
-    // --- Collection REPERTOIRE ---
-    match /repertoire/{entryId} {
-      allow read: if true;
-      allow create: if isSignedIn() && 
-                   request.resource.data.userId == request.auth.uid &&
-                   entryId == request.auth.uid + "_" + request.resource.data.tuneId;
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    // --- Collection REPORTS ---
+    match /reports/{reportId} {
+      allow create: if isSignedIn();
+      allow read: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if false;
     }
 
     // --- Collection JAM SESSIONS ---
@@ -422,21 +483,19 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn();
       allow update: if (
-        // Rejoindre et être invité : participants, participantIds, invitedMembers
+        // Rejoindre la session (participants, participantIds et invitedMembers atomiquement)
         request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['participants', 'participantIds', 'invitedMembers']) ||
-        // Créateur et modérateurs : tout modifier
+          .hasAny(['participants', 'participantIds', 'invitedMembers']) ||
+        // Créateur et modérateurs : tout modifier sauf bannedUsers (réservé au créateur)
         (isSignedIn() && (
           resource.data.createdBy == request.auth.uid ||
-          (resource.data.moderators != null &&
-           request.auth.uid in resource.data.moderators)
+          (resource.data.moderators != null && request.auth.uid in resource.data.moderators)
         )) ||
-        // Membres invités : uniquement suggestions
+        // Membres invités : uniquement le champ suggestions
         (isSignedIn() &&
           resource.data.invitedMembers != null &&
           request.auth.uid in resource.data.invitedMembers &&
-          request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['suggestions'])
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suggestions'])
         )
       );
       allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
@@ -465,7 +524,8 @@ service cloud.firestore {
 | `YoutubeEmbedComponent` | Wrapper embed YouTube (API YouTube iframe) |
 | `LikeButtonComponent` | Bouton like avec état + compteur |
 | `SearchBarComponent` | Barre de recherche avec autocomplete |
-| `InstrumentTuningSelectComponent` | Sélecteurs instrument + accordage couplés (sélecteur natif sur mobile) |
+| `InstrumentTuningSelectComponent` | Sélecteurs instrument + accordage couplés |
+| `InstrumentSelectModalComponent` | Modale de sélection d'instrument (mobile-friendly) |
 | `ReportModalComponent` | Modale de signalement (plein écran sur mobile) |
 | `FileUploadComponent` | Zone drag & drop (desktop) / grande zone tapable (mobile) |
 | `ToastComponent` | Notifications de feedback (succès, erreur, info) |
@@ -473,27 +533,29 @@ service cloud.firestore {
 | `CommentListComponent` | Liste des commentaires d'une version |
 | `CommentItemComponent` | Un commentaire individuel avec ses actions |
 | `CommentFormComponent` | Formulaire pour ajouter ou répondre à un commentaire |
-| `KnowTuneButtonComponent` | Bouton toggle "Je connais ce morceau" |
-| `RepertoireListComponent` | Liste du répertoire sur un profil |
+| `KnowTuneButtonComponent` | Bouton toggle "Je connais ce morceau" (Répertoire) |
+| `RepertoireListComponent` | Liste du répertoire sur un profil ou page dédiée |
 | `CommonTunesComponent` | Morceaux en commun entre deux utilisateurs |
+| `VersionActionsComponent` | Menu d'actions pour une version (éditer, supprimer, signaler) |
+| `AddVersionBannerComponent` | Bannière d'incitation à ajouter une version |
+| `WelcomeModalComponent` | Onboarding multi-étapes pour les nouveaux utilisateurs |
 | `JamHomeComponent` | Créer une session / rejoindre via code |
 | `JamSessionComponent` | Vue principale de la session de jam |
 | `JamParticipantListComponent` | Liste des participants à une jam |
 | `JamTuneListComponent` | Liste des morceaux avec indicateur de % de connaissance |
- | `JamShareModalComponent` | Partage de session (QR Code + Lien) |
+| `JamShareModalComponent` | Partage de session (QR Code + Lien) |
+| `JamClosedOptionsModalComponent` | Options pour les sessions de jam fermées |
 | `JoinSessionModalComponent` | Formulaire pour rejoindre en tant qu'invité |
 | `JamHelpComponent` | Page d'aide détaillée sur le fonctionnement des jams |
-| `WelcomeModalComponent` | Onboarding multi-étapes pour les nouveaux utilisateurs |
+| `AdminComponent` | Layout du panel d'administration |
+| `AdminReportsComponent` | Gestion des signalements admin |
+| `AdminTunesComponent` | Gestion des morceaux et versions admin |
 
 ---
 
 ## 11. Ce qui est hors scope (v1)
 
-- Interface d'administration
 - Notifications
-- Partage de morceaux (liens sociaux)
-- Métadonnées avancées des tunes (type, origine géographique, compositeur)
-- Pagination avancée (infinite scroll v2)
 - Application mobile native
 - Suppression de compte
 
@@ -503,5 +565,17 @@ service cloud.firestore {
 
 - **Vérification systématique** : après chaque modification de code, il est impératif de vérifier les erreurs de build (ex: `npx tsc --noEmit` pour Angular/TypeScript) afin de garantir la stabilité du projet.
 - **Internationalisation** : toujours vérifier la cohérence anglais/français lors de la création ou de la modification de composants, de textes ou de fonctionnalités.
+- **Cache local** : les résultats des sections "Morceaux populaires" et "Ajouts récents" sont mis en cache localement (localStorage) et rafraîchis toutes les 24 heures pour optimiser les lectures Firestore.
 - **Export PDF** : l'export des listes (ex: setlist de jam) doit être réalisé côté client via la bibliothèque `jspdf`.
 - **Mise à jour des Guidelines** : il est **obligatoire** de maintenir ce fichier de guidelines à jour après chaque modification importante (nouveaux modèles, nouvelles routes, nouvelles règles de sécurité).
+
+---
+## Changelog guidelines
+- **[Section 4]** : Mise à jour des modèles `tunes`, `versions`, `users`, `repertoire` et `jamSessions` (ajout des champs `nameLower`, `authors`, `contributionsCount`, `shareToken`, `participantIds`, `suggestions`, etc.).
+- **[Section 6]** : Ajout des routes `/how-it-works`, `/edit/:versionId`, `/repertoire/:userId` et `/repertoire/share/:token`.
+- **[Section 7]** : Documentation détaillée des fonctionnalités du Répertoire (statuts, partage, suivi de pratique) et de la Jam Collaborative (rôles, suggestions, modes ouvert/fermé). Ajout de la section i18n.
+- **[Section 8]** : Mise à jour des providers d'auth (Email/Password activé) et précision sur le `authGuard` et `redirectUrl`.
+- **[Section 10]** : Ajout des nouveaux composants (`VersionActions`, `AddVersionBanner`, `JamClosedOptionsModal`, etc.).
+- **[Section 11]** : Retrait de l'origine géographique du hors-scope (partiellement implémenté ou considéré).
+- **[Section 4, 6, 9, 10]** : Implémentation du panel d'administration (rôle admin, gestion des signalements, fusion/renommage de morceaux, réaffectation de versions).
+- **[Section 12]** : Précision sur les conventions de cache local.

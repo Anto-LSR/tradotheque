@@ -48,7 +48,7 @@ export class VersionActions implements OnInit {
   }
 
   async deleteVersion() {
-    await this.db.deleteVersion(this.version.id, this.version.tuneId);
+    await this.db.deleteVersion(this.version.id, this.version.tuneId, this.version.likesCount);
     this.showDeleteConfirm = false;
   }
 
