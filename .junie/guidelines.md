@@ -98,6 +98,25 @@ tunes/{tuneId}
   - createdBy: userId
   - versionsCount: number         // dénormalisé pour affichage rapide
   - totalLikes: number            // somme des likes de toutes ses versions
+  - wiki: {                       // wiki communautaire
+      origin: string,
+      history: string,
+      characteristics: string,
+      variants: string,
+      sources: string
+    }
+  - wikiLastEditedBy: userId
+  - wikiLastEditedAt: timestamp
+  - wikiLastEditorName: string
+```
+
+### Collection `wikiHistory` (sous-collection de `tunes`)
+```
+tunes/{tuneId}/wikiHistory/{historyId}
+  - snapshot: { origin, history, characteristics, variants, sources }
+  - editedBy: userId
+  - editorName: string
+  - editedAt: timestamp
 ```
 
 ### Collection `versions`
@@ -410,11 +429,17 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn();
       allow update: if isSignedIn() && (
-        request.resource.data.diff(resource.data).affectedKeys().hasAny(['totalLikes', 'versionsCount', 'instruments', 'tunings', 'authors']) ||
+        request.resource.data.diff(resource.data).affectedKeys().hasAny(['totalLikes', 'versionsCount', 'instruments', 'tunings', 'authors', 'wiki', 'wikiLastEditedBy', 'wikiLastEditedAt', 'wikiLastEditorName']) ||
         resource.data.createdBy == request.auth.uid ||
         isAdmin()
       );
       allow delete: if isAdmin();
+
+      match /wikiHistory/{historyId} {
+        allow read: if true;
+        allow create: if isSignedIn();
+        allow update, delete: if isAdmin();
+      }
     }
 
     // --- Collection VERSIONS ---
@@ -550,6 +575,7 @@ service cloud.firestore {
 | `AdminComponent` | Layout du panel d'administration |
 | `AdminReportsComponent` | Gestion des signalements admin |
 | `AdminTunesComponent` | Gestion des morceaux et versions admin |
+| `TuneWikiComponent` | Wiki communautaire sur les morceaux (lecture/édition/historique) |
 
 ---
 
@@ -580,3 +606,4 @@ service cloud.firestore {
 - **[Section 4, 6, 9, 10]** : Implémentation du panel d'administration (rôle admin, gestion des signalements, fusion/renommage de morceaux, réaffectation de versions).
 - **[Section 12]** : Précision sur les conventions de cache local.
 - **[Section 7.1, 12]** : Mise à jour de la durée du cache de la page d'accueil (passage de 24h à 1h).
+- **[Section 4, 9, 10]** : Implémentation du Wiki communautaire structuré sur les fiches morceaux (modèle `TuneWiki`, sous-collection `wikiHistory`, règles Firestore et composant `TuneWikiComponent`).

@@ -105,6 +105,34 @@
     "NO_VERSIONS_MESSAGE": "Essayez de modifier vos filtres ou soyez le premier à ajouter une version pour cet instrument !",
     "LOADING": "Chargement du morceau..."
   },
+  "WIKI": {
+    "ORIGIN": "Origine",
+    "HISTORY": "Histoire",
+    "CHARACTERISTICS": "Caractéristiques",
+    "VARIANTS": "Variantes",
+    "SOURCES": "Sources",
+    "EMPTY_TITLE": "Wiki vide",
+    "EMPTY": "Cette section est vide. Aidez la communauté en partageant ce que vous savez sur ce morceau !",
+    "ADD_DESCRIPTION": "Ajouter une description wiki",
+    "COLLAPSE": "Réduire",
+    "EXPAND": "Développer",
+    "EDIT": "Modifier la description",
+    "SAVE": "Enregistrer",
+    "CANCEL": "Annuler",
+    "LAST_EDITED": "Modifié le {{ date }} par {{ name }}",
+    "VIEW_HISTORY": "Voir l'historique",
+    "HISTORY_TITLE": "Historique des modifications",
+    "HISTORY_RESTORE": "Restaurer",
+    "HISTORY_BY": "par {{ name }}",
+    "HISTORY_ON": "le {{ date }}",
+    "PLACEHOLDER": {
+      "ORIGIN": "Ex: Originaire de Caroline du Nord, région de Round Peak...",
+      "HISTORY": "Ex: Morceau popularisé par Tommy Jarrell dans les années 70...",
+      "CHARACTERISTICS": "Ex: Rythme syncopé, structure AABB standard, souvent joué en Cross-G...",
+      "VARIANTS": "Ex: Parfois appelé 'Sugar in the Gourd' dans certaines régions...",
+      "SOURCES": "Ex: Enregistrement de référence : County Records 723..."
+    }
+  },
   "SUBMIT_PAGE": {
     "STEP_OF": "Étape {{ current }} sur {{ total }}",
     "EDIT_TITLE": "Modifier votre version",

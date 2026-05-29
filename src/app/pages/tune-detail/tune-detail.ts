@@ -18,10 +18,12 @@ export interface FilterOption {
   count: number;
 }
 
+import { TuneWikiComponent } from '../../components/tune-wiki/tune-wiki';
+
 @Component({
   selector: 'app-tune-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, KnowTuneButtonComponent, AddVersionActionComponent],
+  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, KnowTuneButtonComponent, AddVersionActionComponent, TuneWikiComponent],
   templateUrl: './tune-detail.html',
   styleUrl: './tune-detail.css',
 })
