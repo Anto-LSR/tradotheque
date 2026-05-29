@@ -277,7 +277,7 @@ Liste des instruments disponibles (enum fixe dans le code) :
 - Barre de recherche centrale (recherche sur `name` et `aliases`)
 - Section "Morceaux populaires" : top 6 tunes triés par `totalLikes`
 - Section "Ajouts récents" : 6 dernières versions ajoutées (triées par `createdAt` desc)
-- **Optimisation lectures** : pour réduire la consommation de lectures Firestore, les résultats des sections "Morceaux populaires" et "Ajouts récents" sont mis en cache localement (localStorage) et rafraîchis toutes les 24 heures.
+- **Optimisation lectures** : pour réduire la consommation de lectures Firestore, les résultats des sections "Morceaux populaires" et "Ajouts récents" sont mis en cache localement (localStorage) et rafraîchis toutes les heures.
 
 ### 7.2 Recherche
 - Recherche en temps réel sur le champ `name` et le tableau `aliases`
@@ -565,7 +565,7 @@ service cloud.firestore {
 
 - **Vérification systématique** : après chaque modification de code, il est impératif de vérifier les erreurs de build (ex: `npx tsc --noEmit` pour Angular/TypeScript) afin de garantir la stabilité du projet.
 - **Internationalisation** : toujours vérifier la cohérence anglais/français lors de la création ou de la modification de composants, de textes ou de fonctionnalités.
-- **Cache local** : les résultats des sections "Morceaux populaires" et "Ajouts récents" sont mis en cache localement (localStorage) et rafraîchis toutes les 24 heures pour optimiser les lectures Firestore.
+- **Cache local** : les résultats des sections "Morceaux populaires" et "Ajouts récents" sont mis en cache localement (localStorage) et rafraîchis toutes les heures pour optimiser les lectures Firestore.
 - **Export PDF** : l'export des listes (ex: setlist de jam) doit être réalisé côté client via la bibliothèque `jspdf`.
 - **Mise à jour des Guidelines** : il est **obligatoire** de maintenir ce fichier de guidelines à jour après chaque modification importante (nouveaux modèles, nouvelles routes, nouvelles règles de sécurité).
 
@@ -579,3 +579,4 @@ service cloud.firestore {
 - **[Section 11]** : Retrait de l'origine géographique du hors-scope (partiellement implémenté ou considéré).
 - **[Section 4, 6, 9, 10]** : Implémentation du panel d'administration (rôle admin, gestion des signalements, fusion/renommage de morceaux, réaffectation de versions).
 - **[Section 12]** : Précision sur les conventions de cache local.
+- **[Section 7.1, 12]** : Mise à jour de la durée du cache de la page d'accueil (passage de 24h à 1h).

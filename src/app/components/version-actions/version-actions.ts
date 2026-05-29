@@ -1,4 +1,4 @@
-import { Component, Input, inject, OnInit } from '@angular/core';
+import { Component, Input, inject, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -18,6 +18,7 @@ import { ReportModal } from '../report-modal/report-modal';
 })
 export class VersionActions implements OnInit {
   @Input({ required: true }) version!: Version;
+  @Output() menuToggle = new EventEmitter<boolean>();
 
   public auth = inject(AuthService);
   private db = inject(DbService);
@@ -36,15 +37,18 @@ export class VersionActions implements OnInit {
 
   toggleMenu() {
     this.showMenu = !this.showMenu;
+    this.menuToggle.emit(this.showMenu);
   }
 
   closeMenu() {
     this.showMenu = false;
+    this.menuToggle.emit(false);
   }
 
   async confirmDelete() {
     this.showDeleteConfirm = true;
     this.showMenu = false;
+    this.menuToggle.emit(false);
   }
 
   async deleteVersion() {
@@ -61,6 +65,7 @@ export class VersionActions implements OnInit {
     }
     this.showReportModal = true;
     this.showMenu = false;
+    this.menuToggle.emit(false);
   }
 
   async onReportSubmitted(reason: string) {

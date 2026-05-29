@@ -19,7 +19,7 @@
 
   <!-- Suggestions Autocomplete -->
   <div *ngIf="showSuggestions && (suggestions$ | async) as suggestions"
-       class="absolute z-20 w-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden">
+       class="absolute z-50 w-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden">
     <ul *ngIf="suggestions.length > 0">
       <li *ngFor="let tune of suggestions"
           (mousedown)="selectSuggestion(tune)"

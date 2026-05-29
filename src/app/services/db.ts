@@ -50,7 +50,7 @@ export class DbService {
   private userProfilesCache = new Map<string, Observable<UserProfile | undefined>>();
   private readonly CACHE_EXPIRATION = 24 * 60 * 60 * 1000; // 24 heures
 
-  private getFromCache<T>(key: string): T | null {
+  private getFromCache<T>(key: string, expirationMs: number = this.CACHE_EXPIRATION): T | null {
     try {
       const cached = localStorage.getItem(key);
       if (!cached) return null;
@@ -58,7 +58,7 @@ export class DbService {
       const { data, timestamp } = JSON.parse(cached);
       const now = new Date().getTime();
 
-      if (now - timestamp < this.CACHE_EXPIRATION) {
+      if (now - timestamp < expirationMs) {
         return this.restoreTimestamps(data) as T;
       }
       localStorage.removeItem(key);
@@ -144,7 +144,8 @@ export class DbService {
   // Ponctuel — home page, pas besoin de temps réel
   getPopularTunes(n = 6): Observable<Tune[]> {
     const cacheKey = `popular_tunes_${n}`;
-    const cachedData = this.getFromCache<Tune[]>(cacheKey);
+    const oneHour = 60 * 60 * 1000;
+    const cachedData = this.getFromCache<Tune[]>(cacheKey, oneHour);
     if (cachedData) {
       return of(cachedData);
     }
@@ -183,26 +184,40 @@ export class DbService {
   // Ponctuel — home page
   getRecentVersions(n = 6): Observable<Version[]> {
     const cacheKey = `recent_versions_${n}`;
-    const cachedData = this.getFromCache<Version[]>(cacheKey);
+    const oneHour = 60 * 60 * 1000;
+    const cachedData = this.getFromCache<Version[]>(cacheKey, oneHour);
     if (cachedData) {
       return of(cachedData);
     }
 
     const versionsRef = collection(this.firestore, 'versions');
-    // On en récupère plus (30 au lieu de n) pour pouvoir filtrer par auteur unique
-    const q = query(versionsRef, orderBy('createdAt', 'desc'), limit(30));
+    // On en récupère plus (100 au lieu de n) pour pouvoir filtrer par auteur unique
+    const q = query(versionsRef, orderBy('createdAt', 'desc'), limit(100));
     return from(getDocs(q)).pipe(
       map(snap => {
         const allRecent = snap.docs.map(d => this.mapData<Version>(d.data(), d.id));
         const uniqueAuthors = new Set<string>();
         const filtered: Version[] = [];
 
+        // Premier passage : un seul morceau par auteur
         for (const v of allRecent) {
           if (!uniqueAuthors.has(v.createdBy)) {
             uniqueAuthors.add(v.createdBy);
             filtered.push(v);
           }
           if (filtered.length >= n) break;
+        }
+
+        // Si on n'a pas atteint 'n', on complète avec les morceaux restants (doublons d'auteurs acceptés)
+        if (filtered.length < n) {
+          const usedIds = new Set(filtered.map(v => v.id));
+          for (const v of allRecent) {
+            if (!usedIds.has(v.id)) {
+              filtered.push(v);
+              usedIds.add(v.id);
+            }
+            if (filtered.length >= n) break;
+          }
         }
 
         this.saveToCache(cacheKey, filtered);

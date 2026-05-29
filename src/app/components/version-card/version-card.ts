@@ -27,8 +27,11 @@ export class VersionCard implements OnInit {
   @Input() showTuneName: boolean = true;
   @Input() liked = false;
   @Output() likeToggled = new EventEmitter<string>();
+  @Output() actionsMenuToggled = new EventEmitter<boolean>();
 
   pickerOpen = false;
+
+  actionsMenuOpen = false;
 
   public auth = inject(AuthService);
   private db = inject(DbService);
