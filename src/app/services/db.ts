@@ -26,7 +26,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable, from, of, shareReplay, BehaviorSubject, firstValueFrom } from 'rxjs';
 import { map, take, catchError } from 'rxjs/operators';
-import { Tune, TuneWiki, WikiHistory, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData, JamSuggestion, RepertoireInstrumentInfo } from '../models/models';
+import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData, JamSuggestion, RepertoireInstrumentInfo } from '../models/models';
 import { AuthService } from './auth';
 
 @Injectable({
@@ -874,6 +874,11 @@ export class DbService {
     return docRef.id;
   }
 
+  async updateTune(tuneId: string, data: Partial<Tune>) {
+    const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
+    return updateDoc(tuneRef, data);
+  }
+
   async getTuneByName(name: string): Promise<Tune | null> {
     const tunesRef = collection(this.firestore, 'tunes');
     const q = query(tunesRef, where('nameLower', '==', name.toLowerCase()), limit(1));
@@ -1360,82 +1365,6 @@ export class DbService {
     return from(getDocs(q)).pipe(
       map(snap => snap.docs.map(d => this.mapData<JamSession>(d.data(), d.id)))
     );
-  }
-
-  // ─────────────────────────────────────────────
-  // WIKI
-  // ─────────────────────────────────────────────
-
-  async updateTuneWiki(tuneId: string, newWiki: TuneWiki, oldTune?: Tune) {
-    const user = await firstValueFrom(this.auth.user$);
-    const profile = await firstValueFrom(this.auth.profile$);
-    if (!user) throw new Error('User must be signed in to edit wiki');
-
-    const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
-    const historyRef = doc(collection(this.firestore, `tunes/${tuneId}/wikiHistory`));
-    const batch = writeBatch(this.firestore);
-
-    const displayName = this.auth.getUserDisplayName(profile);
-
-    // Update tune document
-    batch.update(tuneRef, {
-      wiki: newWiki,
-      wikiLastEditedBy: user.uid,
-      wikiLastEditedAt: Timestamp.now(),
-      wikiLastEditorName: displayName
-    });
-
-    // Save history entry with OLD value and its ORIGINAL metadata
-    if (oldTune && oldTune.wiki) {
-      batch.set(historyRef, {
-        snapshot: oldTune.wiki,
-        editedBy: oldTune.wikiLastEditedBy || oldTune.createdBy,
-        editorName: oldTune.wikiLastEditorName || 'Anonyme',
-        editedAt: oldTune.wikiLastEditedAt || oldTune.createdAt
-      });
-    }
-
-    return batch.commit();
-  }
-
-  getWikiHistory(tuneId: string, limitCount: number = 10): Observable<WikiHistory[]> {
-    const historyRef = collection(this.firestore, `tunes/${tuneId}/wikiHistory`);
-    const q = query(historyRef, orderBy('editedAt', 'desc'), limit(limitCount));
-    return collectionData(q, { idField: 'id' }).pipe(
-      map(histories => histories.map(h => this.mapData<WikiHistory>(h)))
-    );
-  }
-
-  async restoreWikiVersion(tuneId: string, wikiSnapshot: TuneWiki, oldTune?: Tune) {
-    const user = await firstValueFrom(this.auth.user$);
-    const profile = await firstValueFrom(this.auth.profile$);
-    if (!user) throw new Error('User must be signed in to restore wiki');
-
-    const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
-    const historyRef = doc(collection(this.firestore, `tunes/${tuneId}/wikiHistory`));
-    const batch = writeBatch(this.firestore);
-
-    const displayName = this.auth.getUserDisplayName(profile);
-
-    // Update tune document
-    batch.update(tuneRef, {
-      wiki: wikiSnapshot,
-      wikiLastEditedBy: user.uid,
-      wikiLastEditedAt: Timestamp.now(),
-      wikiLastEditorName: displayName
-    });
-
-    // Save CURRENT (soon to be old) version to history so it can be recovered
-    if (oldTune && oldTune.wiki) {
-      batch.set(historyRef, {
-        snapshot: oldTune.wiki,
-        editedBy: oldTune.wikiLastEditedBy || oldTune.createdBy,
-        editorName: oldTune.wikiLastEditorName || 'Anonyme',
-        editedAt: oldTune.wikiLastEditedAt || oldTune.createdAt
-      });
-    }
-
-    return batch.commit();
   }
 
   private mapData<T>(data: any, id?: string): T {

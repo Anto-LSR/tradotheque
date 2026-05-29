@@ -105,34 +105,6 @@
     "NO_VERSIONS_MESSAGE": "Try changing your filters or be the first to add a version for this instrument!",
     "LOADING": "Loading tune..."
   },
-  "WIKI": {
-    "ORIGIN": "Origin",
-    "HISTORY": "History",
-    "CHARACTERISTICS": "Characteristics",
-    "VARIANTS": "Variants",
-    "SOURCES": "Sources",
-    "EMPTY_TITLE": "Empty Wiki",
-    "EMPTY": "This section is empty. Help the community by sharing what you know about this tune!",
-    "ADD_DESCRIPTION": "Add wiki description",
-    "COLLAPSE": "Collapse",
-    "EXPAND": "Expand",
-    "EDIT": "Edit description",
-    "SAVE": "Save",
-    "CANCEL": "Cancel",
-    "LAST_EDITED": "Last edited on {{ date }} by {{ name }}",
-    "VIEW_HISTORY": "View history",
-    "HISTORY_TITLE": "Edit History",
-    "HISTORY_RESTORE": "Restore",
-    "HISTORY_BY": "by {{ name }}",
-    "HISTORY_ON": "on {{ date }}",
-    "PLACEHOLDER": {
-      "ORIGIN": "Ex: Originally from North Carolina, Round Peak region...",
-      "HISTORY": "Ex: Tune popularized by Tommy Jarrell in the 70s...",
-      "CHARACTERISTICS": "Ex: Syncopated rhythm, standard AABB structure, often played in Cross-G...",
-      "VARIANTS": "Ex: Sometimes called 'Sugar in the Gourd' in some regions...",
-      "SOURCES": "Ex: Reference recording: County Records 723..."
-    }
-  },
   "SUBMIT_PAGE": {
     "STEP_OF": "Step {{ current }} of {{ total }}",
     "EDIT_TITLE": "Edit your version",
@@ -438,5 +410,12 @@
     "CLOSED_SESSIONS_TITLE": "Closed Sessions",
     "CLOSED_SESSIONS_TEXT": "You can create a 'closed session' if you want to define a fixed list of tunes in advance (for example for a concert or a workshop). In this mode, participants see the list but cannot modify it by adding their repertoire.",
     "BACK_TO_JAM": "Back to Jams"
+  },
+  "TUNEARCH": {
+    "VIEW_ON": "View on The Tunearch",
+    "ADD": "Add Tunearch link",
+    "EDIT": "Edit",
+    "URL": "Tunearch Link",
+    "URL_PLACEHOLDER": "https://tunearch.org/wiki/..."
   }
 }

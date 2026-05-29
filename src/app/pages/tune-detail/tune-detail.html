@@ -21,7 +21,67 @@
       </div>
     </header>
 
-    <app-tune-wiki [tune]="tune"></app-tune-wiki>
+    <!-- Tunearch Link Section -->
+    <div class="mb-4" *ngIf="tune.tunearchUrl || (currentUser && !isEditingTunearch) || isEditingTunearch">
+      <!-- Mode Lecture (Lien présent) -->
+      <div *ngIf="!isEditingTunearch && tune.tunearchUrl" class="flex items-center justify-between border-b border-gray-50 pb-2">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <a [href]="tune.tunearchUrl" target="_blank" rel="noopener" class="text-[10px] font-bold text-gray-500 hover:text-amber-600 flex items-center gap-1 transition-colors uppercase tracking-wider">
+            {{ 'TUNEARCH.VIEW_ON' | translate }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+        <button *ngIf="currentUser" (click)="startEditingTunearch(tune.tunearchUrl)" class="text-[10px] font-bold text-gray-300 hover:text-gray-500 uppercase tracking-wider transition-colors">
+          {{ 'TUNEARCH.EDIT' | translate }}
+        </button>
+      </div>
+
+      <!-- Mode Lecture (Lien absent, mais connecté) -->
+      <div *ngIf="!isEditingTunearch && !tune.tunearchUrl && currentUser" class="pb-2 border-b border-gray-50">
+        <button (click)="startEditingTunearch(tune.tunearchUrl)" class="inline-flex items-center gap-2 text-[10px] font-bold text-gray-300 hover:text-amber-600 transition-colors uppercase tracking-wider">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          {{ 'TUNEARCH.ADD' | translate }}
+        </button>
+      </div>
+
+      <!-- Mode Édition -->
+      <div *ngIf="isEditingTunearch" class="bg-white border border-amber-100 rounded-2xl p-4 mb-4 animate-in fade-in zoom-in duration-300">
+        <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">{{ 'TUNEARCH.URL' | translate }}</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            [(ngModel)]="tunearchUrlInput"
+            [placeholder]="'TUNEARCH.URL_PLACEHOLDER' | translate"
+            class="flex-grow px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-amber-500"
+          >
+          <div class="flex gap-2">
+            <button
+              (click)="saveTunearch(tune.id)"
+              [disabled]="isSavingTunearch"
+              class="px-4 py-2 bg-amber-600 text-white text-xs font-bold rounded-xl hover:bg-amber-700 transition-colors disabled:opacity-50"
+            >
+              <span *ngIf="!isSavingTunearch">{{ 'COMMON.SAVE' | translate }}</span>
+              <div *ngIf="isSavingTunearch" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+            </button>
+            <button
+              (click)="cancelEditingTunearch()"
+              [disabled]="isSavingTunearch"
+              class="px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-200 transition-colors"
+            >
+              {{ 'COMMON.CANCEL' | translate }}
+            </button>
+          </div>
+        </div>
+        <p class="mt-2 text-[10px] text-gray-400 italic">Doit commencer par https://tunearch.org/</p>
+      </div>
+    </div>
 
     <!-- Filtres -->
     <section class="mb-8">

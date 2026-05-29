@@ -10,26 +10,7 @@ export interface Tune {
   instruments?: string[];
   tunings?: string[];
   authors?: string[];
-  wiki?: TuneWiki;
-  wikiLastEditedBy?: string;
-  wikiLastEditedAt?: any;
-  wikiLastEditorName?: string;
-}
-
-export interface TuneWiki {
-  origin: string;
-  history: string;
-  characteristics: string;
-  variants: string;
-  sources: string;
-}
-
-export interface WikiHistory {
-  id: string;
-  snapshot: TuneWiki;
-  editedBy: string;
-  editorName: string;
-  editedAt: any;
+  tunearchUrl?: string;
 }
 
 export type MediaType = 'audio' | 'youtube';

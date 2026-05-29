@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
@@ -18,12 +19,10 @@ export interface FilterOption {
   count: number;
 }
 
-import { TuneWikiComponent } from '../../components/tune-wiki/tune-wiki';
-
 @Component({
   selector: 'app-tune-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, KnowTuneButtonComponent, AddVersionActionComponent, TuneWikiComponent],
+  imports: [CommonModule, FormsModule, RouterLink, VersionCard, EmptyStateComponent, TranslateModule, KnowTuneButtonComponent, AddVersionActionComponent],
   templateUrl: './tune-detail.html',
   styleUrl: './tune-detail.css',
 })
@@ -47,6 +46,38 @@ export class TuneDetailComponent implements OnInit, OnDestroy {
 
   selectedInstrument$ = new BehaviorSubject<string | null>(null);
   selectedTuning$ = new BehaviorSubject<string | null>(null);
+
+  // Tunearch
+  isEditingTunearch = false;
+  tunearchUrlInput = '';
+  isSavingTunearch = false;
+
+  startEditingTunearch(currentUrl: string | undefined) {
+    this.tunearchUrlInput = currentUrl || '';
+    this.isEditingTunearch = true;
+  }
+
+  cancelEditingTunearch() {
+    this.isEditingTunearch = false;
+  }
+
+  async saveTunearch(tuneId: string) {
+    if (this.tunearchUrlInput && !this.tunearchUrlInput.startsWith('https://tunearch.org/')) {
+      // Simple validation
+      return;
+    }
+
+    this.isSavingTunearch = true;
+    try {
+      await this.db.updateTune(tuneId, { tunearchUrl: this.tunearchUrlInput });
+      this.isEditingTunearch = false;
+    } catch (err) {
+      console.error('Error updating Tunearch URL:', err);
+    } finally {
+      this.isSavingTunearch = false;
+      this.cdr.detectChanges();
+    }
+  }
 
   ngOnInit() {
     this.auth.user$.subscribe(user => {
