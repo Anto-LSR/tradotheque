@@ -607,3 +607,4 @@ service cloud.firestore {
 - **[Section 12]** : Précision sur les conventions de cache local.
 - **[Section 7.1, 12]** : Mise à jour de la durée du cache de la page d'accueil (passage de 24h à 1h).
 - **[Section 4, 9, 10]** : Implémentation du Wiki communautaire structuré sur les fiches morceaux (modèle `TuneWiki`, sous-collection `wikiHistory`, règles Firestore et composant `TuneWikiComponent`).
+- **[Section 7.12]** : Amélioration de l'historique wiki pour sauvegarder la version actuelle lors d'une restauration, permettant un retour en arrière complet.

@@ -133,14 +133,52 @@
         </div>
 
         <div class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
-          <div *ngFor="let h of history()" class="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex justify-between items-center group">
-            <div class="space-y-1">
-              <p class="text-sm font-bold text-gray-900">{{ 'WIKI.HISTORY_BY' | translate:{ name: h.editorName } }}</p>
-              <p class="text-xs text-gray-400">{{ 'WIKI.HISTORY_ON' | translate:{ date: formatDate(h.editedAt) } }}</p>
+          <div *ngFor="let h of history()" class="flex flex-col bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden">
+            <!-- Header de l'entrée d'historique (cliquable pour expand) -->
+            <div (click)="toggleHistoryEntry(h.id)" class="p-4 flex justify-between items-center cursor-pointer hover:bg-gray-100 transition-colors">
+              <div class="space-y-1">
+                <p class="text-sm font-bold text-gray-900">{{ 'WIKI.HISTORY_BY' | translate:{ name: h.editorName } }}</p>
+                <p class="text-xs text-gray-400">{{ 'WIKI.HISTORY_ON' | translate:{ date: formatDate(h.editedAt) } }}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 transition-transform duration-300" [class.rotate-180]="selectedHistoryId() === h.id" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
             </div>
-            <button *ngIf="isAdmin()" (click)="restoreVersion(h)" [disabled]="isLoading()" class="opacity-0 group-hover:opacity-100 transition-opacity bg-white border border-gray-200 text-amber-600 px-4 py-2 rounded-xl text-xs font-black hover:bg-amber-50">
-              {{ 'WIKI.HISTORY_RESTORE' | translate }}
-            </button>
+
+            <!-- Contenu de la version (visible si expand) -->
+            <div *ngIf="selectedHistoryId() === h.id" class="px-4 pb-4 bg-white border-t border-gray-50 animate-in slide-in-from-top-2 duration-300">
+              <div class="space-y-4 py-4">
+                <div *ngIf="h.snapshot.origin" class="space-y-0.5">
+                  <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ 'WIKI.ORIGIN' | translate }}</h4>
+                  <p class="text-xs text-gray-700 whitespace-pre-wrap">{{ h.snapshot.origin }}</p>
+                </div>
+                <div *ngIf="h.snapshot.history" class="space-y-0.5">
+                  <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ 'WIKI.HISTORY' | translate }}</h4>
+                  <p class="text-xs text-gray-700 whitespace-pre-wrap">{{ h.snapshot.history }}</p>
+                </div>
+                <div *ngIf="h.snapshot.characteristics" class="space-y-0.5">
+                  <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ 'WIKI.CHARACTERISTICS' | translate }}</h4>
+                  <p class="text-xs text-gray-700 whitespace-pre-wrap">{{ h.snapshot.characteristics }}</p>
+                </div>
+                <div *ngIf="h.snapshot.variants" class="space-y-0.5">
+                  <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ 'WIKI.VARIANTS' | translate }}</h4>
+                  <p class="text-xs text-gray-700 whitespace-pre-wrap">{{ h.snapshot.variants }}</p>
+                </div>
+                <div *ngIf="h.snapshot.sources" class="space-y-0.5">
+                  <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ 'WIKI.SOURCES' | translate }}</h4>
+                  <p class="text-xs text-gray-700 whitespace-pre-wrap">{{ h.snapshot.sources }}</p>
+                </div>
+
+                <!-- Action Restaurer -->
+                <div class="pt-2 flex justify-end">
+                  <button *ngIf="isAdmin()" (click)="restoreVersion(h); $event.stopPropagation()" [disabled]="isLoading()" class="bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-black hover:bg-amber-700 transition-colors shadow-md shadow-amber-100 disabled:opacity-50">
+                    {{ 'WIKI.HISTORY_RESTORE' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div *ngIf="history().length === 0" class="text-center py-8 text-gray-400">

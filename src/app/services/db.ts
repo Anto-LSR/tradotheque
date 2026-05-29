@@ -1366,30 +1366,32 @@ export class DbService {
   // WIKI
   // ─────────────────────────────────────────────
 
-  async updateTuneWiki(tuneId: string, newWiki: TuneWiki, oldWiki?: TuneWiki) {
+  async updateTuneWiki(tuneId: string, newWiki: TuneWiki, oldTune?: Tune) {
     const user = await firstValueFrom(this.auth.user$);
+    const profile = await firstValueFrom(this.auth.profile$);
     if (!user) throw new Error('User must be signed in to edit wiki');
 
     const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
     const historyRef = doc(collection(this.firestore, `tunes/${tuneId}/wikiHistory`));
     const batch = writeBatch(this.firestore);
 
+    const displayName = this.auth.getUserDisplayName(profile);
+
     // Update tune document
     batch.update(tuneRef, {
       wiki: newWiki,
       wikiLastEditedBy: user.uid,
       wikiLastEditedAt: Timestamp.now(),
-      wikiLastEditorName: user.displayName || 'Anonyme'
+      wikiLastEditorName: displayName
     });
 
-    // Save history entry with OLD value
-    // On ne crée une entrée d'historique que s'il y avait déjà quelque chose ou si on veut garder trace de l'état précédent
-    if (oldWiki) {
+    // Save history entry with OLD value and its ORIGINAL metadata
+    if (oldTune && oldTune.wiki) {
       batch.set(historyRef, {
-        snapshot: oldWiki,
-        editedBy: user.uid,
-        editorName: user.displayName || 'Anonyme',
-        editedAt: Timestamp.now()
+        snapshot: oldTune.wiki,
+        editedBy: oldTune.wikiLastEditedBy || oldTune.createdBy,
+        editorName: oldTune.wikiLastEditorName || 'Anonyme',
+        editedAt: oldTune.wikiLastEditedAt || oldTune.createdAt
       });
     }
 
@@ -1404,17 +1406,36 @@ export class DbService {
     );
   }
 
-  async restoreWikiVersion(tuneId: string, wikiSnapshot: TuneWiki) {
+  async restoreWikiVersion(tuneId: string, wikiSnapshot: TuneWiki, oldTune?: Tune) {
     const user = await firstValueFrom(this.auth.user$);
+    const profile = await firstValueFrom(this.auth.profile$);
     if (!user) throw new Error('User must be signed in to restore wiki');
 
     const tuneRef = doc(this.firestore, `tunes/${tuneId}`);
-    return updateDoc(tuneRef, {
+    const historyRef = doc(collection(this.firestore, `tunes/${tuneId}/wikiHistory`));
+    const batch = writeBatch(this.firestore);
+
+    const displayName = this.auth.getUserDisplayName(profile);
+
+    // Update tune document
+    batch.update(tuneRef, {
       wiki: wikiSnapshot,
       wikiLastEditedBy: user.uid,
       wikiLastEditedAt: Timestamp.now(),
-      wikiLastEditorName: user.displayName || 'Anonyme'
+      wikiLastEditorName: displayName
     });
+
+    // Save CURRENT (soon to be old) version to history so it can be recovered
+    if (oldTune && oldTune.wiki) {
+      batch.set(historyRef, {
+        snapshot: oldTune.wiki,
+        editedBy: oldTune.wikiLastEditedBy || oldTune.createdBy,
+        editorName: oldTune.wikiLastEditorName || 'Anonyme',
+        editedAt: oldTune.wikiLastEditedAt || oldTune.createdAt
+      });
+    }
+
+    return batch.commit();
   }
 
   private mapData<T>(data: any, id?: string): T {

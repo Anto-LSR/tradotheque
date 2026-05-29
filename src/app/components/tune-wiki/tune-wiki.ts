@@ -23,6 +23,7 @@ export class TuneWikiComponent implements OnInit {
   isEditing = signal(false);
   isLoading = signal(false);
   showHistory = signal(false);
+  selectedHistoryId = signal<string | null>(null);
   isCollapsed = signal(false);
   history = signal<WikiHistory[]>([]);
   success = signal<string | null>(null);
@@ -95,7 +96,7 @@ export class TuneWikiComponent implements OnInit {
   async saveWiki() {
     this.isLoading.set(true);
     try {
-      await this.db.updateTuneWiki(this.tune.id, this.wikiForm, this.tune.wiki);
+      await this.db.updateTuneWiki(this.tune.id, this.wikiForm, this.tune);
       this.tune.wiki = { ...this.wikiForm };
       // Mettre à jour les champs de tracking localement pour l'affichage immédiat
       this.tune.wikiLastEditedAt = Timestamp.now();
@@ -118,9 +119,18 @@ export class TuneWikiComponent implements OnInit {
 
   loadHistory() {
     this.showHistory.set(true);
+    this.selectedHistoryId.set(null);
     this.db.getWikiHistory(this.tune.id).subscribe(h => {
       this.history.set(h);
     });
+  }
+
+  toggleHistoryEntry(id: string) {
+    if (this.selectedHistoryId() === id) {
+      this.selectedHistoryId.set(null);
+    } else {
+      this.selectedHistoryId.set(id);
+    }
   }
 
   async restoreVersion(version: WikiHistory) {
@@ -128,7 +138,7 @@ export class TuneWikiComponent implements OnInit {
 
     this.isLoading.set(true);
     try {
-      await this.db.restoreWikiVersion(this.tune.id, version.snapshot);
+      await this.db.restoreWikiVersion(this.tune.id, version.snapshot, this.tune);
       this.tune.wiki = { ...version.snapshot };
       this.tune.wikiLastEditedAt = Timestamp.now();
       const p = this.profile();
