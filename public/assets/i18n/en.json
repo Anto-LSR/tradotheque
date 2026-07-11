@@ -57,7 +57,9 @@
     "BACK_HOME": "Back to home",
     "SEARCH": "Search",
     "COPIED": "Copied!",
-    "SORT_BY": "Sort by"
+    "SORT_BY": "Sort by",
+    "BY": "by",
+    "PLAY": "Play video"
   },
   "SEARCH": {
     "TITLE": "Search for a tune",
@@ -131,6 +133,7 @@
     "LEAVE_EMPTY_TO_KEEP": "Leave empty to keep the old file.",
     "YOUTUBE_URL_PLACEHOLDER": "https://www.youtube.com/watch?v=...",
     "YOUTUBE_HELP": "Copy and paste the full YouTube video address.",
+    "YOUTUBE_URL_INVALID": "The YouTube link is not valid. Use a youtube.com or youtu.be link",
     "LAST_STEP": "Last step!",
     "DESCRIPTION_LABEL": "Short description (optional)",
     "DESCRIPTION_PLACEHOLDER": "Share the story of this version, or specific details about your playing...",
@@ -394,7 +397,23 @@
     "SUGGESTED_BY": "Suggested by",
     "NO_SUGGESTIONS": "No suggestions yet.",
     "ACCEPT": "Accept",
-    "SUGGEST_NOT_FOUND": "This tune isn't in the database? Sign in to add it."
+    "SUGGEST_NOT_FOUND": "This tune isn't in the database? Sign in to add it.",
+    "EDIT_TUNE_DETAILS": "Tune Details",
+    "TUNE_KEY": "Key",
+    "NO_KEY_SELECTED": "No key selected",
+    "KEY_HELP": "The key in which you'll play this tune.",
+    "TUNE_NOTE": "Note",
+    "NOTE_PLACEHOLDER": "Ex: This tune starts with the B part",
+    "NOTE_HELP": "Add a note visible to all participants.",
+    "REFERENCE_VERSION": "Reference Version",
+    "NO_VERSIONS_AVAILABLE": "No versions available for this tune.",
+    "NO_REFERENCE_VERSION": "No reference version",
+    "REFERENCE_VERSION_HELP": "Select a version to listen to as reference.",
+    "FILTER_BY_KEY": "Filter by key",
+    "ALL_KEYS": "All keys",
+    "NO_KEY_LABEL": "No key",
+    "VIEW_MODE_EDIT": "Edit mode",
+    "VIEW_MODE_JAM": "Jam view mode"
   },
   "JAM_HELP": {
     "TITLE": "How do Jams work?",

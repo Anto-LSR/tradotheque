@@ -1,10 +1,11 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { DbService } from '../../services/db';
 import { AuthService } from '../../services/auth';
 import { SeoService } from '../../services/seo';
-import { JamSession, JamParticipant, RepertoireEntry, Instrument, JamSuggestion } from '../../models/models';
+import { JamViewModeService } from '../../services/jam-view-mode';
+import { JamSession, JamParticipant, RepertoireEntry, Instrument, JamSuggestion, JamFixedTune } from '../../models/models';
 import { SearchBar } from '../../components/search-bar/search-bar';
 import { Observable, Subscription, firstValueFrom, of, BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { take, map, debounceTime, distinctUntilChanged, switchMap as rxSwitchMap } from 'rxjs/operators';
@@ -12,11 +13,13 @@ import { JamParticipantListComponent } from '../../components/jam-participant-li
 import { JamTuneListComponent } from '../../components/jam-tune-list/jam-tune-list';
 import { JamShareModalComponent } from '../../components/jam-share-modal/jam-share-modal';
 import { JoinSessionModalComponent } from '../../components/join-session-modal/join-session-modal';
+import { JamTuneDetailsModalComponent, TuneDetailsUpdate } from '../../components/jam-tune-details-modal/jam-tune-details-modal';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { Tune } from '../../models/models';
 import { jsPDF } from 'jspdf';
 import { DatePipe } from '@angular/common';
+import { SanitizeUrlPipe } from '../../pipes/sanitize-url.pipe';
 
 @Component({
   selector: 'app-jam-session',
@@ -29,8 +32,10 @@ import { DatePipe } from '@angular/common';
     JamTuneListComponent,
     JamShareModalComponent,
     JoinSessionModalComponent,
+    JamTuneDetailsModalComponent,
     TranslateModule,
-    SearchBar
+    SearchBar,
+    SanitizeUrlPipe
   ],
   templateUrl: './jam-session.html',
 })
@@ -41,6 +46,8 @@ export class JamSessionComponent implements OnInit, OnDestroy {
   public auth = inject(AuthService);
   public translate = inject(TranslateService);
   private seo = inject(SeoService);
+  private jamViewModeService = inject(JamViewModeService);
+  private cdr = inject(ChangeDetectorRef);
   private datePipe = new DatePipe('fr-FR');
 
   sessionId!: string;
@@ -60,9 +67,16 @@ export class JamSessionComponent implements OnInit, OnDestroy {
   showJoinModal = false;
   showShareModal = false;
   showParticipantsModal = false;
+  showTuneDetailsModal = false;
+  showYoutubeModal = false;
+  currentYoutubeUrl: string | null = null;
+  tuneToEdit: JamFixedTune | null = null;
 
   isRefreshing = false;
   lastRefreshDate: Date | null = null;
+
+  // Mode de vue : 'edit' (mode normal avec toutes les actions) ou 'jam' (vue simplifiée pour jouer)
+  viewMode: 'edit' | 'jam' = 'edit';
 
   onlyEveryoneKnows = false;
   instruments = Object.values(Instrument);
@@ -87,6 +101,14 @@ export class JamSessionComponent implements OnInit, OnDestroy {
         }
       } catch (e) {}
     }
+
+    // Restaurer le mode de vue depuis localStorage
+    const cachedViewMode = localStorage.getItem(`jam_view_mode_${this.sessionId}`);
+    if (cachedViewMode === 'jam' || cachedViewMode === 'edit') {
+      this.viewMode = cachedViewMode;
+    }
+    // Notifier le service du mode de vue initial (asynchrone pour éviter NG0100)
+    setTimeout(() => this.jamViewModeService.setViewMode(this.viewMode), 0);
 
     this.session$ = this.db.getJamSession(this.sessionId);
 
@@ -183,6 +205,8 @@ export class JamSessionComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.sub.unsubscribe();
+    // Réinitialiser le mode de vue lors de la sortie de la page
+    this.jamViewModeService.setViewMode(null);
   }
 
   onSearch(term: string) {
@@ -214,6 +238,12 @@ export class JamSessionComponent implements OnInit, OnDestroy {
       .map(t => ({
         id: t.id,
         name: t.name,
+        // Inclure les informations spécifiques aux sessions fermées
+        key: (t as any).key,
+        note: (t as any).note,
+        referenceVersionId: (t as any).referenceVersionId,
+        referenceVersionInfo: (t as any).referenceVersionInfo,
+        // Champs de calcul conservés pour l'affichage unifié
         count: null,
         ratio: 1,
         knownBy: []
@@ -382,14 +412,32 @@ export class JamSessionComponent implements OnInit, OnDestroy {
       });
 
       const totalParticipants = userIds.length;
+      // Construire la liste finale en préservant, pour les sessions fermées,
+      // les métadonnées (key, note, referenceVersion*) définies par les modérateurs.
+      const fixed = (session.fixedTunes || []) as any[];
       let sortedTunes = Object.entries(tuneDetails)
-        .map(([id, data]) => ({
-          id,
-          name: data.name,
-          count: data.count,
-          ratio: data.count / totalParticipants,
-          knownBy: data.knownBy
-        }));
+        .map(([id, data]) => {
+          const base = {
+            id,
+            name: data.name,
+            count: data.count,
+            ratio: totalParticipants > 0 ? data.count / totalParticipants : 0,
+            knownBy: data.knownBy
+          } as any;
+
+          if (session.isClosed) {
+            const src = fixed.find(t => t.id === id) || {};
+            return {
+              ...base,
+              key: src.key,
+              note: src.note,
+              referenceVersionId: src.referenceVersionId,
+              referenceVersionInfo: src.referenceVersionInfo,
+            };
+          }
+
+          return base;
+        });
 
       // Filtre "Tout le monde connaît"
       if (this.onlyEveryoneKnows) {
@@ -543,7 +591,96 @@ export class JamSessionComponent implements OnInit, OnDestroy {
     await this.db.inviteParticipant(this.sessionId, participant.userId);
   }
 
+  // Ouvrir la modale d'édition des détails d'un morceau
+  openTuneDetailsModal(tune: JamFixedTune) {
+    this.tuneToEdit = tune;
+    this.showTuneDetailsModal = true;
+  }
+
+  // Fermer la modale d'édition des détails
+  closeTuneDetailsModal() {
+    this.showTuneDetailsModal = false;
+    this.tuneToEdit = null;
+  }
+
+  // Sauvegarder les détails d'un morceau
+  async saveTuneDetails(details: TuneDetailsUpdate) {
+    if (!this.tuneToEdit) return;
+
+    try {
+      await this.db.updateJamTuneDetails(this.sessionId, this.tuneToEdit.id, details as any);
+      this.closeTuneDetailsModal();
+      // Forcer le rechargement pour afficher les versions de référence
+      await this.refreshTunes();
+    } catch (e) {
+      console.error(e);
+      alert("Erreur lors de l'enregistrement des détails du morceau.");
+    }
+  }
+
+  // Lecture de la version de référence (YouTube): affiche la vidéo dans une modal iframe
+  async onPlayReference(tune: { referenceVersionId?: string; referenceVersionInfo?: { id: string; mediaType: string } }) {
+    try {
+      // Essayer d'abord referenceVersionId, puis referenceVersionInfo.id en fallback
+      const versionId = tune?.referenceVersionId || tune?.referenceVersionInfo?.id;
+      if (!versionId) return;
+      const version = await firstValueFrom(this.db.getVersionById(versionId));
+      if (version && version.mediaType === 'youtube' && version.youtubeUrl) {
+        this.currentYoutubeUrl = this.getYoutubeEmbedUrl(version.youtubeUrl);
+        this.showYoutubeModal = true;
+        // Forcer la détection de changements pour afficher la modale immédiatement
+        this.cdr.detectChanges();
+      } else if (version && version.tuneId) {
+        // Fallback: ouvrir la page du morceau si ce n'est pas une vidéo YouTube
+        this.router.navigate(['/tune', version.tuneId]);
+      }
+    } catch (e) {
+      console.error('Error opening reference version', e);
+    }
+  }
+
+  // Convertir une URL YouTube standard en URL d'embed
+  getYoutubeEmbedUrl(url: string): string {
+    // Extraire l'ID de la vidéo depuis différents formats d'URL YouTube
+    let videoId = '';
+
+    // Format: https://www.youtube.com/watch?v=VIDEO_ID
+    // Format: https://m.youtube.com/watch?v=VIDEO_ID
+    const watchMatch = url.match(/[?&]v=([^&]+)/);
+    if (watchMatch) {
+      videoId = watchMatch[1];
+    }
+
+    // Format: https://youtu.be/VIDEO_ID
+    const shortMatch = url.match(/youtu\.be\/([^?&]+)/);
+    if (shortMatch) {
+      videoId = shortMatch[1];
+    }
+
+    // Format: https://www.youtube.com/embed/VIDEO_ID
+    const embedMatch = url.match(/youtube\.com\/embed\/([^?&]+)/);
+    if (embedMatch) {
+      videoId = embedMatch[1];
+    }
+
+    return `https://www.youtube.com/embed/${videoId}`;
+  }
+
+  // Fermer la modal YouTube
+  closeYoutubeModal() {
+    this.showYoutubeModal = false;
+    this.currentYoutubeUrl = null;
+  }
+
   trackById(index: number, item: any): string {
     return item.id || index.toString();
+  }
+
+  // Basculer entre mode édition et mode vue jam
+  toggleViewMode() {
+    this.viewMode = this.viewMode === 'edit' ? 'jam' : 'edit';
+    localStorage.setItem(`jam_view_mode_${this.sessionId}`, this.viewMode);
+    // Notifier le service du changement de mode
+    this.jamViewModeService.setViewMode(this.viewMode);
   }
 }

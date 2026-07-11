@@ -117,6 +117,24 @@ export interface JamSuggestion {
   status: 'pending' | 'accepted' | 'rejected';
 }
 
+// Infos dénormalisées de la version de référence (évite des requêtes supplémentaires)
+export interface JamReferenceVersionInfo {
+  id: string;
+  instrument: string;
+  authorDisplayName: string;
+  mediaType: 'audio' | 'youtube';
+}
+
+// Morceau fixe dans une jam fermée avec détails optionnels
+export interface JamFixedTune {
+  id: string;
+  name: string;
+  key?: string;                         // Tonalité choisie par le modérateur
+  note?: string;                        // Note d'information (ex: "commence par partie B")
+  referenceVersionId?: string;          // ID de la version de référence
+  referenceVersionInfo?: JamReferenceVersionInfo;  // Infos dénormalisées
+}
+
 export interface JamSession {
   id?: string;
   createdBy: string;
@@ -126,7 +144,7 @@ export interface JamSession {
   sessionName?: string;
   participants: JamParticipant[];
   isClosed: boolean;
-  fixedTunes?: { id: string, name: string }[];
+  fixedTunes?: JamFixedTune[];
   moderators?: string[];
   invitedMembers?: string[]; // userIds explicitement invités par l'admin
   suggestions?: JamSuggestion[];

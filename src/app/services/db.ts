@@ -26,7 +26,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable, from, of, shareReplay, BehaviorSubject, firstValueFrom } from 'rxjs';
 import { map, take, catchError } from 'rxjs/operators';
-import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData, JamSuggestion, RepertoireInstrumentInfo } from '../models/models';
+import { Tune, Version, Like, Report, UserProfile, Comment, RepertoireEntry, JamSession, JamParticipant, RepertoireStatus, RepertoireData, JamSuggestion, RepertoireInstrumentInfo, JamFixedTune, JamReferenceVersionInfo } from '../models/models';
 import { AuthService } from './auth';
 
 @Injectable({
@@ -1229,6 +1229,80 @@ export class DbService {
     const updatedTunes = (session.fixedTunes || []).filter(t => t.id !== tuneId);
     await updateDoc(jamRef, { fixedTunes: updatedTunes });
   }
+
+  // Mettre à jour les détails d'un morceau fixe (key, note, version de référence)
+  async updateJamTuneDetails(
+    sessionId: string,
+    tuneId: string,
+    details: {
+      key?: string;
+      note?: string;
+      referenceVersionId?: string;
+      referenceVersionInfo?: JamReferenceVersionInfo;
+    }
+  ): Promise<void> {
+    const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);
+    const jamSnap = await getDoc(jamRef);
+    if (!jamSnap.exists()) return;
+
+    const session = jamSnap.data() as JamSession;
+    const updatedTunes = (session.fixedTunes || []).map(original => {
+      if (original.id !== tuneId) return original;
+
+      // On part d'une copie propre de l'objet existant
+      const updated: any = { ...original };
+
+      // Tonalité
+      if (details.key !== undefined) {
+        if (details.key === '' || details.key === (null as any)) {
+          delete updated.key; // effacer la valeur existante
+        } else {
+          updated.key = details.key; // définir une nouvelle valeur
+        }
+      }
+
+      // Note d'information
+      if (details.note !== undefined) {
+        if (details.note === '' || details.note === (null as any)) {
+          delete updated.note;
+        } else {
+          updated.note = details.note;
+        }
+      }
+
+      // Version de référence (id + infos)
+      if (details.referenceVersionId !== undefined) {
+        if (!details.referenceVersionId) {
+          // valeur vide → on efface id et info
+          delete updated.referenceVersionId;
+          delete updated.referenceVersionInfo;
+        } else {
+          updated.referenceVersionId = details.referenceVersionId;
+          // Si des infos sont fournies explicitement, on les traite ci-dessous
+        }
+      }
+
+      // Infos dénormalisées éventuelles
+      if (details.referenceVersionInfo !== undefined) {
+        if (!details.referenceVersionInfo) {
+          delete updated.referenceVersionInfo;
+        } else {
+          updated.referenceVersionInfo = details.referenceVersionInfo;
+        }
+      }
+
+      // Nettoyage final: supprimer toute propriété encore undefined par sécurité
+      Object.keys(updated).forEach(k => {
+        if (updated[k] === undefined) delete updated[k];
+      });
+
+      return updated;
+    });
+
+    // Important: ne jamais envoyer de valeurs undefined à Firestore
+    await updateDoc(jamRef, { fixedTunes: updatedTunes as any });
+  }
+
 
   async addModerator(sessionId: string, userId: string) {
     const jamRef = doc(this.firestore, `jamSessions/${sessionId}`);

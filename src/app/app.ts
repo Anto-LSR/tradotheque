@@ -1,8 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from './services/auth';
+import { JamViewModeService } from './services/jam-view-mode';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Observable } from 'rxjs';
 
 import { WelcomeModalComponent } from './components/welcome-modal/welcome-modal';
 import { InstrumentSelectModalComponent } from './components/instrument-select-modal/instrument-select-modal';
@@ -21,9 +23,13 @@ export class App implements OnInit {
   private router = inject(Router);
   private translate = inject(TranslateService);
   private modalService = inject(RepertoireModalService);
+  private jamViewModeService = inject(JamViewModeService);
   title = "Sally's garden";
   showWelcomeModal = false;
   repertoireModalData: ModalData | null = null;
+
+  // Observable du mode de vue jam (pour masquer le menu en mode jam)
+  jamViewMode$: Observable<'edit' | 'jam' | null> = this.jamViewModeService.viewMode$;
 
   constructor() {
     this.translate.addLangs(['fr', 'en']);

@@ -1,6 +1,6 @@
 <div class="flex flex-col min-h-screen bg-gray-50 text-gray-900 font-sans">
   <!-- Desktop & Tablet Navigation -->
-  <header class="hidden md:block sticky top-0 z-30 bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-100">
+  <header *ngIf="(jamViewMode$ | async) !== 'jam'" class="hidden md:block sticky top-0 z-30 bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 lg:px-8 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-4 lg:gap-8 min-w-0">
         <a routerLink="/" class="flex items-center gap-2 text-xl lg:text-2xl font-black text-primary-700 tracking-tight shrink-0">
@@ -64,7 +64,7 @@
   </header>
 
   <!-- Mobile Header -->
-  <header class="md:hidden flex items-center justify-between px-4 py-3 bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b border-gray-100">
+  <header *ngIf="(jamViewMode$ | async) !== 'jam'" class="md:hidden flex items-center justify-between px-4 py-3 bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b border-gray-100">
     <a routerLink="/" class="flex items-center gap-2 text-lg font-black text-primary-700 tracking-tight shrink-0">
       <img src="assets/images/file.svg" alt="Logo" class="h-7 w-7">
       <span>Sally's garden</span>
@@ -88,12 +88,12 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-grow pb-24 md:pb-0">
+  <main class="flex-grow" [ngClass]="(jamViewMode$ | async) !== 'jam' ? 'pb-24 md:pb-0' : ''">
     <router-outlet />
   </main>
 
   <!-- Simple Footer -->
-  <footer class="bg-white border-t py-8 px-6 text-center text-gray-500 text-sm mb-20 md:mb-0">
+  <footer *ngIf="(jamViewMode$ | async) !== 'jam'" class="bg-white border-t py-8 px-6 text-center text-gray-500 text-sm mb-20 md:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
       <div class="flex items-center gap-2 font-black text-primary-700/50">
         <img src="assets/images/file.svg" alt="Logo" class="h-6 w-6 opacity-50 grayscale">
@@ -107,7 +107,7 @@
     </div>
   </footer>
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-100 flex justify-around py-3 pb-safe z-30 shadow-[0_-8px_30px_rgb(0,0,0,0.08)]">
+  <nav *ngIf="(jamViewMode$ | async) !== 'jam'" class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-100 flex justify-around py-3 pb-safe z-30 shadow-[0_-8px_30px_rgb(0,0,0,0.08)]">
     <a routerLink="/" routerLinkActive="text-primary-600" [routerLinkActiveOptions]="{exact: true}" class="flex flex-col items-center flex-1 transition-all group">
       <div class="p-1 group-[.text-primary-600]:bg-primary-50 rounded-lg transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
@@ -144,7 +144,7 @@
   </nav>
 
   <!-- Floating Action Button (FAB) Mobile -->
-  <a routerLink="/submit" class="md:hidden fixed bottom-24 right-6 bg-primary-600 text-white p-4 rounded-2xl shadow-xl z-30 hover:bg-primary-700 transition-transform active:scale-90 ring-4 ring-white/50">
+  <a *ngIf="(jamViewMode$ | async) !== 'jam'" routerLink="/submit" class="md:hidden fixed bottom-24 right-6 bg-primary-600 text-white p-4 rounded-2xl shadow-xl z-30 hover:bg-primary-700 transition-transform active:scale-90 ring-4 ring-white/50">
     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
   </a>
 

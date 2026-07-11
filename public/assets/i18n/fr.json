@@ -57,7 +57,9 @@
     "BACK_HOME": "Retour à l'accueil",
     "SEARCH": "Rechercher",
     "COPIED": "Copié !",
-    "SORT_BY": "Trier par"
+    "SORT_BY": "Trier par",
+    "BY": "par",
+    "PLAY": "Lire la vidéo"
   },
   "SEARCH": {
     "TITLE": "Rechercher un morceau",
@@ -131,6 +133,7 @@
     "LEAVE_EMPTY_TO_KEEP": "Laissez vide pour conserver l'ancien fichier.",
     "YOUTUBE_URL_PLACEHOLDER": "https://www.youtube.com/watch?v=...",
     "YOUTUBE_HELP": "Copiez-collez l'adresse complète de la vidéo YouTube.",
+    "YOUTUBE_URL_INVALID": "Le lien YouTube n'est pas valide. Utilisez un lien youtube.com ou youtu.be",
     "LAST_STEP": "Dernière étape !",
     "DESCRIPTION_LABEL": "Petite description (optionnel)",
     "DESCRIPTION_PLACEHOLDER": "Partagez l'histoire de cette version, ou des détails particuliers sur votre jeu...",
@@ -393,7 +396,23 @@
     "SUGGESTED_BY": "Suggéré par",
     "NO_SUGGESTIONS": "Aucune suggestion pour l'instant.",
     "ACCEPT": "Accepter",
-    "SUGGEST_NOT_FOUND": "Ce morceau n'est pas dans la base ? Connecte-toi pour l'ajouter."
+    "SUGGEST_NOT_FOUND": "Ce morceau n'est pas dans la base ? Connecte-toi pour l'ajouter.",
+    "EDIT_TUNE_DETAILS": "Détails du morceau",
+    "TUNE_KEY": "Tonalité",
+    "NO_KEY_SELECTED": "Aucune tonalité",
+    "KEY_HELP": "La tonalité dans laquelle vous jouerez ce morceau.",
+    "TUNE_NOTE": "Note d'information",
+    "NOTE_PLACEHOLDER": "Ex: Ce morceau commence par la partie B",
+    "NOTE_HELP": "Ajoutez une note visible par tous les participants.",
+    "REFERENCE_VERSION": "Version de référence",
+    "NO_VERSIONS_AVAILABLE": "Aucune version disponible pour ce morceau.",
+    "NO_REFERENCE_VERSION": "Aucune version de référence",
+    "REFERENCE_VERSION_HELP": "Sélectionnez une version à écouter comme référence.",
+    "FILTER_BY_KEY": "Filtrer par tonalité",
+    "ALL_KEYS": "Toutes tonalités",
+    "NO_KEY_LABEL": "Sans tonalité",
+    "VIEW_MODE_EDIT": "Mode édition",
+    "VIEW_MODE_JAM": "Mode vue jam"
   },
   "JAM_HELP": {
     "TITLE": "Comment fonctionnent les Jams ?",

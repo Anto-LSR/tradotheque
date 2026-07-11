@@ -33,11 +33,100 @@
     </button>
   </div>
 
-  <!-- Tunes List -->
-  <div *ngIf="tunes.length > 0; else empty" class="space-y-3 transition-opacity duration-300" [class.opacity-60]="isRefreshing">
+  <!-- Filtres: Tonalité (sessions fermées) -->
+  <div *ngIf="isClosed && (availableKeys.length > 0 || hasNoKeyItems)" class="mb-4">
+    <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">
+      {{ 'JAM.FILTER_BY_KEY' | translate }}
+    </div>
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <!-- Toutes tonalités -->
+      <button
+        type="button"
+        (click)="onSelectKey(null)"
+        class="whitespace-nowrap px-3 py-1.5 rounded-full border text-xs font-bold transition-colors"
+        [ngClass]="selectedKey === null ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-600 border-gray-200 hover:border-primary-200 hover:text-primary-700'"
+      >
+        {{ 'JAM.ALL_KEYS' | translate }}
+      </button>
+
+      <!-- Sans tonalité -->
+      <button
+        *ngIf="hasNoKeyItems"
+        type="button"
+        (click)="onSelectKey('__NO_KEY__')"
+        class="whitespace-nowrap px-3 py-1.5 rounded-full border text-xs font-bold transition-colors"
+        [ngClass]="selectedKey === '__NO_KEY__' ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-600 border-gray-200 hover:border-primary-200 hover:text-primary-700'"
+      >
+        {{ 'JAM.NO_KEY_LABEL' | translate }}
+      </button>
+
+      <!-- Tonalités disponibles -->
+      <button
+        *ngFor="let k of availableKeys; trackBy: trackByKey"
+        type="button"
+        (click)="onSelectKey(k)"
+        class="whitespace-nowrap px-3 py-1.5 rounded-full border text-xs font-bold transition-colors"
+        [ngClass]="selectedKey === k ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-600 border-gray-200 hover:border-primary-200 hover:text-primary-700'"
+      >
+        {{ k }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Tunes List - Mode JAM (vue simplifiée) -->
+  <div *ngIf="viewMode === 'jam' && (displayedTunes?.length || 0) > 0" class="space-y-2">
     <div
-      *ngFor="let tune of tunes"
-      class="group bg-white rounded-2xl border border-gray-100 hover:border-primary-200 transition-all duration-300 hover:shadow-md overflow-hidden"
+      *ngFor="let tune of displayedTunes"
+      class="bg-white rounded-2xl border-2 border-gray-100 hover:border-primary-300 transition-all p-4 sm:p-5"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex-grow min-w-0">
+          <h4 class="text-xl sm:text-2xl font-black text-gray-900 truncate">
+            {{ tune.name }}
+          </h4>
+        </div>
+        <div *ngIf="tune.key" class="flex-shrink-0">
+          <span class="inline-block px-4 py-2 bg-primary-600 text-white text-lg sm:text-xl font-black rounded-xl shadow-sm">
+            {{ tune.key }}
+          </span>
+        </div>
+      </div>
+      <!-- Note optionnelle -->
+      <p *ngIf="tune.note" class="text-sm text-gray-500 italic mt-2">
+        {{ tune.note }}
+      </p>
+      <!-- Version de référence avec bouton play -->
+      <div *ngIf="tune.referenceVersionInfo" class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+        <div class="flex items-center gap-2 min-w-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217z" clip-rule="evenodd" />
+          </svg>
+          <span class="text-xs text-gray-600 truncate">
+            {{ 'INSTRUMENTS.' + tune.referenceVersionInfo.instrument | translate }}
+            <span class="text-gray-400">•</span>
+            {{ tune.referenceVersionInfo.authorDisplayName }}
+          </span>
+        </div>
+        <button
+          *ngIf="tune.referenceVersionInfo.mediaType === 'youtube'"
+          (click)="onPlayReference(tune, $event); $event.stopPropagation()"
+          class="flex-shrink-0 p-2 rounded-lg text-red-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+          [title]="'COMMON.PLAY' | translate"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10.804 7.119A1 1 0 009 8v8a1 1 0 001.804.581l5-4a1 1 0 000-1.162l-5-4z" />
+            <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6zm3-1h12a1 1 0 011 1v12a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tunes List - Mode EDIT (vue normale avec toutes les actions) -->
+  <div *ngIf="viewMode === 'edit' && (displayedTunes?.length || 0) > 0; else empty" class="space-y-3 transition-opacity duration-300" [class.opacity-60]="isRefreshing">
+    <div
+      *ngFor="let tune of displayedTunes"
+      class="group bg-white rounded-2xl border border-gray-100 hover:border-primary-200 transition-all duration-300 hover:shadow-md overflow-hidden relative"
     >
       <div class="flex items-center p-3 sm:p-4 gap-3">
         <!-- Tune Icon -->
@@ -49,9 +138,30 @@
 
         <!-- Tune Info -->
         <div class="flex-grow min-w-0 cursor-pointer py-1" (click)="toggleExpand(tune.id)">
-          <h4 class="text-base font-bold text-gray-900 group-hover:text-primary-700 transition-colors truncate">
-            {{ tune.name }}
-          </h4>
+          <div class="flex items-center gap-2">
+            <h4 class="text-base font-bold text-gray-900 group-hover:text-primary-700 transition-colors truncate">
+              {{ tune.name }}
+            </h4>
+            <!-- Affichage de la tonalité si définie (sessions fermées) -->
+            <span *ngIf="isClosed && tune.key" class="px-2 py-0.5 bg-primary-100 text-primary-700 text-xs font-black rounded-lg shrink-0">
+              {{ tune.key }}
+            </span>
+          </div>
+          <!-- Affichage de la note si définie (sessions fermées) -->
+          <p *ngIf="isClosed && tune.note" class="text-xs text-gray-500 italic mt-1 line-clamp-1">
+            {{ tune.note }}
+          </p>
+          <!-- Affichage de la version de référence (sessions fermées) -->
+          <div *ngIf="isClosed && tune.referenceVersionInfo" class="flex items-center gap-1.5 mt-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217z" clip-rule="evenodd" />
+            </svg>
+            <span class="text-[10px] text-gray-500">
+              {{ 'INSTRUMENTS.' + tune.referenceVersionInfo.instrument | translate }}
+              <span class="text-gray-400">•</span>
+              {{ tune.referenceVersionInfo.authorDisplayName }}
+            </span>
+          </div>
           <div *ngIf="!isClosed" class="flex items-center gap-3 mt-1.5">
              <div class="flex-grow max-w-[100px] h-1.5 bg-gray-100 rounded-full overflow-hidden">
                 <div class="h-full rounded-full transition-all duration-700"
@@ -78,11 +188,36 @@
           </div>
         </div>
 
-        <!-- Actions -->
-        <div class="flex items-center gap-1 sm:gap-2">
+        <!-- Actions (desktop) -->
+        <div class="hidden sm:flex items-center gap-1 sm:gap-2">
+          <!-- Bouton lancer la vidéo de référence (YouTube) -->
           <button
-            *ngIf="isClosed && isCreator"
-            (click)="removeTune.emit(tune.id)"
+            *ngIf="isClosed && tune.referenceVersionInfo?.mediaType === 'youtube'"
+            (click)="onPlayReference(tune, $event); $event.stopPropagation()"
+            class="p-2 rounded-lg text-red-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+            [title]="'COMMON.PLAY' | translate"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10.804 7.119A1 1 0 009 8v8a1 1 0 001.804.581l5-4a1 1 0 000-1.162l-5-4z" />
+              <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6zm3-1h12a1 1 0 011 1v12a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1z" clip-rule="evenodd" />
+            </svg>
+          </button>
+
+          <!-- Bouton éditer les détails (modérateurs uniquement sur sessions fermées) -->
+          <button
+            *ngIf="isClosed && canModerate"
+            (click)="onEditDetails(tune, $event)"
+            class="p-2 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+            [title]="'JAM.EDIT_TUNE_DETAILS' | translate"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+            </svg>
+          </button>
+
+          <button
+            *ngIf="isClosed && canModerate"
+            (click)="removeTune.emit(tune.id); $event.stopPropagation()"
             class="p-2 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors"
             [title]="'COMMON.DELETE' | translate"
           >
@@ -101,16 +236,60 @@
               <line x1="10" y1="14" x2="21" y2="3"></line>
             </svg>
           </a>
+        </div>
 
-          <button
-            (click)="toggleExpand(tune.id)"
-            class="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-all duration-300"
-            [class.rotate-180]="expandedTuneId === tune.id"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-            </svg>
-          </button>
+        <!-- Bouton actions mobile (kebab) -->
+        <button
+          class="sm:hidden w-10 h-10 flex items-center justify-center rounded-xl text-gray-500 hover:bg-gray-50 active:scale-95 transition"
+          (click)="toggleMenu(tune.id, $event)"
+          [attr.aria-label]="'COMMON.ACTIONS' | translate"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 6.75a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>
+          </svg>
+        </button>
+
+        <!-- Chevron (expand) visible sur tous formats -->
+        <button
+          (click)="toggleExpand(tune.id)"
+          class="ml-1 p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-all duration-300"
+          [class.rotate-180]="expandedTuneId === tune.id"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Menu mobile (overlay + popover) -->
+      <div *ngIf="openMenuForId === tune.id" class="sm:hidden">
+        <!-- Overlay pour fermer au clic extérieur -->
+        <div class="fixed inset-0 z-20" (click)="closeMenu()"></div>
+        <!-- Popover -->
+        <div class="absolute right-3 top-14 z-30 w-56 rounded-2xl bg-white border border-gray-100 shadow-2xl overflow-hidden">
+          <ng-container *ngIf="isClosed && tune.referenceVersionInfo?.mediaType === 'youtube'">
+            <button (click)="onMenuPlay(tune, $event)" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10.804 7.119A1 1 0 009 8v8a1 1 0 001.804.581l5-4a1 1 0 000-1.162l-5-4z" />
+                <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6a1 1 0 011-1z" clip-rule="evenodd" />
+              </svg>
+              <span>{{ 'COMMON.PLAY' | translate }}</span>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="isClosed && canModerate">
+            <button (click)="onMenuEdit(tune, $event)" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-600" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+              </svg>
+              <span>{{ 'COMMON.EDIT' | translate }}</span>
+            </button>
+            <button (click)="onMenuRemove(tune.id, $event); $event.stopPropagation()" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+              <span>{{ 'COMMON.DELETE' | translate }}</span>
+            </button>
+          </ng-container>
         </div>
       </div>
 

@@ -1,8 +1,8 @@
-<div class="max-w-7xl mx-auto px-4 py-6 md:py-10">
+<div [ngClass]="viewMode === 'jam' ? 'min-h-screen' : 'max-w-7xl mx-auto px-4 py-6 md:py-10'">
   <ng-container *ngIf="!isBanned; else bannedState">
     <ng-container *ngIf="session$ | async as session; else loadingOrNotFound">
 
-    @if (!(canSuggest$ | async) && (auth.user$ | async)) {
+    @if (!(canSuggest$ | async) && (auth.user$ | async) && viewMode === 'edit') {
       <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -18,7 +18,7 @@
     }
 
     <!-- Header Session -->
-    <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 overflow-hidden">
+    <header *ngIf="viewMode === 'edit'" class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 overflow-hidden">
       <div class="min-w-0">
         <div class="flex items-center space-x-2 text-sm text-gray-500 mb-2">
           <a routerLink="/jam" class="hover:text-primary-600 transition-colors">{{ 'JAM.TITLE' | translate }}</a>
@@ -78,7 +78,7 @@
     </header>
 
     <!-- Filtres de Jam -->
-    <section class="mb-8 flex flex-wrap items-center gap-4 p-4 bg-gray-50 rounded-3xl border border-gray-100 shadow-sm">
+    <section *ngIf="viewMode === 'edit'" class="mb-8 flex flex-wrap items-center gap-4 p-4 bg-gray-50 rounded-3xl border border-gray-100 shadow-sm">
       <div class="flex items-center gap-3 px-4 py-2.5 bg-white rounded-xl border border-gray-200 shadow-sm cursor-pointer select-none transition-all hover:border-primary-200 h-[46px]"
            (click)="onlyEveryoneKnows = !onlyEveryoneKnows; updateFilters()">
         <div class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none"
@@ -105,11 +105,11 @@
       </p>
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div [ngClass]="viewMode === 'jam' ? 'px-4 py-6' : 'grid grid-cols-1 lg:grid-cols-3 gap-8'">
       <!-- Liste des morceaux (Vue principale) -->
-      <div class="lg:col-span-2">
+      <div [ngClass]="viewMode === 'jam' ? '' : 'lg:col-span-2'">
         <!-- Recherche de morceaux (seulement pour le créateur ou modérateurs en session fermée) -->
-        <div *ngIf="session.isClosed && (canModerate$ | async)" class="mb-8 p-6 bg-amber-50 rounded-3xl border border-amber-100 shadow-sm">
+        <div *ngIf="viewMode === 'edit' && session.isClosed && (canModerate$ | async)" class="mb-8 p-6 bg-amber-50 rounded-3xl border border-amber-100 shadow-sm">
            <h3 class="text-sm font-bold text-amber-900 mb-4 uppercase tracking-wider flex items-center gap-2">
              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -145,6 +145,25 @@
            </div>
         </div>
 
+        <!-- Toggle mode vue (sessions fermées uniquement) -->
+        @if (session.isClosed) {
+          <div class="mb-4 flex justify-end" [ngClass]="viewMode === 'jam' ? 'fixed top-4 right-4 z-50' : ''">
+            <button
+              (click)="toggleViewMode()"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition-all border-2 shadow-lg"
+              [ngClass]="viewMode === 'jam'
+                ? 'bg-primary-600 text-white border-primary-600 hover:bg-primary-700'
+                : 'bg-white text-gray-700 border-gray-200 hover:border-primary-300 hover:text-primary-700'"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" [class.rotate-180]="viewMode === 'edit'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>{{ (viewMode === 'jam' ? 'JAM.VIEW_MODE_EDIT' : 'JAM.VIEW_MODE_JAM') | translate }}</span>
+            </button>
+          </div>
+        }
+
         <app-jam-tune-list
           [tunes]="(commonTunes$ | async) || []"
           [isRefreshing]="isRefreshing"
@@ -152,11 +171,16 @@
           [totalParticipants]="(participants$ | async)?.length || 0"
           [isClosed]="session.isClosed"
           [isCreator]="(canModerate$ | async) || false"
+          [canModerate]="(canModerate$ | async) || false"
+          [sessionId]="sessionId"
+          [viewMode]="viewMode"
           (refresh)="refreshTunes()"
           (removeTune)="removeTune($event)"
+          (editTuneDetails)="openTuneDetailsModal($event)"
+          (playReference)="onPlayReference($event)"
         ></app-jam-tune-list>
 
-        @if (session.isClosed) {
+        @if (viewMode === 'edit' && session.isClosed) {
           <div class="mt-12 mb-8">
             <h3 class="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -234,7 +258,7 @@
       </div>
 
       <!-- Liste des participants (Sidebar) -->
-      <div class="hidden lg:block lg:col-span-1">
+      <div *ngIf="viewMode === 'edit'" class="hidden lg:block lg:col-span-1">
         <app-jam-participant-list
           [participants]="(participants$ | async) || []"
           [moderators]="session.moderators || []"
@@ -299,6 +323,43 @@
       </div>
     </div>
 
+    <!-- Modale d'édition des détails d'un morceau -->
+    <app-jam-tune-details-modal
+      *ngIf="showTuneDetailsModal && tuneToEdit"
+      [tune]="tuneToEdit"
+      (close)="closeTuneDetailsModal()"
+      (save)="saveTuneDetails($event)"
+    ></app-jam-tune-details-modal>
+
+    <!-- Modale YouTube Player -->
+    <div *ngIf="showYoutubeModal && currentYoutubeUrl" class="fixed inset-0 z-[120] overflow-y-auto bg-black/80 backdrop-blur-sm">
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="bg-black rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden relative animate-in zoom-in duration-300">
+          <!-- Bouton fermer -->
+          <button
+            (click)="closeYoutubeModal()"
+            class="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors backdrop-blur-sm"
+            [attr.aria-label]="'COMMON.CLOSE' | translate"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <!-- Iframe YouTube responsive (16:9 aspect ratio) -->
+          <div class="relative w-full" style="padding-bottom: 56.25%;">
+            <iframe
+              [src]="currentYoutubeUrl | sanitizeUrl"
+              class="absolute top-0 left-0 w-full h-full"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </ng-container>
   </ng-container>
 
@@ -328,6 +389,7 @@
 
   <!-- Help FAB -->
   <a
+    *ngIf="viewMode === 'edit'"
     routerLink="/jam-help"
     class="fixed bottom-24 md:bottom-6 left-6 md:left-auto md:right-6 flex items-center gap-2 px-4 py-3 bg-white text-orange-600 font-bold rounded-2xl shadow-xl border border-orange-100 hover:bg-orange-50 transition-all active:scale-95 z-50 group"
   >

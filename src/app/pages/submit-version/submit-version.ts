@@ -60,7 +60,7 @@ export class SubmitVersionComponent implements OnInit {
       authorName: ['', [Validators.maxLength(100)]],
       description: ['', [Validators.maxLength(1000)]],
       mediaType: ['youtube' as MediaType, [Validators.required]],
-      youtubeUrl: ['', [Validators.pattern(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/)]],
+      youtubeUrl: ['', [Validators.pattern(/^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\/.+$/)]],
     });
 
     this.tunesSuggestions$ = this.searchTerms.pipe(
